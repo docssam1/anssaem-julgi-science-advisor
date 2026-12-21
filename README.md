@@ -4,7 +4,7 @@
 
 ## 강의와 문제은행
 
-교재 107문항과 유사문제 709문항을 강별로 공부할 수 있습니다.
+교재 125문항과 유사문제 828문항을 강별로 공부할 수 있습니다.
 
 | 수업 | 교재 문제 | 유사문제 | 직접 실험 |
 | --- | ---: | ---: | --- |
@@ -14,6 +14,7 @@
 | [4강 물과 수증기의 상태 변화](https://docssam1.github.io/anssaem-julgi-science-advisor/#4/start) | 17 | [112문항](https://docssam1.github.io/anssaem-julgi-science-advisor/#4/bank) | [기포의 크기와 물 높이](https://docssam1.github.io/anssaem-julgi-science-advisor/#4/C02/explore) |
 | [5강 흐르는 물의 작용](https://docssam1.github.io/anssaem-julgi-science-advisor/#5/start) | 19 | [126문항](https://docssam1.github.io/anssaem-julgi-science-advisor/#5/bank) | [하나씩 바꾸는 비교 실험](https://docssam1.github.io/anssaem-julgi-science-advisor/#5/C03/explore) |
 | [6강 화산과 지진](https://docssam1.github.io/anssaem-julgi-science-advisor/#6/start) | 18 | [119문항](https://docssam1.github.io/anssaem-julgi-science-advisor/#6/bank) | [화산재와 마을의 변화](https://docssam1.github.io/anssaem-julgi-science-advisor/#6/C09/explore) |
+| [7강 균류와 원생생물](https://docssam1.github.io/anssaem-julgi-science-advisor/#7/start) | 18 | [119문항](https://docssam1.github.io/anssaem-julgi-science-advisor/#7/bank) | [버섯과 곰팡이의 겉모습](https://docssam1.github.io/anssaem-julgi-science-advisor/#7/C03/explore) |
 
 [2강 개념 수업](https://docssam1.github.io/anssaem-julgi-science-advisor/#2/concept/K01)에서 안쌤의 설명을 듣고 마주 보는 극, 고리 자석 탑, 나침반, 지구, 자기화, 생활용품과 캡슐 내시경의 원리를 살펴봅니다. 짧은 확인 문제를 풀고 연결된 교재 문제로 이동할 수 있습니다. [개념 노트 8쪽](https://docssam1.github.io/anssaem-julgi-science-advisor/handouts/concepts-2.pdf)의 QR로 수업을 다시 열 수 있습니다.
 
@@ -60,6 +61,18 @@
 교재 78쪽의 [불국사 석축](https://m.site.naver.com/1BqVT)과 79쪽의 [지진 당시 첨성대](https://m.site.naver.com/1BsZ4), [첨성대의 구조](https://m.site.naver.com/1BsZV)는 각 사진의 QR을 누르면 열립니다.
 
 우리나라 동해안에도 지진해일로 인한 피해 기록이 있습니다. 서술형 4번은 [기상청의 국내 사례](https://www.weather.go.kr/w/tsunami/archive/korea.do)를 함께 살펴보고, 지진과 지진해일에 각각 어떻게 대처해야 하는지 구분합니다. 행동 요령은 [행정안전부의 지진 안내](https://safekorea.go.kr/safekorea-kor/acts/nacts/action-guide.do?category=earthQuake&menuSn=4)와 [지진해일 안내](https://www.safekorea.go.kr/safekorea-kor/acts/nacts/action-guide.do?category=tsunami&menuSn=4)를 참고했습니다.
+
+### 7강 균류와 원생생물
+
+[개념 수업](https://docssam1.github.io/anssaem-julgi-science-advisor/#7/concept/K01) · [개념 노트 PDF](https://docssam1.github.io/anssaem-julgi-science-advisor/handouts/concepts-7.pdf) · [교재 문제](https://docssam1.github.io/anssaem-julgi-science-advisor/#7/C01/solo) · [판서와 3D](https://docssam1.github.io/anssaem-julgi-science-advisor/#7/C01/lab)
+
+현미경으로 본 모습에서 버섯, 곰팡이, 해캄과 짚신벌레의 특징을 찾습니다. 연두벌레의 두 가지 특징을 찾고 사료와 식품, 생물 연료의 원료가 되는 예를 살펴봅니다.
+
+[버섯과 곰팡이](https://docssam1.github.io/anssaem-julgi-science-advisor/#7/concept/K02)에서 개념 확인을 누른 뒤 사진 돋보기를 열어 보세요. 쌀알 표면과 쌀알 사이를 확대하고 [3D 모형](https://docssam1.github.io/anssaem-julgi-science-advisor/#7/C03/explore)의 실 모양과 비교할 수 있습니다. 사진 두 장은 서로 다른 장면입니다.
+
+교재 94쪽의 [유글레나 관찰](https://m.site.naver.com/1BNDm)과 [활용 사례](https://m.site.naver.com/1BxnS), 95쪽의 [생물 연료](https://m.site.naver.com/1BQrd)를 연결했습니다. 융합 1번은 지문을 읽고 생물의 다른 이름을 입력하면 바로 채점됩니다.
+
+해캄이나 미역의 분류는 교재에서 사용한 초등 과학 기준을 따릅니다. 생물 연료의 장점을 비교할 때는 원료를 얻는 과정까지 포함해 배출량이 달라진다는 [미국 에너지정보청의 설명](https://www.eia.gov/Energyexplained/biofuels/biofuels-and-the-environment.php)을 반영했습니다.
 
 ## 공부하는 방법
 

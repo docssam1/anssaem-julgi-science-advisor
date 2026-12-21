@@ -259,7 +259,7 @@ function selfStudy(){
  <div id="inputArea"><p>${summary}</p>${short?`<input id="myAnswer" maxlength="12" autocomplete="off" placeholder="${spec?.name||'극의 이름'}" aria-label="${spec?.name||'고리 자석 아랫면의 극'}" value="${esc(r.draft).replaceAll('"','&quot;')}" ${held?'readonly':''}>`:write?text():optrow()}${sequence?`<b style="text-align:center">㉡　→　${r.picks[0]||'(　)'}　→　${r.picks[1]||'(　)'}　→　㉠</b>`:''}</div>
  ${write&&held?compare():''}${feedback}
  <div class="buttons">${done?call('retry','다시 풀기')+call(yn?'practice':'learn',yn?'유사문제 풀기':'판서와 3D로 복습','green'):check?call('edit','답안 고치기')+call('mark','점검 완료','green'):call('check',write?'예시 답안과 비교':'채점하기','green')}</div>
- <button class="cAgain" data-act="concept">${icon("rotate")}개념 다시 듣기</button>${unit.course?`<button class="cAgain kLink" data-act="series">${icon("book")}${libraryTopic(lesson.id).short} 개념 수업</button>`:''}
+ <button class="cAgain" data-act="concept">${icon("rotate")}개념 다시 듣기</button>${unit.course?`<button class="cAgain kLink" data-act="series">${icon("book")}${short&&!done?'관련':libraryTopic(lesson.id).short} 개념 수업</button>`:''}
  <div class="soloend">${call('explore','<span class="mini3">3D</span> 직접 실험','mint')}${call('clip',icon('video')+(unit.info?'관련 영상':q===14||q===15?'교재 QR 영상':[11,12,16].includes(q)?'관련 영상':'실험 영상'),'soft')}${done&&!yn?call('practice','유사문제 ›','small'):call('learn','풀이 강의 ›','small')}</div>
  ${saveOK?'':'<p class="tone">이 기기에서는 창을 닫으면 기록이 사라질 수 있습니다.</p>'}`;
  const valid=()=>{const b=$('#solo [data-act=check]');if(b)b.disabled=(write||short)?!r.draft.trim():sequence?r.picks.length!==2:!r.picks.length};valid();
@@ -1534,7 +1534,106 @@ function openBench6(){
  reflectVoice()
 }
 
-const benches=[null,openBench,openBench2,openBench3,openBench4,openBench5,openBench6];
+function openBench7(){
+ const host=$('#model'), panel=$('#workbench'), id=lesson.id;
+ const [title,options,reports]=DATA.field2[id], reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const renderText=s=>s;
+ const key=i=>'do-'+id+'-'+i;
+ const initial='무엇이 보일까요? 관찰하고 싶은 모습을 골라 보세요.';
+ let raf=0,pick=-1,closed=false,seen=new Set();
+ $('#lab').classList.remove('finished');
+ panel.innerHTML=`<div class="benchHead row between"><h2>${esc(title)}</h2><button class="small" data-reset>처음부터</button></div>
+ <div class="choose" role="group" aria-label="관찰 장면">${options.map((opt,i)=>`<button data-pick="${i}" aria-pressed="false">${esc(opt)}</button>`).join('')}</div>
+ <div class="u7Time" hidden>
+   <label for="u7TimeControl">장면 살펴보기</label><span>처음</span>
+   <input type="range" id="u7TimeControl" min="0" max="3" step=".03" value="0" aria-valuetext="처음"><span>끝</span>
+ </div>
+ <div class="discovery"><p aria-live="polite" aria-atomic="true">${initial}</p><button class="listen" data-label="다시 듣기" hidden>다시 듣기</button></div>
+ <div class="benchTail"><button data-back>문제로 돌아가기</button><button data-more>유사문제 풀기 ›</button></div>`;
+ const find=q=>panel.querySelector(q), buttons=panel.querySelectorAll('[data-pick]'), listen=find('.listen'), report=find('.discovery p');
+ const slider=find('#u7TimeControl'),strip=find('.u7Time');
+ function movable(){return true}
+ function progress(t){
+  slider.value=t;
+  slider.style.setProperty('--stage',t*100/3+'%');
+  slider.setAttribute('aria-valuetext',t<.045?'처음':t>2.955?'끝':Math.round(100*t/3)+'%')
+ }
+ slider.oninput=()=>{
+  if(!lab||pick<0||closed)return;
+  cancelAnimationFrame(raf);
+  const t=slider.valueAsNumber;
+  try{lab.frame(t,pick)}catch(e){console.warn(e.message);loseContext();return}
+  progress(t);
+  if(!listen.dataset.listen)result()
+ };
+ function updateTag(){
+  $('.stage-tag').textContent=lab?'직접 관찰 · 3D':'직접 관찰 · 관찰 그림';
+  $('#viewReset').hidden=!lab;
+  strip.hidden=!lab||pick<0||!movable(pick);
+  host.setAttribute('aria-label',title+' · '+(pick<0?'관찰 모형':options[pick]));
+ }
+ function still(){
+  const img=new Image();
+  img.alt=title+' · '+(pick<0?'시작':options[pick]);
+  img.dataset.still=id+'-'+(pick<0?'initial':pick);
+  img.src=(pick<0?DATA.still?.[id+'-0']:DATA.observations?.[id+'-'+pick])||DATA.observations[id+'-0'];
+  host.replaceChildren(img)
+ }
+ function result(){
+  report.innerHTML='<b>관찰</b> '+esc(renderText(reports[pick]));
+  listen.hidden=!DATA.voice?.[key(pick)];listen.dataset.listen=key(pick);reflectVoice();
+  seen.add(pick);
+  buttons.forEach((b,i)=>{if(seen.has(i))b.title=renderText(reports[i])})
+ }
+ function loseContext(e){
+  e?.preventDefault();cancelAnimationFrame(raf);
+  lab=null;updateTag();still();if(pick>=0)result()
+ }
+ try{if(lab===undefined)lab=createLab(host);lab?.load('u7-'+id)}catch(e){console.warn(e.message);lab=null}
+ const canvas=host.querySelector('canvas');
+ canvas?.addEventListener('webglcontextlost',loseContext);
+ if(!lab)still();updateTag();
+ function choose(i){
+  cancelAnimationFrame(raf);pick=i;updateTag();
+  buttons.forEach((b,k)=>b.setAttribute('aria-pressed',k===i?'true':'false'));
+  listen.hidden=true;delete listen.dataset.listen;
+  report.innerHTML='<b>관찰 중</b> '+esc(options[i]);
+  talk(key(i),true);
+  if(!lab){still();result();return}
+  const begin=performance.now();
+  function tick(now){
+   if(closed)return;
+   const t=reduced.matches||!movable(i)?3:Math.max(0,Math.min(3,(now-begin)/935));
+   try{lab.frame(t,i);progress(t)}catch(e){console.warn(e.message);loseContext();return}
+   if(t<3)raf=requestAnimationFrame(tick);else result()
+  }
+  tick(begin)
+ }
+ buttons.forEach((b,i)=>b.onclick=()=>choose(i));
+ listen.onclick=()=>{if(pick>=0)talk(key(pick))};
+ $('#benchMute').onclick=()=>{
+  hush();muted=!muted;sound();save();reflectVoice();
+  if(!muted&&pick>=0)talk(key(pick))
+ };
+ $('#viewReset').onclick=()=>lab?.reset();
+ find('[data-reset]').onclick=()=>{
+  cancelAnimationFrame(raf);hush();pick=-1;seen.clear();updateTag();
+  progress(0);
+  buttons.forEach(b=>{b.setAttribute('aria-pressed','false');b.removeAttribute('title')});
+  listen.hidden=true;delete listen.dataset.listen;report.textContent=initial;
+  if(lab){lab.reset();lab.frame(0,null)}else still()
+ };
+ find('[data-back]').onclick=()=>switchTo(index,'solo');
+ find('[data-more]').onclick=()=>switchTo(index,'practice');
+ deact=()=>{
+  closed=true;cancelAnimationFrame(raf);hush();
+  canvas?.removeEventListener('webglcontextlost',loseContext);
+  panel.replaceChildren()
+ };
+ reflectVoice()
+}
+
+const benches=[null,openBench,openBench2,openBench3,openBench4,openBench5,openBench6,openBench7];
 
 // The 4-1 Science Lab recording sheet provides the vessel geometry and initial marks.
 function compareWater(){
@@ -1651,6 +1750,55 @@ function compareCrystals(){
  stages.forEach((b,i)=>b.addEventListener('click',()=>setPhase(i)));
  setPhase(0)
 }
+function compareRice(){
+ const view=document.querySelector('#riceGuide');
+ if(!view)return;
+ const a=view.querySelector('.riceScene'),img=a.querySelector('img'),lens=a.querySelector('span'),output=view.querySelector('output');
+ const photos=unit.info.rice;
+ const tabs=[...view.querySelectorAll('[data-rice]')],zoom=view.querySelector('[data-glass]');
+ let index=0,points=[[.447,.3],[.28,.257]],visible=true,drag=false;
+ function showPosition(){
+  const [x,y]=points[index],w=a.clientWidth,h=a.clientHeight,d=lens.offsetWidth;
+  if(!visible||!w||!h||!d)return;
+  const r=d/2+7,fx=Math.min(w-r,Math.max(r,w*x)),fy=Math.min(h-r,Math.max(r,h*y));
+  const z=Math.min(3.25,Math.max(1.85,photos[index].w/w));
+  const pos=(v,m)=>Math.min(0,Math.max(d-m*z,r-v*m*z))+'px';
+  Object.assign(lens.style,{left:fx+'px',top:fy+'px',backgroundSize:w*z+'px '+h*z+'px',backgroundPosition:pos(x,w)+' '+pos(y,h)});
+ }
+ function select(i){
+  index=i;const row=photos[i];
+  tabs.forEach((btn,k)=>btn.setAttribute('aria-pressed',String(k===i)));
+  a.style.aspectRatio=row.w+' / '+row.h;
+  img.alt=row.alt;img.src=row.src;
+  lens.style.backgroundImage='url("'+row.src+'")';
+  output.textContent=row.text;
+  showPosition()
+ }
+ function move(x,y){
+  if(!visible){visible=true;lens.hidden=false;zoom.setAttribute('aria-pressed','true')}
+  points[index]=[x,y].map(v=>Math.max(0,Math.min(1,v)));
+  showPosition()
+ }
+ function aim(e){
+  const box=a.getBoundingClientRect();move((e.clientX-box.left)/box.width,(e.clientY-box.top)/box.height)
+ }
+ a.addEventListener('pointerdown',e=>{if(e.isPrimary){drag=true;a.setPointerCapture(e.pointerId);aim(e)}});
+ a.addEventListener('pointermove',e=>{if(e.isPrimary&&drag)aim(e)});
+ for(const end of ['lostpointercapture','pointerup','pointercancel'])a.addEventListener(end,()=>{drag=false});
+ a.addEventListener('keydown',e=>{
+  const d={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0]}[e.key];
+  if(!d)return;
+  e.preventDefault();const [x,y]=points[index];move(x+d[0]*.07,y+d[1]*.07)
+ });
+ tabs.forEach((btn,i)=>btn.onclick=()=>select(i));
+ zoom.onclick=()=>{visible=!visible;lens.hidden=!visible;zoom.setAttribute('aria-pressed',String(visible));showPosition()};
+ img.addEventListener('load',showPosition);
+ if(typeof ResizeObserver==='function'){
+  const ro=new ResizeObserver(showPosition);ro.observe(a);
+  view.closest('details').addEventListener('toggle',showPosition)
+ }
+ lens.hidden=false;select(0)
+}
 // Read or play the chapter first. Its three demonstrations share the same model and timeline as the direct experiments.
 let courseAt=0, quizChoice=-1;
 function leaveCourse(){
@@ -1713,6 +1861,14 @@ function openRecap(ch){
    <h2>${ch.title}</h2><div class="kDiary">${ch.notes.map((s,i)=>`<button data-part="${i}" title="이 장면 다시 보기"><img alt="" src="${DATA.observations[ch.models[i].join('-')]}"><span>${s}</span></button>`).join('')}</div>
    <p class="kDef"><b>${ch.term}</b> ${ch.definition}</p>
    ${unitNo===5&&ch.art?`<details class="kMore kIllustration"><summary>${ch.art[2]}</summary><figure id="riverGuide"><div class="riverMap">${ch.art[0]}${ch.art[1].map(t=>`<button type="button" aria-pressed="false">${t}</button>`).join('')}</div><figcaption><output aria-live="polite"></output></figcaption></figure></details>`:ch.art?`<details class="kMore kIllustration"><summary>${ch.art[2]||['그림으로 힘의 방향 비교하기','탑의 높이와 간격 재기','나침반 바늘의 두 끝 구분하기','주변에 자석이 있다면?'][courseAt]}</summary><figure>${ch.art[0]}<figcaption>${ch.art[1]}</figcaption></figure></details>`:''}
+   ${unit.info?.rice&&ch.id==='K02'?`<details class="kMore"><summary>사진 돋보기로 쌀알 관찰하기</summary>
+    <div id="riceGuide">
+     <p>사진에서 궁금한 부분을 누르거나 방향키로 돋보기를 움직이세요.</p>
+     <div class="riceTools"><button data-rice="0">사진 1</button><button data-rice="1">사진 2</button><button data-glass aria-pressed="true">돋보기</button></div>
+     <div class="riceScene" role="group" aria-label="돋보기 위치 조절" tabindex="0"><img draggable="false" alt=""><span aria-hidden="true" hidden></span></div>
+     <output aria-live="polite"></output>
+     <small>두 사진은 서로 다른 장면입니다. 사진만으로 곰팡이의 종류나 실제 크기를 판단할 수는 없습니다.</small>
+    </div></details>`:''}
    ${unit.info?.cooling&&ch.id==='K04'?`<details class="kMore"><summary>백반 모형으로 결정 크기 비교하기</summary>
     <div id="crystalGuide">
      <p>같은 용액을 같은 양씩 나누고 식는 빠르기만 바꿉니다. 결정은 물질이 규칙적으로 모여 자란 알갱이입니다.</p>
@@ -1747,7 +1903,7 @@ function openRecap(ch){
     <div class="kLinks"><small>이 개념으로 풀 수 있는 교재 문제</small>
     ${related.map(l=>`<button data-related="${l.id}"><span>${name(l)}</span><small>${l.page}쪽　›</small></button>`).join('')}</div>
    </div></section>`;
- compareWater();compareCover();exploreRiver();compareCrystals();
+ compareWater();compareCover();exploreRiver();compareCrystals();compareRice();
  quiz.onclick=e=>{
    const el=e.target.closest('button');if(!el)return;
    const {part,try:k,related:id}=el.dataset;
