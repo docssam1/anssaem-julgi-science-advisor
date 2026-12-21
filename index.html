@@ -1,20 +1,20 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>안쌤의 줄기과학 4-1 Advisor · 개념과 탐구</title>
-<meta name="description" content="안쌤의 줄기과학 초등 4-1 1~8강. 안쌤의 개념 수업과 3D 실험, 판서, 유사문제와 나만의 시험지로 공부하세요.">
+<meta name="description" content="안쌤의 줄기과학 초등 4-1 1~8강. 안쌤의 개념 수업과 3D 실험, 판서, 유사문제, 단원테스트와 진단지로 공부하세요.">
 <meta property="og:title" content="안쌤의 줄기과학 4-1 Advisor">
-<meta property="og:description" content="1~8강. 개념 수업부터 3D 실험, 교재 144문항과 유사문제 954개까지.">
+<meta property="og:description" content="1~8강. 개념 수업부터 3D 실험, 교재 144문항과 유사문제 954개, 단원테스트와 오답 진단까지.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://docssam1.github.io/anssaem-julgi-science-advisor/">
 <meta property="og:image" content="https://docssam1.github.io/anssaem-julgi-science-advisor/design/magnet.png">
 <meta name="theme-color" content="#020922"><link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="chapter.css?v=41-09a"></head>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="chapter.css?v=41-09a"><link rel="stylesheet" href="test.css?v=41-10a"></head>
 <body>
 <div id="home" hidden>
 <header class="hTop">
  <div class="hWidth">
  <a class="hLogo" href="#home" aria-label="안쌤의 줄기과학 Advisor 홈"><span><img src="design/anssaem.png" alt=""></span>안쌤의 줄기과학 <b>Advisor</b></a>
- <nav aria-label="메인 메뉴"><a href="#start">스스로 공부하기</a><a href="#bank">문제은행</a><a href="#try">3D 실험</a><a href="#bookInfo">교재 소개</a><a href="#advisor">Advisor 소개</a></nav>
+ <nav aria-label="메인 메뉴"><a href="#start">스스로 공부하기</a><a href="#test/1" data-test-link>단원테스트</a><a href="#bank">문제은행</a><a href="#try">3D 실험</a><a href="#bookInfo">교재 소개</a><a href="#advisor">Advisor 소개</a></nav>
  <a href="#bank" id="hBankPhone">문제은행</a>
  <button class="hRecord" id="homeLog" aria-label="학습 기록"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2.15" stroke-linecap="round"><path d="M4 3v17h17M9 15v-4m5 4V5m5 10V8"/></svg>학습 기록</button>
  <button id="ham" aria-label="메뉴" aria-expanded="false"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
@@ -27,7 +27,7 @@
   <div class="hText">
    <div class="hKicker"><span>초등 4-1</span> 과학 <i></i> 실험과 문제 풀이</div>
    <h1>눈으로만 보던 과학,<br><em>이제 내 손으로.</em></h1>
-   <p>직접 실험하고, 그 이유를 내 말로 설명합니다.<br>교재 144문항에 이어 새 문제 954개에 도전하세요.</p>
+   <p>직접 실험하고, 그 이유를 내 말로 설명합니다.<br>교재 144문항과 유사문제 954개, 단원테스트로 실력을 확인하세요.</p>
    <div class="hActions"><button class="hGo" id="heroStudy" data-open-study>스스로 공부하기 <span>→</span></button><button class="hFilm" data-film><i data-icon="play"></i>소개 영상 <small>0:36</small></button></div>
    <button id="openCourseDirect"><b>8강</b> 세균, 생물과 우리 생활　개념 수업 <span>→</span></button>
   </div>
@@ -45,7 +45,7 @@
    </div>
    <div><button hidden id="courseLaunch"><span class="kPlay"><i data-icon="play"></i></span><span><strong class="kGo">개념 수업 시작</strong><span id="courseCount"></span></span><span>›</span></button><div class="hTopics" id="hTopics"></div></div>
   </div>
-  <div class="hBankBar"><p>책에서 틀린 번호를 골라 나만의 시험지를 만드세요.</p><a href="#bank">문제은행 <span>→</span></a></div>
+  <div class="hBankBar unitTools"><div><a href="#test/1" data-test-link><span>단원테스트</span><span>→</span></a><p id="unitTestTeaser">1단원 · 20문항과 진단지</p></div><div><a href="#bank">문제은행 <span>→</span></a><p>교재 번호로 만드는 시험지</p></div></div>
  </section>
  <section id="try">
   <div class="hWidth">
@@ -170,6 +170,9 @@
 <script defer src="js/lab.js?v=41-08a"></script>
 <script defer src="js/bench.js"></script>
 <script defer src="js/rings.js"></script>
-<script defer src="js/app.js?v=41-09a"></script>
+<main id="unitTest" hidden></main>
+<script defer src="js/test-data.js?v=41-10a"></script>
+<script defer src="js/test.js?v=41-10a"></script>
+<script defer src="js/app.js?v=41-10a"></script>
 <link rel="license" href="NOTICE.txt">
 </body></html>

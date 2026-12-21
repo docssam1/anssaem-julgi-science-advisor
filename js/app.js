@@ -73,6 +73,9 @@ const stampUnit=()=>{
  $('#unitChoice').innerHTML=unitTabs('start');
  $('#hChapter').textContent=unitNo+'강　·　교재 '+(unit.info?.pages??(unitNo===1?'8~17':'18~27'))+'쪽';
  $('#hUnitName').textContent=unit.title;
+ const testUnit=Math.ceil(unitNo/2);
+ $$('[data-test-link]').forEach(a=>a.href='#test/'+testUnit);
+ $('#unitTestTeaser').textContent=testUnit+'단원 · 20문항과 진단지';
  $('#courseLaunch').hidden=!chapter;
  $('#courseCount').textContent=chapter?unit.course.length+'개 개념':'';
  $('#hWhere').textContent='';
@@ -2184,6 +2187,7 @@ home.addEventListener('click',e=>{
  if(!e.target.closest('#ham'))homeMenu(false);
  const a=e.target.closest('a[href^="#"]'),b=e.target.closest('[data-lesson]'),v=e.target.closest('[data-tab]');
  if(a){
+  if(a.hasAttribute('data-test-link'))return;
   e.preventDefault();const part=a.hash.replace(/^#\d+\//,'#');
   if(part==='#bank')openBank(true);else showHome(part,true);return
  }
@@ -2276,6 +2280,15 @@ function showHome(tag,change=false){
 let restoreRoute=false;
 function visit(){
  const path=location.hash.slice(1).split('/');
+ if(path[0]==='test'){
+  if($('#zoom').open)$('#zoom').close();
+  deact?.();deact=null;stop();leaveCourse();leaveBank();exitHome();
+  $('#video').replaceChildren();$('#practice').replaceChildren();
+  $('#classroom').hidden=$('#mast').hidden=true;
+  document.body.classList.remove('labMode','doing','inPractice');
+  mode='test';window.UnitExam.open(path);return
+ }
+ window.UnitExam.close();
  const prefixed=numbers.includes(Number(path[0])),num=prefixed?Number(path.shift()):1;
  const [id,m]=path;
  setUnit(num);
