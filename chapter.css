@@ -197,6 +197,21 @@ html[data-unit]:not([data-unit="1"]) body.inCourse #toSolo{display:flex}
 #stateRecord button{width:100%}
 @media(max-width:740px){.head h1 #classUnit{max-width:calc(100vw - 172px);font-size:clamp(14px,3.93vw,17px);letter-spacing:-.055em}}
 
+#crop .zoomQuestion{position:absolute;inset:0;z-index:4;width:100%;height:100%;background:transparent;border:0;padding:0;cursor:zoom-in}
+#crop .qrHot,#zoom .qrHot{padding:0;min-height:0;min-width:0;cursor:pointer;box-sizing:border-box}
+@media print{#crop .qrHot,#zoom .qrHot,#crop .zoomQuestion{display:none!important}}
+
+#roofActivity{margin:8px 0 0}
+#roofActivity svg{width:100%;max-height:300px;display:block;margin:8px auto 10px}
+#roofActivity output{display:block;line-height:1.6;color:#225459;font-size:15px;margin-top:10px}
+.roofChoice{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.roofChoice button{padding:9px 4px;font-size:clamp(13px,3.7vw,15px)}
+.roofChoice button[aria-pressed=true]{color:white;background:#007d73;border-color:#007d73}
+.roofDrop{display:none}
+@keyframes drip{0%{offset-distance:0;opacity:0}12%,85%{opacity:1}100%{offset-distance:100%;opacity:0}}
+@keyframes vapor{from{stroke-dashoffset:0}to{stroke-dashoffset:-52}}
+@supports(offset-path:path('M0 0L1 1')){@media(prefers-reduced-motion:no-preference){.roofDrop{display:block;animation:drip 2.8s ease-in infinite}.upDraft{animation:vapor 1.8s linear infinite}}}
+
 #workbench:has(.u3Time) .benchHead{gap:9px}
 #workbench:has(.u3Time) .benchHead h2{font-size:clamp(16px,2.3vw,19px);line-height:1.33}
 #workbench:has(.u3Time) .benchHead button{flex:none}
@@ -224,4 +239,34 @@ html[data-unit="3"] .labMode .stage-tag{top:13px}
  html[data-unit="3"] .labMode #stage{padding-top:33px}
  html[data-unit="3"] .labMode .stage-tag{top:10px}
  html[data-unit="3"] .labMode #full{top:calc(40dvh + 1px)}
+}
+
+
+#workbench:has(.u4Time) .benchHead{gap:9px}
+#workbench:has(.u4Time) .benchHead h2{font-size:clamp(16px,2.3vw,19px);line-height:1.33}
+#workbench:has(.u4Time) .benchHead button{flex:none}
+#workbench .u4Time{display:flex;align-items:center;gap:10px;line-height:1.25;color:#476175;font-size:14px;font-weight:610}
+#workbench .u4Time label{font-weight:770;color:#163f59;font-size:15px;margin-right:3px}
+#workbench .u4Time input[type=range]{background:transparent;min-width:0;min-height:36px;margin:0;flex:1;padding:0;border:0;touch-action:pan-y;cursor:ew-resize}
+@media(forced-colors:none){
+ #workbench .u4Time input[type=range]{appearance:none;-webkit-appearance:none;--rail:linear-gradient(90deg,#02796c var(--stage,0%),#c5dcda var(--stage,0%))}
+ .u4Time input::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:var(--rail)}
+ .u4Time input::-moz-range-track{height:6px;border-radius:6px;background:var(--rail)}
+ .u4Time input::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;box-sizing:border-box;width:22px;height:22px;margin-top:-8px;border-radius:50%;background:#02796c;border:3px solid white;box-shadow:0 0 0 1px #02796c,0 2px 4px #002b3529}
+ .u4Time input::-moz-range-thumb{box-sizing:border-box;width:22px;height:22px;border-radius:50%;background:#02796c;border:3px solid white;box-shadow:0 0 0 1px #02796c,0 2px 4px #002b3529}
+}
+@media(max-width:740px),(orientation:landscape) and (max-height:560px){
+ #workbench .u4Time,#workbench .u4Time label{font-size:13px;gap:7px}
+ #workbench:has(.u4Time) .choose button{line-height:1.3}
+ #workbench:has(.u4Time) .discovery{align-items:start}
+}
+@media(max-width:380px){#workbench:has(.u4Time) .discovery .listen{grid-column:1;grid-row:2}}
+/* Keep the volume and view buttons out of the scientific labels at all rotations. */
+html[data-unit="4"] .labMode #stage{padding-top:40px}
+html[data-unit="4"] .labMode #stage :is(#viewReset,#benchMute){top:5px}
+html[data-unit="4"] .labMode .stage-tag{top:13px}
+@media(orientation:landscape) and (min-width:630px) and (max-height:560px){
+ html[data-unit="4"] .labMode #stage{padding-top:33px}
+ html[data-unit="4"] .labMode .stage-tag{top:10px}
+ html[data-unit="4"] .labMode #full{top:calc(40dvh + 1px)}
 }

@@ -648,6 +648,481 @@ function createLab(host,preview=false) {
  }else throw Error(id);
 } else
 
+if(id.startsWith('u4-')){
+ // The physical glass / water materials, seeded motion and graduated beaker below
+ // adapt makeKit and water in docssam1/anssaem-science-advisor/lab3d.js.
+ const q=id.slice(3), tau=pi*2, navy=0x153c5c,teal=0x067a7b,sky=0x1583cb,amber=0xffa430,
+   snow=0xeefaff,marine=0x076ba4,lake=0x209acb,iceBlue=0xb5eaff,stone=0x667b8c;
+ const N=(n,f)=>Array.from({length:n},(_,i)=>f(i)),min=Math.min,max=Math.max,
+   clamp=v=>max(0,min(1,v)),mix=(a,b,t)=>a+(b-a)*t;
+ function seed(n){const x=sin(n*127.1+311.7)*43758.5453;return x-Math.floor(x)}
+ const mod=(x,n)=>((x%n)+n)%n;
+ const lens=(color,opacity,roughness=.1)=>new T.MeshPhysicalMaterial({color,roughness,metalness:.1,clearcoat:1,clearcoatRoughness:.09,transparent:true,opacity,depthWrite:false,side:T.DoubleSide});
+ const clear=lens(0x90dcec,.16,.07),liquid=lens(0x22ade3,.69),frost=lens(0xa5e3ff,.84,.22),edge=plain(0x5cb3c9,.46,.17),silk=plain(snow,.2,.18),
+  glow=c=>new T.MeshStandardMaterial({color:c,roughness:.33,emissive:c,emissiveIntensity:.36});
+ const ball=(p,x,y,z,a,b,c,m)=>{const o=mesh(p,new T.SphereGeometry(1,22,15),m,x,y,z);o.scale.set(a,b,c);return o};
+ const hoop=(p,x,y,z,r,t=.035,m=edge)=>{const o=ring(p,x,y,z,r,t,m);o.rotation.x=h;return o};
+ const cyl=(p,x,y,z,r,l,c,n=48)=>cylinder(p,x,y,z,r,r,l,c,n);
+ const tag=(p,text,x,y,z=0,color='#164562',size=.58)=>label(text,x,y,z,p,size,color);
+ const ice=(p,x,y,z,s=1)=>{const a=group(x,y,z,p);
+  box(a,0,0,0,s,s,s,frost,.12*s);box(a,0,0,0,s*.86,s*.86,s*.86,0xabdef3,.1*s);
+  for(let k=0;k<3;k++)ball(a,(seed(k)-.5)*.62*s,(seed(k+7)-.5)*.62*s,.46*s,(.025+.021*k)*s,.04*s,.025*s,silk);
+  return a};
+ const drop=(p,x,y,z,s=.1)=>{const a=group(x,y,z,p);ball(a,0,0,0,s,s*1.19,s,plain(0x1795cf,.3,.1));ball(a,-.33*s,.4*s,.86*s,.21*s,.32*s,.13*s,snow);return a};
+ function beaker(p,x,y,z,r=1,H=2.5,marks=true){
+  const g=group(x,y,z,p);
+  cyl(g,0,H/2,0,r,H,clear);hoop(g,0,H,0,r);hoop(g,0,.065,0,r,.044);
+  cyl(g,0,.048,0,r,.08,lens(0x78bfd7,.42));
+  if(marks)for(let i=1;i<=7;i++)line(g,[r*(i%2?.37:.21),H*i/8,r*.955],[r*.58,H*i/8,r*.85],navy,.018);
+  line(g,[-.84*r,.21,.554*r],[-.84*r,H-.2,.554*r],white,.027);
+  shadow(0,0,r*3.1,r*3.1,.012,g);return g
+ }
+ function fill(p,r,H,m=liquid,x=0,y=.1,z=0){
+  const g=group(x,y,z,p);
+  cyl(g,0,.5,0,r,1,m);cyl(g,0,.995,0,r,.012,m===liquid?lens(0x35c7ef,.62):m);
+  g.set=v=>{g.visible=v>.002;g.scale.y=max(.002,v)};g.set(H);return g
+ }
+ function arrow(p,a,b,c=teal,r=.055){
+  const start=new T.Vector3(...a),dir=new T.Vector3(...b).sub(start),d=dir.length();
+  const g=group(...a,p);g.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),dir.normalize());
+  cyl(g,0,(d-.22)/2,0,r,d-.22,c,16);cylinder(g,0,d-.13,0,0,r*2.9,.29,c,22);return g
+ }
+ function molecule(p,x,y,z,r=.18){
+  const m=group(x,y,z,p);
+  ball(m,0,0,0,r,r,r,0xe44334);
+  for(const k of [-1,1])ball(m,k*r*.92,r*.69,0,r*.55,r*.55,r*.55,0x299ceb);
+  return m
+ }
+ function hover(p,rows,x,y,z=0){
+  const t=rows.map(s=>tag(p,s,x,y,z));return i=>t.forEach((a,k)=>a.visible=k===i)
+ }
+ function surface(p,x,y,z,w,d,color,th=.16){
+  box(p,x,y,z,w,th,d,color,.065);shadow(x,z,w*1.22,d*1.32,.008,p)
+ }
+ // Each panel has a deterministic animation so a drag, camera reset, or seek reproduces it exactly.
+ function panels(order,builders){
+  const parts=builders.map(setup=>{const g=group();return [g,setup(g)]});
+  animate=(t,p)=>{
+   const chosen=Number.isInteger(p)&&p>=0,k=min(2,Math.floor(t)),i=chosen?p:order[k];
+   let u=chosen?t/3:(t-order.indexOf(i))/(order.lastIndexOf(i)-order.indexOf(i)+1);
+   parts.forEach(([g,play],j)=>{g.visible=j===i;if(g.visible)play(clamp(u))})
+  }
+ }
+ angle=0;camera(.265,1.83);
+
+ // Adapted to the shared orthographic stage from lete-on/science-lab/scenes/mini-humidifier.js
+ // blob 807da9226d1c50e7c0bef3025ff63bc8d537ebc9. The beaker has a second wall and a raised spout.
+ const stainless=plain(0xcbd6dd,.85,.17),orange=0xee6b20,navyTag='#164562',seaTag='#006c6c';
+ const leftMark=(g,y,r)=>line(g,[-r*1.46,y,.07],[-.26*r,y,.98*r],navy,.029);
+ function labGlass(g,r,H,marks=true){
+  const a=group(0,0,0,g),pts=[[0,.01],[r-.08,.01],[r-.015,.025],[r,.08],[r,H],[r-.04,H],[r-.04,.1],[r-.09,.05],[0,.05]];
+  mesh(a,new T.LatheGeometry(pts.map(v=>new T.Vector2(...v)),64),lens(0xb4eaf9,.17),0,0,0);
+  const rim=N(96,i=>{const u=tau*i/96,d=Math.atan2(sin(u+1.25),cos(u+1.25)),bump=.17*Math.exp(-((d/.23)**2));return new T.Vector3(sin(u)*(r+bump),H+bump*.31,cos(u)*(r+bump))});
+  mesh(a,new T.TubeGeometry(new T.CatmullRomCurve3(rim,true),170,.032,9,true),edge,0,0,0);
+  hoop(a,0,.055,0,r,.048);shadow(0,0,r*3.35,r*3.35,.007,a);
+  line(a,[-.79*r,.2,.625*r],[-.79*r,H-.2,.625*r],white,.029);
+  if(marks)N(8,i=>line(a,[(i%2?.22:.39)*r,H*(i+1)/10,r*.99],[.6*r,H*(i+1)/10,r*.824],navy,.018));return a
+ }
+ const sun=(g,x,y,z,r=.42)=>{const c=group(x,y,z,g);ball(c,0,0,0,r,r,r,glow(amber)); N(10,i=>{const v=tau*i/10;line(c,[r*1.3*cos(v),r*1.3*sin(v),0],[r*1.72*cos(v),r*1.72*sin(v),0],amber,.044)});return c};
+ function up(g,r,n=3){
+  const arr=N(n,i=>arrow(g,[(i-(n-1)/2)*r,0,0],[(i-(n-1)/2)*r,.78,0],orange,.044));
+  return (u,y,show=true)=>arr.forEach((a,i)=>{a.position.y=y+.15+.12*sin(u*9+2*i);a.visible=show})
+ }
+ function hotPlate(g){
+  box(g,0,.24,0,3.76,.41,3.32,silk,.125);cyl(g,0,.48,0,1.59,.13,navy);
+  N(4,i=>hoop(g,0,.55,0,.42+.29*i,.041,glow(orange)));
+  const knob=cyl(g,.98,.25,1.68,.18,.15,navy);knob.rotation.x=h;ball(g,-.96,.25,1.66,.095,.095,.045,glow(orange));return group(0,.563,0,g)
+ }
+ function fizz(g,r,n=39){
+  const bubbles=N(n,i=>{const a=2.4*i,k=Math.sqrt(seed(i+49))*(r-.158);
+   const bubble=group(k*cos(a),0,k*sin(a),g);
+   ball(bubble,0,0,0,1,1,1,lens(0xcdffff,.82));
+   ball(bubble,-.29,.42,.83,.27,.31,.15,white);
+   return bubble
+  });
+  return(u,y,b=1)=>bubbles.forEach((a,i)=>{let f=mod(2.92*u+seed(i*2+7),1);
+   a.visible=b>.05&&(b>.5||i%3===1);
+   a.scale.setScalar((.048+.111*f)*b);a.position.y=b>.5?.16+(y-.12)*f:.18+.14*seed(i)
+  })
+ }
+
+ function pot(g,kind){
+  const a=group(0,.16,0,g),radius=1.56;
+  shadow(0,0,5,4,.014,g);
+  cyl(a,0,.08,0,radius,.19,stainless);hoop(a,0,1.58,0,radius,.087,stainless);
+  const wall=mesh(a,new T.CylinderGeometry(radius,radius,1.39,64,1,true,h,pi),stainless,0,.86,0);
+  wall.material.side=T.DoubleSide;
+  for(let side of [-1,1]){
+   wire(a,[[side*1.48,1.23,.33],[side*2.21,1.21,.38],[side*2.21,1.21,-.38],[side*1.48,1.23,-.33]],.074,metal());
+   box(a,side*2.18,1.21,0,.33,.28,.96,navy,.112)
+  }
+  fill(a,1.52,1.126,lens(0x2ab7dd,kind===2?.405:.183),0,.17);
+  const steam=fizz(a,1.49,kind===2?34:21);
+  if(kind===0)for(let i=0;i<3;i++){
+   const egg=ball(a,(i-1)*.85,.735,i===1?.436:0,.417,.602,.417,plain(0xd7601c,.01,.55));egg.rotation.z=.53*(i-1)
+  }
+  if(kind===1){
+   const milk=group(-.06,.809,.197,a); milk.rotation.z=1.49;
+   cyl(milk,0,-.217,0,.466,1.54,plain(0xc0f1ff,.301,.126));hoop(milk,0,-.99,0,.441,.064,white);
+   cylinder(milk,0,.732,0,.331,.466,.383,clear);hoop(milk,0,.936,0,.352,.086,orange);hoop(milk,0,.798,0,.381,.089,orange);
+   for(let i=0;i<5;i++)line(milk,[-.1,-.78+.24*i,.46],[.15,-.78+.24*i,.46],navy,.027)
+  }
+  const cover=group(0,1.6,0,a); cover.visible=kind===2;
+  cyl(cover,0,0,0,radius,.14,stainless);hoop(cover,0,0,0,radius,.086,stainless);
+  cyl(cover,0,.16,0,.188,.23,navy);cyl(cover,0,.295,0,.337,.145,navy);
+  const beads=kind===2?N(32,i=>drop(cover,1.305*Math.sqrt(i/32)*cos(i*2.4),-.13,1.305*Math.sqrt(i/32)*sin(i*2.4),.058+.067*seed(i))):[];
+  tag(g,['달걀 삶기','젖병 소독','뚜껑 안쪽의 물방울'][kind],0,kind===2?4.169:4.035);
+  if(kind<2)tag(g,'단면 모형',0,.08,1.46,seaTag,.48);
+  return u=>{
+   steam(u,1.32);
+   if(kind===2){const w=ease(u,.14,.85);cover.position.set(.37*w,1.6+.983*w,-.164*w);cover.rotation.x=-.858*w;beads.forEach((o,i)=>o.scale.setScalar(.18+.82*ease(u,0,.72*seed(i+16)+.15)))}
+  }
+ }
+ function umbrella(g){
+  const pole=group(0,0,0,g);shadow(0,0,6.1,3.2,.015,g);
+  cyl(pole,0,1.974,0,.055,3.18,stainless);ball(pole,0,3.557,0,.128,.157,.128,navy);
+  wire(pole,[[0,.758,0],[0,.315,0],[.17,.174,0],[.48,.215,0],[.59,.461,0]],.104,navy);
+  for(let i=0;i<10;i++){
+   const u=i*tau/10;
+   const m=plain(i%2?0x9940a0:0xd15090,.26,.355,{side:T.DoubleSide});
+   const o=mesh(pole,new T.SphereGeometry(2.53,9,14,u,tau/10,0,1.435),m,0,1.955,0);
+   o.scale.y=.605;
+   wire(pole,N(10,j=>{const t=1.435*j/9;return [-2.536*sin(t)*cos(u),1.955+1.535*cos(t),2.536*sin(u)*sin(t)]}),.02,navy)
+  }
+  const d=N(32,i=>{const y=.385+seed(i)*.973,v=tau*seed(i+147);return drop(pole,-2.552*sin(y)*cos(v),1.98+1.556*cos(y),2.552*sin(v)*sin(y),.084+seed(i+3)*.061)});
+
+  tag(g,q==='C04'?'증발 · 우산':'우산 말리기',0,4.205);
+  return u=>{const t=ease(u);pole.rotation.y=.28+t*.458;pole.rotation.z=q==='C09'?-.263:0;d.forEach((o,i)=>o.scale.setScalar(1-ease(u,seed(i)*.41,.63+.37*seed(i+7))))}
+ }
+ function chilled(g,scale){
+  const a=group(0,scale?.799:0,0,g);const H=scale?2.12:2.76;
+  const cup=beaker(a,0,.115,0,1.185,H,false);
+  cyl(a,0,.051,0,1.578,.096,clear);hoop(a,0,.136,0,1.565,.042,edge);
+  const water=fill(cup,1.13,H*.634,scale?lens(0x6ab62b,.65):liquid);
+  N(6,i=>{const o=ice(cup,.713*cos(i*pi/3),H*.628,.713*sin(i*pi/3),.527);o.rotation.set(.052,i*.48,.071)});
+  if(scale)box(cup,0,H+.09,0,2.72,.117,2.672,lens(0x669cbe,.57),.038);
+  const dew=N(56,i=>{const theta=i*2.399;const d=drop(cup,1.202*sin(theta),(.108+.82*seed(i+7))*H,1.202*cos(theta),.048+.044*seed(i+40));d.children[0].material=lens(0xdaf5fc,.832);return [d,d.position.y]});
+  const marks=scale?hover(root,['225.3 g','226.6 g'],0,.323,1.863):null;
+  const title=hover(g,scale?['처음','10분 뒤']:['얼음물','컵 바깥 물방울'],0,3.954);
+  if(scale){
+   surface(root,0,.337,0,4.28,3.57,ink,.634);surface(root,0,.715,0,4.022,3.44,stainless);
+   for(const i of [-1,1])ball(root,i*1.57,.36,1.795,.124,.124,.065,i===1?amber:0x57cebd)
+  }
+  return (t,p)=>{
+   const u=scale?p===0?0:p===1?t/3:ease(t,.81,2.7):t;
+   dew.forEach(([d,y],i)=>{let e=ease(u,.29*seed(i),.5+.4*seed(i+21));d.visible=e>.015;d.scale.setScalar(e);d.position.y=y*(1-(i%8===2?.39:0)*e)});
+   if(marks)marks(u>.73?1:u>.01?-1:0);title(scale?(u>.73?1:u>.01?-1:0):+(u>.54))
+  }
+ }
+ if(q==='C01'){
+  const glass=labGlass(root,1.363,2.89),water=fill(glass,1.301,1.75),rays=sun(root,-2.67,3.44,0),flow=up(glass,.616);
+  const level=line(root,[-1.77,1.85,.93],[-.56,1.85,1.33],navy,.034);
+  tag(root,'처음 표시',-2.65,1.85,.97);
+  const top=hover(root,['물 높이 측정','하루 뒤','바람이 부는 곳'],.65,3.99);
+  const wind=N(3,i=>arrow(root,[2.84,1.87+i*.45,.15],[1.68,1.87+i*.45,.15],teal,.039));
+  animate=(t,p)=>{
+   const i=p??(t<1?0:1),u=p==null?clamp((t-1)/2):t/3,v=i===0?0:ease(u),y=1.75-v*(i===1?.41:.75);
+   water.set(y);top(i);rays.rotation.z=t*.4;level.scale.x=level.scale.z=.84+.16*ease(t,0,.63);
+   wind.forEach((a,j)=>{a.visible=i===2;a.position.x=3+.2*cos(t*5+j)});
+   flow(u,y+.165,i!==0)
+  }
+ }else if(q==='C02'){
+  const hot=hotPlate(root),glass=labGlass(hot,1.29,2.54),water=fill(glass,1.22,1.72),bub=fizz(glass,1.2);
+  line(glass,[-1.55,1.82,.91],[-.48,1.82,1.24],navy,.035);
+  const mist=N(11,i=>ball(glass,0,0,0,.22,.3,.19,lens(0xf8ffff,.31)));
+  const note=hover(root,['작은 기포','기포가 올라옴','물 높이 감소'],0,4.18);
+  const wisps=tag(root,'김 · 물방울',2.78,3.19,0),point=line(root,[1.91,3.08,0],[.92,3.18,0],teal,.026);
+  animate=(t,p)=>{
+   const k=p??min(2,Math.floor(t)),u=p==null?t-k:t/3;
+   const y=k===0?1.72:k===1?1.72-.25*u:1.47-ease(u)*.41;
+   water.set(y);note(k);bub(u,y,k===0?.24+.26*u:k===1?1:1-ease(u,0,.37));
+   wisps.visible=point.visible=k===1;
+   mist.forEach((m,i)=>{let a=mod(i*.217+u*1.81,1);m.visible=k===1;m.position.set(.75*sin(i*2.19+a*.8),y+.438+a*.904,.32*cos(i));m.material.opacity=.23+.2*sin(pi*a)})
+  }
+
+ }else if(q==='C03'){
+  camera(.268,1.814);
+  panels([0,1,2],[g=>pot(g,0),g=>pot(g,1),g=>{
+   line(g,[-3.365,3.51,0],[3.365,3.51,0],0x975436,.082);
+   const crop=N(5,i=>{
+    const a=group((i-2)*1.24,1.54+.414*(i%2),0,g); line(a,[0,.47,0],[0,2.05-(i%2)*.414,0],0x764824,.032);
+    const fruit=group(0,.398,0,a);ball(fruit,0,-.562,0,.568,.561,.571,plain(0xff8524,.035,.549));
+    N(4,k=>{const leaf=ball(fruit,.155*cos(k*h),-.038,.155*sin(k*h),.22,.054,.132,0x688018);leaf.rotation.y=-k*h});
+    return fruit
+   });
+   tag(g,'감 말리기',0,.345,.4);
+   return u=>crop.forEach((o,i)=>{const w=ease(u);o.scale.set(.998-.38*w,1-.142*w,1-.383*w);o.children[0].material.color.setHex(0xf58522).lerp(new T.Color(0x9b4a1b),w);o.rotation.y=w*.35*seed(i)})
+  }])
+ }else if(q==='C04'){
+  panels([0,1,1],[umbrella,g=>{
+   const tube=group(0,.21,0,g);
+   for(const x of [-.89,.89])line(tube,[x,.08,0],[x,3.211,0],edge,.044);
+   box(tube,0,1.61,0,1.78,3.22,.918,lens(0xe3fbff,.28),.133);
+   for(let y of [0,3.22])box(tube,0,y,0,1.843,.103,.923,orange);
+   const bar=box(tube,0,1.588,0,1.68,3.025,.794,plain(0xffb034,.05,.26),.12);
+   line(g,[.84,3.307,.425],[2.284,3.307,.425],teal,.027);
+   tag(g,'윗부분',2.891,3.307,.425);
+   const note=hover(g,['얼린 간식','녹은 뒤'],0,4.117);
+   return u=>{const t=ease(u);bar.scale.y=1-.09*t;bar.position.y=1.588-.136*t;bar.material.color.setHex(0xffb034).lerp(new T.Color(0xfa7b24),t);note(+(u>.49))}
+  }])
+ }else if(q==='C05'){
+  // Surface arrows vs rising bubbles follow the two panels of GFIELD art.boil
+  // (science-lab/data/book/s41-u02.book.js, lines 105–116).
+  const sample=(g,boil)=>{
+   const vessel=labGlass(g,1.664,2.571,false);fill(vessel,1.6,1.68,lens(0x3dc1e2,.475));
+   N(20,i=>{const x=(i%5-2)*.497+seed(i+6)*.273-.13,y=.313+Math.floor(i/5)*.385+seed(i)*.215;ball(vessel,x,y,.535,.105,.105,.105,marine)});
+   const gas=N(boil?10:5,i=>ball(g,.56*(i%5-2),0,.6,.105,.113,.113,marine));
+   const bubbles=fizz(vessel,1.42,32);const rise=up(g,.963,3);
+   tag(g,boil?'끓음 · 입자 모형':'증발 · 입자 모형',0,4.002);
+   return u=>{bubbles(u*.817,1.725,boil?1:0);rise(u,1.835);
+    gas.forEach((o,i)=>{const a=mod(u*.85+.133*i,1);o.position.y=1.805+1.78*a;o.position.x=.56*(i%5-2)+a*.369*sin(i+2*u)})
+   }
+  };
+  panels([0,1,1],[g=>sample(g,false),g=>sample(g,true)])
+ }else if(q==='C06'){
+  camera(.235,1.83);animate=chilled(root,true);
+ }else if(q==='C07'){
+  // Reuse the stand geometry, cooling surface, drop spiral and two ice conditions
+  // from mini-humidifier.js. Arrows show invisible vapour, never visible steam.
+  camera(.135,1.89);
+  const g=group(-.517,0,0),dish=labGlass(g,1.028,2.16);fill(dish,.98,.96);
+  const X=2.32,Y=2.983;
+  box(g,X+.12,.122,0,1.493,.233,1.52,navy,.111);
+  cyl(g,X,1.661,0,.067,3.162,stainless);cyl(g,X,.263,0,.121,.164,stainless);
+  box(g,X,Y,0,.32,.33,.368,stainless);line(g,[1.211,Y,0],[X+.416,Y,0],stainless,.068);
+  box(g,1.346,Y,0,.183,.197,.243,stainless);ball(g,X+.442,Y,0,.077,.167,.167,ink);
+  cyl(g,0,Y,0,1.36,.092,stainless);hoop(g,0,Y,0,1.36,.052,metal());
+  const frostTop=group(0,Y+.25,0,g);
+  [[-.35,.1,.3],[.05,-.3,.9],[.3,.25,-.4],[-.1,.42,.2],[-.45,-.25,1.3]].forEach(([x,z,t])=>{ice(frostTop,x*1.57,0,z*1.57,.388).rotation.y=t});
+  const droplets=N(30,i=>{const a=i*2.399,r=.17+Math.sqrt(i/30)*1.051;return drop(g,cos(a)*r,Y-(i%3?.085:.127),sin(a)*r,i%3?.058:.108)});
+  const flow=up(g,.531),note=hover(g,['수증기의 이동','차가운 금속판'],0,4.099);
+  animate=(t,p)=>{
+   const u=p===0?0:p===1?t/3:ease(t,.945,2.8);
+   note(+(u>.09));flow(t/3,1.184);frostTop.visible=u>.04;frostTop.position.y=Y+.248+.39*(1-ease(u,.025,.3));
+   droplets.forEach((d,i)=>{const n=ease(u,.14+.245*seed(i),.61+.34*seed(i+3));d.visible=n>.02;d.scale.setScalar(n)})
+  }
+ }else if(q==='C08'){
+  camera(.224,1.865);
+  panels([0,0,1],[g=>pot(g,2),g=>chilled(g,false)])
+
+ }else if(q==='C09'){
+  panels([0,1,2],[umbrella,g=>{
+   const leaves=group(.263,.3,0,g);leaves.scale.y=.858;leaves.rotation.z=.194;
+   const wet=[];
+   for(let k=-1;k<=1;k++){
+    const a=group(k*1.4,0,0,leaves);
+    const leaf=ball(a,.1,1.66,0,.693,1.857,.205,plain(k?0x529747:0x77b42f,.12,.323));
+    line(a,[.1,-.13,.154],[.1,3.451,.148],0xbfd261,.034);
+    N(6,i=>{
+     const x=(seed(i+4*k)-.5)*.823,y=.592+.425*i;
+     const d=drop(a,.1+x,y,.195,.077+.111*seed(i+k*17));wet.push(d)
+    })
+   }
+   tag(g,'풀잎에 맺힌 이슬',0,4.132);
+   return u=>wet.forEach((d,i)=>{const s=ease(u,.317*seed(i),.613+.37*seed(i));d.visible=s>.001;d.scale.setScalar(s)})
+  },g=>{
+   const frame=group(0,1.56,0,g);frame.rotation.x=-.11;
+   const beads=[];
+   for(const x of [-1.3,1.3]){
+    const lensGroup=group(x,0,0,frame);
+    const rim=ring(lensGroup,0,0,0,1.1,.078,plain(0x263850,.68,.19));rim.scale.y=.895;
+    const glass=ball(lensGroup,0,0,0,1.105,.978,.138,lens(0x28a0cb,.49));
+    wire(frame,[[1.816*x,.145,0],[1.855*x,.104,-.37],[1.783*x,-.08,-1.885],[1.67*x,-.34,-2.183]],.074,ink);
+    N(50,i=>{const r=.97*Math.sqrt(i/49);beads.push(ball(lensGroup,r*cos(2.4*i),r*.887*sin(2.4*i),.143,.063,.064,.047,lens(0xffffff,.397)))})
+   }
+   wire(frame,[[-.23,.19,0],[0,.28,0],[.23,.19,0]],.065,ink);
+   shadow(0,0,6.22,3.433,.01,g);tag(g,'안경에 맺힌 물방울',0,3.494);
+   return u=>beads.forEach((b,i)=>{const s=ease(u,.208*seed(i),.589+.381*seed(i));b.scale.set(.126*s,.115*s,.044*s)})
+  }])
+ }else if(q==='C10'){
+  function turbine(g,wind){
+   const wheel=group(-.664,wind?2.667:1.598,0,g);
+   const hub=cyl(wheel,0,0,.091,.314,.558,navy);hub.rotation.x=h;
+   ball(wheel,0,0,.331,.227,.227,.204,amber);
+   const post=cylinder(g,-.664,wind?1.35:.825,-.354,.103,.227,wind?2.7:1.65,stainless);
+   cyl(g,-.664,.119,-.355,.653,.213,ink);
+   const flow=[];
+   if(wind){
+    N(3,i=>{const a=group(0,0,0,wheel);a.rotation.z=tau*i/3;
+     const blade=ball(a,.075,.847,0,.182,.837,.107,plain(0xd2e0e7,.361,.17));blade.rotation.z=.114;
+     box(a,-.006,1.404,0,.229,.104,.166,orange)
+    });
+    N(3,i=>flow.push(arrow(g,[-3.538,1.777+i*.524,0],[-2.581,1.777+i*.524,0],teal,.048)))
+   }else{
+    for(const k of [-1,1])ring(wheel,0,0,k*.264,1.224,.081,metal());
+    N(12,i=>{const paddle=group(0,0,0,wheel);paddle.rotation.z=tau*i/12;
+     box(paddle,0,1.203,0,.102,.473,.628,orange);line(paddle,[0,.21,0],[0,1.263,0],stainless,.061)
+    });
+    box(g,-3.059,1.655,-.177,1.366,3.295,1.493,plain(0x829ca7,.301,.593));
+    box(g,-3.058,3.384,-.166,1.369,.142,1.396,liquid);box(g,-1.052,.087,0,4.333,.154,2.311,liquid);
+    wire(g,[[-2.405,3.373,-.197],[-2.104,3.036,0],[-2.034,1.904,0],[-2.216,.147,.156]],.179,liquid);
+    N(16,i=>flow.push(drop(g,0,0,0,.086)))
+   }
+   const bulb=ball(g,2.526,1.73,0,.487,.599,.483,glow(amber));
+   cyl(g,2.526,1.08,0,.303,.343,metal());cyl(g,2.526,.642,0,.157,.642,navy);cyl(g,2.526,.194,0,.634,.309,navy);
+   wire(g,[[-.717,.23,-.555],[.723,.154,-.309],[2.16,.205,.024]],.043,ink);
+   tag(g,wind?'풍력 발전':'수력 발전',2.497,3.438);
+   return u=>{wheel.rotation.z=3*pi*u;bulb.material.emissiveIntensity=.15+ease(u,0,.37)*2.41;
+    flow.forEach((o,i)=>{if(wind)o.position.x=-3.661+.263*sin(i+u*11);else{let t=mod(seed(i)+u*3.284,1);o.position.set(-2.189+.184*sin(pi*t),3.319-3.103*t*t,.232*seed(i+53))}})
+   }
+  }
+  panels([0,0,1],[g=>turbine(g,false),g=>turbine(g,true)])
+
+ }else if(q==='P01'){
+  // A collection trough follows the inner wall of the spherical cover, separate from the source basin.
+  const bowl=group(0,.085,0);
+  cylinder(bowl,0,.645,0,2.087,1.306,1.111,ink);cyl(bowl,0,1.213,0,1.867,.052,0x99612e);
+  const dome=mesh(bowl,new T.SphereGeometry(2.021,64,32,0,tau,0,h),lens(0x83d9eb,.264),0,1.332,0);
+  hoop(bowl,0,1.332,0,2.023,.073,stainless);hoop(bowl,0,1.332,0,1.674,.146,navy);
+  const collected=hoop(bowl,0,1.384,0,1.878,.128,plain(0x16b5df,.355,.138));
+  shadow(0,0,6,4);
+  const sunRay=sun(root,-3,3.321,0),flow=up(bowl,.603);
+  const droplets=N(23,i=>drop(bowl,0,0,0,.066+.052*seed(i+14)));
+  const title=hover(root,['증발','응결','홈에 모인 물'],0,4.077),safe=tag(root,'식수 확인 필요',0,.576,1.647,seaTag,.503);
+  animate=(t,p)=>{
+   const k=p??min(2,Math.floor(t)),u=p==null?t-k:t/3;
+   title(k);sunRay.rotation.z=u*.78;flow(u,1.28,k===0);
+   collected.visible=k===2;collected.position.y=1.426+.122*ease(u);safe.visible=k===2&&u>.58;
+   droplets.forEach((d,i)=>{
+    const theta=k===2?mix(.41+seed(i)*.682,1.494,ease(u,.02+seed(i)*.394,1)):.321+.872*seed(i);
+    const r=1.933*sin(theta);d.position.set(r*cos(i*2.4),1.332+1.933*cos(theta),r*sin(i*2.4));
+    d.visible=k>0;d.scale.setScalar(k===1?.12+.88*ease(u):1)
+   })
+  }
+ }else if(q==='P02'){
+  const mirror=group(0,1.844,0);box(mirror,0,0,0,4.94,3.281,.319,stainless,.143);box(mirror,0,0,.18,4.625,3.014,.081,0x5091ae,.039);
+  const reflection=group(.09,-.209,.229,mirror);
+  ball(reflection,0,-.921,0,1.046,.371,.027,navy);ball(reflection,0,.223,0,.779,.964,.037,0x293951);
+  ball(reflection,0,.091,0,.693,.794,.045,0xffc097);
+  for(let x of [-.292,.292])ball(reflection,x,.146,.06,.069,.091,.019,ink);
+  wire(reflection,[[-.213,-.168,.062],[0,-.255,.062],[.213,-.168,.062]],.028,0x984127);
+  ball(reflection,-.112,.749,.074,.648,.363,.059,ink);
+  const wet=N(146,i=>drop(mirror,2.123*(2*seed(i)-1),1.364*(2*seed(i+508)-1),.426,.034+.047*seed(i+37)));
+  const fog=box(mirror,0,0,.395,4.544,2.927,.077,lens(0xf5ffff,.537),.02);
+  const title=hover(root,['작은 물방울','얇은 물막'],0,4.066);
+  animate=(t,p)=>{
+   const k=p??+(t>1.547),u=p==null?(k?clamp((t-1.547)/1.453):clamp(t/1.475)):t/3;
+   title(k);fog.material.opacity=(k?.113:.809)*ease(u);
+   wet.forEach((d,i)=>{let n=ease(u,0,.56+seed(i)*.302);d.visible=n>.01&&!k;d.scale.setScalar(n)})
+  }
+
+ }else if(q==='P03'){
+  camera(.322,1.75);
+  const cloud=group(0,3.571,0);for(let i=-2;i<=2;i++)ball(cloud,i*.649,.161*cos(1.11*i),0,.811,.474,.604,plain(0x8cb1c5,.028,.694));
+  surface(root,0,.193,0,6.425,3.168,0x603718,.338);
+  const ground=N(28,i=>box(root,(i%7-3)*.909,.417,(Math.floor(i/7)-1.5)*.787,.906,.166,.784,plain(0x886038,.053,.785),.026));
+  const plants=N(3,i=>{const g=group((i-1)*1.784,.49,-.315);cylinder(g,0,.796,0,.063,.132,1.591,0x754628);
+   for(let k of [-1,1])line(g,[0,.874,0],[.343*k,1.335,0],0x754628,.051);
+   N(3,k=>ball(g,(k-1)*.297,1.388+sin(k*1.571)*.416,0,.496,.503,.443,plain(0x479042,.01,.726)));
+   return g
+  });
+  const rain=N(30,i=>drop(root,(seed(i+23)-.5)*5.381,0,.14+seed(i+103),.074));
+  const rays=sun(root,-2.86,3.185,0),rise=up(root,1.587);
+  const title=hover(root,['비로 물 보충','적은 비와 높은 기온'],0,.241,1.731);
+  animate=(t,p)=>{
+   const dry=p===1||p==null,v=t/3,f=dry?ease(v,.02,.859):.563*(1-ease(v));
+   rays.visible=dry;cloud.visible=!dry;title(+dry);
+   plants.forEach(a=>{a.children.slice(3).forEach(b=>{b.scale.setScalar(.516*(1-.976*f));b.material.color.setHex(0x349338).lerp(new T.Color(0xb28b31),f)})});
+   ground.forEach(b=>{b.scale.set(1-.06*f,1,1-.073*f);b.material.color.setHex(0x765333).lerp(new T.Color(0xe6b168),f)});
+   rain.forEach((d,i)=>{d.visible=!dry;d.position.y=.51+2.834*(1-mod(v*2.635+seed(i),1))});rise(v,2.184,dry)
+  }
+ }else if(q==='P04'){
+  const car=group(0,.074,0);angle=-.155;
+  const paint=plain(0xc93337,.386,.133);
+  shadow(0,0,7.72,3.16,.007,car);
+  box(car,0,.802,0,5.72,1.021,2.339,paint,.351);
+  box(car,.304,1.656,0,3.527,1.376,2.043,paint,.395);
+  for(let k of [-1,1]){
+   for(let x of [-1.751,1.751]){
+    cyl(car,x,.549,k*1.061,.531,.36,0x1c3146).rotation.x=h;
+    cyl(car,x,.549,k*1.261,.314,.067,stainless).rotation.x=h;
+    cyl(car,x,.549,k*1.303,.129,.055,navy).rotation.x=h
+   }
+   for(let x of [-.445,1.036])box(car,x,1.741,k*1.042,1.335,.78,.074,0x97c9d7,.071);
+   box(car,-1.424,1.762,.02,.152,.816,1.793,0x97c9d7,.038);
+   box(car,-2.784,.926,k*.744,.196,.307,.411,white)
+  }
+  const arrows=up(car,.733,5),wet=N(18,i=>drop(car,(seed(i)-.5)*2.499+.297,2.366,.721*sin(i*7),.078));
+  const title=hover(root,['차가운 물','뜨거운 물'],0,4.054);
+  animate=(t,p)=>{
+   const warm=p===1||(p==null&&t>=.95&&t<2),v=p==null?t%1:t/3;title(+warm);
+   wet.forEach((o,i)=>o.scale.setScalar(1-ease(v)*(warm?.856:.259)));
+   arrows(v,2.374,warm)
+  }
+ }else if(q==='F01'){
+  const dish=group(-1.966,.391,.081);shadow(-1.966,0,4.356,3.46);
+  cyl(dish,0,0,0,1.524,.363,stainless);hoop(dish,0,.246,0,1.476,.089,stainless);
+  N(136,i=>{const r=Math.sqrt(i/136)*1.383;const s=mesh(dish,new T.DodecahedronGeometry(.104+.15*seed(i)),plain([0x525866,0x778190,0x424853,0x9da3a9][i%4],.177,.689),r*cos(i*2.39),.246+.479*(1-r*.597),r*sin(i*2.39));s.rotation.y=i;s.scale.y=.747});
+  const bead=ball(dish,.315,1.019,.347,.217,.217,.217,plain(0x128dab,.488,.104));
+  tag(dish,'달 토양 표본',0,2.905,0);
+  const zoom=group(1.867,1.737,0);
+  ball(zoom,0,0,0,1.409,1.409,1.409,lens(0xbbced8,.424));ring(zoom,0,0,0,1.416,.033,stainless);
+  N(11,i=>{const phi=2.399*i,r=1.096*Math.sqrt(i/11);drop(zoom,r*cos(phi),r*sin(phi),.715,.099)});
+  const title=hover(root,['유리 알갱이','유리 알갱이 확대'],1.867,3.568);
+  const pointer=line(root,[-1.657,1.402,.346],[.41,2.052,.1],teal,.033);
+  animate=(t,p)=>{
+   const u=p==null?ease(t,1,2.527):p===1?ease(t/3):0;
+   title(+(u>.19));zoom.scale.setScalar(.45+.55*u);zoom.rotation.y=.077*sin(t*2);
+   zoom.children.slice(2).forEach(a=>a.visible=u>.23);
+   bead.scale.setScalar(.19+.024*sin(t*4));pointer.ends([-1.657,1.402,.346],[1.867-zoom.scale.x*1.432,1.694,0])
+  }
+ }else if(q==='F02'){
+  const source=labGlass(group(-2,.21,0),.917,2.23,true);fill(source,.85,1.404);
+  tag(root,'달에서 얻은 물',-1.994,3.737);
+  const path=arrow(root,[-.547,1.612,0],[.746,1.612,0],teal,.078);
+  const cases=N(3,i=>group(2.156,0,0));
+  const drink=beaker(cases[0],0,.322,0,.881,1.892,false),w=fill(drink,.815,1.234);
+  const tank=group(0,.199,0,cases[1]);cyl(tank,0,1.239,0,.671,1.977,silk);
+  for(const y of [.271,2.256])ball(tank,0,y,0,.67,.234,.67,silk);
+  cyl(tank,0,2.561,0,.125,.216,metal());cyl(tank,0,2.674,0,.254,.123,teal);
+  for(let y of [.624,1.798])cyl(tank,0,y,0,.689,.112,teal);
+  print('산소',0,1.232,.715,tank,.597,'#094965');
+  const rocket=group(0,.45,0,cases[2]);cyl(rocket,0,1.21,0,.526,1.731,silk);cylinder(rocket,0,2.427,0,.015,.534,.74,red);
+  for(let k of [-1,1])cylinder(rocket,k*.561,.604,0,.104,.31,.804,navy);
+  cyl(rocket,0,.429,0,.57,.218,red);ring(rocket,0,1.511,.475,.208,.055,navy);ball(rocket,0,1.511,.502,.207,.207,.077,teal);
+  cylinder(rocket,0,.185,0,.216,.373,.352,metal());
+  const title=hover(root,['처리한 식수','호흡용 산소','연료용 수소'],2.193,3.738);
+  animate=(t,p)=>{
+   const i=p??min(2,Math.floor(t)),u=p==null?t-i:t/3;title(i);cases.forEach((g,j)=>g.visible=j===i);
+   path.position.x=-.577+.17*sin(u*pi);w.set(1.354*ease(u));tank.rotation.y=.171*sin(u*pi);rocket.position.y=.32+u*.345
+  }
+
+ }else if(q==='F03'){
+  const ground=group(0,.16,0);
+  cyl(ground,0,0,0,2.783,.252,plain(0x7c8492,.134,.734));ground.scale.z=.739;
+  N(35,i=>{const r=Math.sqrt(i/35)*2.541;const o=mesh(ground,new T.DodecahedronGeometry(.061+.111*seed(i)),i%2?0x6c7386:0x9da6ad,r*sin(i*2.41),.141,r*cos(i*2.41));o.rotation.x=i*.31});
+  const solar=(g,x,y,z)=>{
+   const a=group(x,y,z,g);a.rotation.x=-.457;
+   box(a,0,0,0,1.39,.774,.086,0x144684);
+   for(let j=-2;j<=2;j++)box(a,j*.327,0,.048,.021,.747,.023,stainless,0);
+   box(a,0,0,.048,1.347,.026,.023,stainless,0);return a
+  };
+  const satellite=group(0,2.162,0);
+  box(satellite,0,0,0,1.091,.842,.695,plain(0xcb9835,.7,.191));
+  for(let i of [-1,1])solar(satellite,i*1.216,0,0);
+  cylinder(satellite,0,-.526,0,.192,.22,.244,navy);
+  const rover=group(0,.394,0);
+  box(rover,0,.828,0,2.81,.61,1.731,silk,.09);
+  for(let z of [-1,1])for(let i=-1;i<2;i++){
+   cyl(rover,i*1.06,.321,z*.83,.39,.379,ink).rotation.x=h;
+   cyl(rover,i*1.06,.321,z*1.033,.214,.049,stainless).rotation.x=h
+  }
+  cyl(rover,-.759,1.662,0,.057,1.048,stainless);box(rover,-.759,2.114,0,.678,.387,.391,navy);
+  for(let x of [-.914,-.601])ball(rover,x,2.124,.207,.094,.097,.056,amber);
+  solar(rover,.455,1.514,.141);
+  const base=group(-.52,.297,0);mesh(base,new T.SphereGeometry(1.381,56,24,0,tau,0,h),silk,0,.366,0);cyl(base,0,.189,0,1.405,.389,navy);
+  box(base,0,.468,1.286,.742,.943,.439,stainless);box(base,0,.467,1.52,.514,.841,.111,ink);
+  for(let k of [-1,1])ball(base,k*.743,.918,.991,.172,.179,.09,marine);
+  cyl(base,2.374,.714,.073,.046,1.385,stainless);solar(base,2.374,1.494,.054);
+  const title=hover(root,['탐사선 촬영','탐사차 조사','달 기지 구상'],0,3.681);
+  animate=(t,p)=>{
+   const k=p??min(2,Math.floor(t)),u=p==null?t-k:t/3;title(k);[satellite,rover,base].forEach((a,j)=>a.visible=k===j);
+   satellite.position.x=2.133*u-.925;satellite.rotation.z=.194*sin(u*6);
+   rover.position.x=-.954+1.839*ease(u);base.rotation.y=.226*sin(3*u)
+  }
+ }else throw Error(id);
+} else
+
 if(id.startsWith('u2-')){
  const q=id.slice(3), navy=0x15324c, jade=0x057b75, mint=0x9be3d7, gold=0xf1af36;
  const paint=(c)=>plain(c,.23,.2),selected=i=>Number.isInteger(i)&&i>=0;

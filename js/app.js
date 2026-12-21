@@ -47,7 +47,7 @@ const clipList2=['flat ring','flat ring','ring flat','ring','dial north','dial n
 const numbers=Object.keys(VOLUMES).map(Number),latest=numbers.at(-1);
 const mcCount=()=>LESSONS.filter(l=>l.id.startsWith('C')).length;
 const readAt=()=>unit.info?.readingPage??(unitNo===2?26:16);
-const hasQR=()=>unitNo<3||!!unit.info?.qr;
+const hasQR=()=>unitNo<3||unit.info?.qrs?.length>0||false;
 MOVIE.capsule=qr26;
 for(const [i,row] of VOLUMES[2].lessons.entries())VOLUMES[2].field[row.id]=[...VOLUMES[2].data.field2[row.id],clipList2[i]];
 for(const n of numbers.slice(2)){
@@ -127,6 +127,47 @@ function switchFromExample(i,m){
  switchTo(i,m)
 }
 
+// Convert printed positions to the coordinate space of the exact image in view.
+function mountPageQR(container,id,dialog=null){
+ if(!unit.info?.qrs)return;
+ for(const item of unit.info.qrs){
+  const bounds=item.hits[id];if(!bounds)continue;
+  const [l,t,w,h]=bounds,spot=document.createElement(item.key?'button':'a');
+  spot.className='qrHot';spot.title=item.p+'쪽 QR · '+item.title;spot.setAttribute('aria-label',spot.title);
+  spot.style.cssText=`left:${l}%;top:${t}%;width:${w}%;height:${h}%;z-index:6;position:absolute;display:block`;
+  if(item.key)spot.onclick=e=>{
+   e.stopPropagation();dialog?.close();
+   switchTo(index,'video');if(qrItems()[0]?.key!==item.key)showMovie(qrItems().findIndex(c=>c.key===item.key),true)
+  };else{
+   spot.target='_blank';spot.rel='noreferrer noopener';spot.href=item.href;
+   spot.onclick=e=>{e.stopPropagation();pauseForSource()}
+  }
+  container.append(spot)
+ }
+}
+function qrItems(){
+ if(!unit.info?.qrs)return [];
+ const rows=unit.info.qrs.filter(r=>r.key);
+ return [...rows.filter(r=>r.ids.includes(lesson.id)),...rows.filter(r=>!r.ids.includes(lesson.id))]
+}
+
+function pauseForSource(){
+ hush();pauseGuide?.();
+ if(playing){stop();controls()}
+}
+function outsideSources(all){
+ return (unit.info?.qrs||[]).filter(q=>!q.key&&(all||q.ids.includes(lesson.id))).map(q=>`<a class="small mint" data-source="${q.slug}" href="${q.href}" target="_blank" rel="noopener noreferrer">${q.p}쪽 QR · ${esc(q.title)} ↗</a>`).join('')
+}
+function showOutside(direct){
+ $('#video').innerHTML=`<div class="inner clipBox">
+  <h2>${direct?esc(direct.title):'교재 QR 영상'}</h2>
+  ${direct?`<article><b>관찰할 점</b><p>${esc(direct.ask||lesson.title)}</p></article>`:''}
+  ${outsideSources(!direct)}
+  <div class="buttons"><button class="btn mint" id="experiment">3D 직접 실험</button><button class="btn" id="return">문제로 돌아가기</button></div>
+ </div>`;
+ $('#experiment').onclick=()=>switchTo(index,'explore');$('#return').onclick=()=>switchTo(index,'solo')
+}
+
 let db={},saveOK=true;
 try{db=JSON.parse(localStorage.getItem(storage)||'{}')||{}}catch{saveOK=false}
 let index=Number.isInteger(db.last)&&LESSONS[db.last]?db.last:0;
@@ -153,7 +194,11 @@ $('#nav').onclick=e=>{let k=e.target.dataset.idx;if(k!==undefined)switchTo(+k,mo
 $('#next').onclick=()=>switchTo(index+1,mode==='video'?'solo':mode);
 $('#prev').onclick=()=>switchTo(index-1,mode==='video'?'solo':mode);
 $$('[data-mode]').forEach(b=>b.onclick=()=>{if(b.dataset.mode!==mode||mode==='solo'&&$('#concept').hidden)switchTo(index,b.dataset.mode)});
-$('#landqr').onclick=$('#showQR').onclick=()=>switchTo(index,mode==='video'?lastMode:'video');
+$('#landqr').onclick=$('#showQR').onclick=()=>{
+ const item=unit.info?.qrs?.find(q=>q.ids.includes(lesson?.id));
+ if(!item||item.key||mode==='video')return switchTo(index,mode==='video'?lastMode:'video');
+ pauseForSource();window.open(item.href,'_blank','noopener,noreferrer')
+};
 let deact;
 function switchTo(i,m,skipIntro=false){
  if(m==='video'&&!hasQR())m='clip';
@@ -186,10 +231,12 @@ function switchTo(i,m,skipIntro=false){
   let [x,y,w,h]=lesson.rect;
   board=$('#crop');board.style.width=Math.min(w<250?461:510,Math.round(474*w/h))+'px';board.style.setProperty('--ratio',w/h);
   board.innerHTML=`<img class="paperimg" alt="${lesson.page}쪽 ${name(lesson)} 원문" src="${images[lesson.id]}"><svg class="over" viewBox="${lesson.rect.join(' ')}" aria-hidden="true"></svg>`;
+  const magnify=document.createElement('button');magnify.type='button';magnify.className='zoomQuestion';magnify.setAttribute('aria-label','문제 확대');
+  board.append(magnify);mountPageQR(board,lesson.id);
   $('#noteline').hidden=true;$('#sheet').classList.remove('paused');
   if(m==='solo'){selfStudy();if(introduce)openConcept()}else if(m==='lab')openLab();else if(m==='explore'){benches[unitNo]()}else if(m==='clip')showMovie();else video();
  }
- if(['explore','clip'].includes(m)&&$('#right').offsetTop>$('#sheet').offsetTop+40)$('#right').scrollIntoView({block:'start'});
+ if(['explore','clip','video'].includes(m)&&$('#right').offsetTop>$('#sheet').offsetTop+40)$('#right').scrollIntoView({block:'start'});
  else if(window.scrollY>30)window.scrollTo(0,0)
 }
 function selfStudy(){
@@ -289,7 +336,7 @@ function openBench(){
  reflectVoice()
 }
 function showMovie(at=0,qr=false){
- const keys=(qr?(unit.info?.qr?.key||'capsule'):FIELD[lesson.id][3]).split(' '),key=keys[at];
+ const keys=qr?(unit.info?.qrs?qrItems().map(e=>e.key):['capsule']):FIELD[lesson.id][3].split(' '),key=keys[at];
  const [vid,who,title,ask,from,to,kind]=MOVIE[key],url='https://www.youtube.com/watch?v='+vid+(from?'&t='+from+'s':'');
  const online=['http:','https:'].includes(location.protocol);
  const frame='https://www.youtube-nocookie.com/embed/'+vid+'?rel=0&playsinline=1'+(from?'&start='+from:'')+(to?'&end='+to:'');
@@ -297,14 +344,18 @@ function showMovie(at=0,qr=false){
  <div class="inner clipBox"><div><span class="eyebrow">${kind||'관련 실험'} · ${who}</span><h2>${title}</h2></div>
  <article><b>관찰할 점</b><p>${ask}</p></article>
  <a class="btn ${online?'':'green'}" href="${url}" target="_blank" rel="noopener noreferrer">${icon('play')} YouTube에서 보기 ↗</a>
- ${unit.info?.qr?.key===key?`<a class="small" href="${unit.info.qr.href}" target="_blank" rel="noreferrer noopener">교재 QR 원본 ↗</a>`:key==='capsule'?'<a class="small" href="https://m.site.naver.com/1Agzk" target="_blank" rel="noreferrer noopener">교재 QR 원본 ↗</a>':''}
+ ${unit.info?.qrUrls?.[key]?`<a class="small" href="${unit.info.qrUrls[key]}" target="_blank" rel="noreferrer noopener">교재 QR 원본 ↗</a>`:key==='capsule'?'<a class="small" href="https://m.site.naver.com/1Agzk" target="_blank" rel="noreferrer noopener">교재 QR 원본 ↗</a>':''}
+ ${qr||unit.info?.qrs?.some(q=>q.ids.includes(lesson.id)&&!q.key)?outsideSources(qr):''}
  ${keys.length>1?`<div class="otherClips">${keys.map((k,n)=>n===at?'':`<button data-clip="${n}">${icon('video')} ${MOVIE[k][2]} <span>›</span></button>`).join('')}</div>`:''}
  <div class="buttons"><button class="btn green" id="experiment">3D 직접 실험</button><button class="btn" id="return">문제로 돌아가기</button></div></div>`;
- $$('#video [data-clip]').forEach(el=>el.onclick=()=>showMovie(+el.dataset.clip));
+ $$('#video [data-clip]').forEach(el=>el.onclick=()=>showMovie(+el.dataset.clip,qr));
  $('#experiment').onclick=()=>switchTo(index,'explore');$('#return').onclick=()=>switchTo(index,'solo')
 }
 function video(){
- if(unit.info?.qr)return showMovie(0,true);
+ if(unit.info?.qrs){
+  const direct=unit.info.qrs.find(q=>q.ids.includes(lesson.id)&&!q.key);
+  return direct||!qrItems().length?showOutside(direct):showMovie(0,true);
+ }
  if(unitNo===2)return movieForTwo();
  const online=['https:','http:'].includes(location.protocol),url='https://youtu.be/b4qUKcja8OA',qr='https://m.site.naver.com/1AfH0';
  const body=online?`<iframe title="스브스뉴스 자석 낚시" src="https://www.youtube-nocookie.com/embed/b4qUKcja8OA?playsinline=1&amp;rel=0" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`:
@@ -399,8 +450,15 @@ $('#time').oninput=e=>{resume=resume||playing;stop();jump(+e.target.value)};
 $('#time').onchange=()=>{if(resume&&!ended)play();resume=false};
 function zoom(title,content){hush();pauseGuide?.();
  if(playing){stop();controls()}
- let dlg=$('#zoom');$('#widen').hidden=false;$('#zoomTitle').textContent=title;$('#zoom main').innerHTML=`<div class="photo">${content}</div>`;$('#widen').textContent='더 크게';dlg.showModal();$('#zoom main').scrollTo(0,0);
- if(hasQR()&&(title===readAt()+'쪽 · 읽기 자료'||title===readAt()+'쪽 전체')){
+ let dlg=$('#zoom');$('#widen').hidden=false;$('#zoomTitle').textContent=title;$('#zoom main').innerHTML=`<div class="photo">${content}</div>`;$('#widen').textContent='더 크게';dlg.showModal();$('#zoom main').scrollTo(0,0);$('#zoom .zoomQuestion')?.remove();
+ if(unit.info?.qrs){
+  const zone=$('#zoom .photo');
+  zone.querySelectorAll('.qrHot').forEach(i=>i.remove());
+  if(zone.querySelector('img.paperimg')){
+   const id=title.includes('읽기 자료')?'reading':title.includes('쪽 전체')?'page'+lesson.page:lesson.id;
+   mountPageQR(zone,id,dlg)
+  }
+ }else if(hasQR()&&(title===readAt()+'쪽 · 읽기 자료'||title===readAt()+'쪽 전체')){
  const spot=document.createElement('button');spot.className='qrHot';spot.title='교재 QR 영상 열기';spot.setAttribute('aria-label',spot.title);
  spot.style.cssText=unitNo===2?(title.includes('전체')?'left:78%;top:52.8%;width:10%;height:8.2%':'left:74.3%;top:76.4%;width:15.4%;height:13.9%'):title.includes('전체')?'left:78%;top:39.8%;width:9.2%;height:7.3%':'left:74.6%;top:55.5%;width:14.7%;height:15%';
  spot.onclick=()=>{dlg.close();switchTo(index,'video')};$('#zoom .photo').append(spot)
@@ -1178,7 +1236,106 @@ function openBench3(){
  reflectVoice()
 }
 
-const benches=[null,openBench,openBench2,openBench3];
+function openBench4(){
+ const host=$('#model'), panel=$('#workbench'), id=lesson.id;
+ const [title,options,reports]=DATA.field2[id], reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const renderText=s=>s.replaceAll('이백이십오 점 삼 그램','225.3 g').replaceAll('이백이십육 점 육 그램','226.6 g').replaceAll('일 점 삼 그램','1.3 g').replaceAll('십 분','10분');
+ const key=i=>'do-'+id+'-'+i;
+ const initial='결과를 예상한 다음 실험 조건을 골라 보세요.';
+ let raf=0,pick=-1,closed=false,seen=new Set();
+ $('#lab').classList.remove('finished');
+ panel.innerHTML=`<div class="benchHead row between"><h2>${esc(title)}</h2><button class="small" data-reset>처음부터</button></div>
+ <div class="choose" role="group" aria-label="실험 조건">${options.map((opt,i)=>`<button data-pick="${i}" aria-pressed="false">${esc(opt)}</button>`).join('')}</div>
+ <div class="u4Time" hidden>
+   <label for="u4TimeControl">장면 살펴보기</label><span>처음</span>
+   <input type="range" id="u4TimeControl" min="0" max="3" step=".03" value="0" aria-valuetext="처음"><span>끝</span>
+ </div>
+ <div class="discovery"><p aria-live="polite" aria-atomic="true">${initial}</p><button class="listen" data-label="다시 듣기" hidden>다시 듣기</button></div>
+ <div class="benchTail"><button data-back>문제로 돌아가기</button><button data-more>유사문제 풀기 ›</button></div>`;
+ const find=q=>panel.querySelector(q), buttons=panel.querySelectorAll('[data-pick]'), listen=find('.listen'), report=find('.discovery p');
+ const slider=find('#u4TimeControl'),strip=find('.u4Time');
+ function movable(i){return i!==0||!['C06'].includes(id)}
+ function progress(t){
+  slider.value=t;
+  slider.style.setProperty('--stage',t*100/3+'%');
+  slider.setAttribute('aria-valuetext',t<.045?'처음':t>2.955?'끝':Math.round(100*t/3)+'%')
+ }
+ slider.oninput=()=>{
+  if(!lab||pick<0||closed)return;
+  cancelAnimationFrame(raf);
+  const t=slider.valueAsNumber;
+  try{lab.frame(t,pick)}catch(e){console.warn(e.message);loseContext();return}
+  progress(t);
+  if(!listen.dataset.listen)result()
+ };
+ function updateTag(){
+  $('.stage-tag').textContent=lab?'직접 실험 · 3D':'직접 실험 · 관찰 그림';
+  $('#viewReset').hidden=!lab;
+  strip.hidden=!lab||pick<0||!movable(pick);
+  host.setAttribute('aria-label',title+' · '+(pick<0?'관찰 모형':options[pick]));
+ }
+ function still(){
+  const img=new Image();
+  img.alt=title+' · '+(pick<0?'시작':options[pick]);
+  img.dataset.still=id+'-'+(pick<0?'initial':pick);
+  img.src=(pick<0?DATA.still?.[id+'-0']:DATA.observations?.[id+'-'+pick])||DATA.observations[id+'-0'];
+  host.replaceChildren(img)
+ }
+ function result(){
+  report.innerHTML='<b>관찰</b> '+esc(renderText(reports[pick]));
+  listen.hidden=!DATA.voice?.[key(pick)];listen.dataset.listen=key(pick);reflectVoice();
+  seen.add(pick);
+  buttons.forEach((b,i)=>{if(seen.has(i))b.title=renderText(reports[i])})
+ }
+ function loseContext(e){
+  e?.preventDefault();cancelAnimationFrame(raf);
+  lab=null;updateTag();still();if(pick>=0)result()
+ }
+ try{if(lab===undefined)lab=createLab(host);lab?.load('u4-'+id)}catch(e){console.warn(e.message);lab=null}
+ const canvas=host.querySelector('canvas');
+ canvas?.addEventListener('webglcontextlost',loseContext);
+ if(!lab)still();updateTag();
+ function choose(i){
+  cancelAnimationFrame(raf);pick=i;updateTag();
+  buttons.forEach((b,k)=>b.setAttribute('aria-pressed',k===i?'true':'false'));
+  listen.hidden=true;delete listen.dataset.listen;
+  report.innerHTML='<b>관찰 중</b> '+esc(options[i]);
+  talk(key(i),true);
+  if(!lab){still();result();return}
+  const begin=performance.now();
+  function tick(now){
+   if(closed)return;
+   const t=reduced.matches||!movable(i)?3:Math.max(0,Math.min(3,(now-begin)/760));
+   try{lab.frame(t,i);progress(t)}catch(e){console.warn(e.message);loseContext();return}
+   if(t<3)raf=requestAnimationFrame(tick);else result()
+  }
+  tick(begin)
+ }
+ buttons.forEach((b,i)=>b.onclick=()=>choose(i));
+ listen.onclick=()=>{if(pick>=0)talk(key(pick))};
+ $('#benchMute').onclick=()=>{
+  hush();muted=!muted;sound();save();reflectVoice();
+  if(!muted&&pick>=0)talk(key(pick))
+ };
+ $('#viewReset').onclick=()=>lab?.reset();
+ find('[data-reset]').onclick=()=>{
+  cancelAnimationFrame(raf);hush();pick=-1;seen.clear();updateTag();
+  progress(0);
+  buttons.forEach(b=>{b.setAttribute('aria-pressed','false');b.removeAttribute('title')});
+  listen.hidden=true;delete listen.dataset.listen;report.textContent=initial;
+  if(lab){lab.reset();lab.frame(0,null)}else still()
+ };
+ find('[data-back]').onclick=()=>switchTo(index,'solo');
+ find('[data-more]').onclick=()=>switchTo(index,'practice');
+ deact=()=>{
+  closed=true;cancelAnimationFrame(raf);hush();
+  canvas?.removeEventListener('webglcontextlost',loseContext);
+  panel.replaceChildren()
+ };
+ reflectVoice()
+}
+
+const benches=[null,openBench,openBench2,openBench3,openBench4];
 
 // The 4-1 Science Lab recording sheet provides the vessel geometry and initial marks.
 function compareWater(){
@@ -1212,6 +1369,41 @@ function compareWater(){
    (wrong<2?(wrong===0?'얼음틀 위로 솟았던 얼음을 떠올립니다. 같은 용기에서 부피가 늘면 높이는 어떻게 될까요?':'얼음이 모두 녹았습니다. 처음과 나중 모두 물이고, 밖으로 흘리지 않았습니다.'):'같은 용기의 뚜껑을 닫아 두었습니다. 물이나 얼음이 밖으로 나가거나 새로 들어왔을까요?');
   if(wrong>=0)parent.querySelectorAll('select')[wrong].focus({preventScroll:true})
  };draw()
+}
+// Preserve the geometry of the Grade 4 Science Lab water collection activity.
+function compareCover(){
+ const wrap=$('#roofActivity');
+ if(!wrap)return;
+ const diagram=wrap.querySelector('svg'),out=wrap.querySelector('output'),buttons=wrap.querySelectorAll('[data-cover]');
+ function choose(k){
+  const low=k===0,mid=low?207:60,drip=low?'M277 191L449 224V333':'M270 125L167 154V301';
+  buttons.forEach(el=>el.setAttribute('aria-pressed',String(k===Number(el.dataset.cover))));
+  db.roofChoice=k;save();
+  diagram.innerHTML=`<defs>
+   <linearGradient id="waterTint" x2="0" y2="100%"><stop stop-color="#94e8ff"/><stop offset="1" stop-color="#41bada"/></linearGradient>
+  </defs>
+  <rect x="111" y="34" width="678" height="389" rx="22" fill="#f2f8fa"/>
+  ${unit.info.collector}
+  <path d="M135 147L450 ${mid} 765 147" fill="none" stroke="#2567bc" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  <g stroke="#ed8d26" stroke-width="7" stroke-dasharray="8 18" stroke-linecap="round" class="upDraft">
+   <path d="M254 304V197"/><path d="M646 304V197"/>
+  </g>
+  <g fill="#098fbe" stroke="white" stroke-width="2.5">
+   ${[0,1].map(i=>`<g transform="${i?'translate(900 0) scale(-1 1)':''}">
+     <circle cx="270" cy="${low?188:125}" r="9"/><circle cx="341" cy="${low?201:105}" r="11"/>
+     <path d="${drip}" fill="none" stroke="#1b8aaa" stroke-width="5" stroke-dasharray="8 12"/>
+     <circle class="roofDrop" cx="0" cy="0" r="13" style="offset-path:path('${drip}');animation-delay:${i?-1.4:0}s"/>
+   </g>`).join('')}
+  </g>
+  <rect x="393" y="326" width="114" height="43" fill="url(#waterTint)" opacity="${low?1:0}"/>
+  <text x="450" y="${low?360:304}" text-anchor="middle" fill="#163e56" font-size="31" font-weight="700">${low?'모인 물':'빈 컵'}</text>
+  <g font-size="34" fill="#163e56" font-weight="650" text-anchor="middle"><text x="258" y="365">원래 물</text><text x="643" y="365">원래 물</text></g>`;
+  const msg=low?'덮개 가운데가 낮아서 물방울이 가운데로 모여 컵 안에 떨어집니다. 컵 입구가 물에 잠기지 않아야 두 물이 섞이지 않습니다.':'덮개 가운데가 높아서 양쪽 가장자리로 물방울이 흘러갑니다. 지금처럼 가운데에 컵을 두면 모으기 어렵습니다.';
+  diagram.setAttribute('aria-label',msg);
+  out.textContent=msg;
+ }
+ buttons.forEach(btn=>btn.onclick=()=>choose(Number(btn.dataset.cover)));
+ choose(db.roofChoice===0?0:1)
 }
 // Read or play the chapter first. Its three demonstrations share the same model and timeline as the direct experiments.
 let courseAt=0, quizChoice=-1;
@@ -1274,7 +1466,14 @@ function openRecap(ch){
    <div class="kIntro"><span>개념 ${fmt(courseAt+1)}</span><button id="againConcept">${icon('rotate')} 다시 듣기</button></div>
    <h2>${ch.title}</h2><div class="kDiary">${ch.notes.map((s,i)=>`<button data-part="${i}" title="이 장면 다시 보기"><img alt="" src="${DATA.observations[ch.models[i].join('-')]}"><span>${s}</span></button>`).join('')}</div>
    <p class="kDef"><b>${ch.term}</b> ${ch.definition}</p>
-   ${ch.art?`<details class="kMore kIllustration"><summary>${['그림으로 힘의 방향 비교하기','탑의 높이와 간격 재기','나침반 바늘의 두 끝 구분하기','주변에 자석이 있다면?'][courseAt]}</summary><figure>${ch.art[0]}<figcaption>${ch.art[1]}</figcaption></figure></details>`:''}
+   ${ch.art?`<details class="kMore kIllustration"><summary>${ch.art[2]||['그림으로 힘의 방향 비교하기','탑의 높이와 간격 재기','나침반 바늘의 두 끝 구분하기','주변에 자석이 있다면?'][courseAt]}</summary><figure>${ch.art[0]}<figcaption>${ch.art[1]}</figcaption></figure></details>`:''}
+   ${unit.info?.collector&&ch.id==='K06'?`<details class="kMore"><summary>덮개 모양을 바꿔 물 모으기</summary>
+    <div id="roofActivity">
+     <p>솔라볼은 가장자리에 물을 모았습니다. 이번에는 <strong>가운데 컵</strong>에 물을 모으려면 덮개를 어떻게 바꾸면 좋을까요?</p>
+     <svg role="img" viewBox="100 20 700 420"></svg>
+     <div class="roofChoice"><button class="small" data-cover="1">가운데가 높게</button><button class="small" data-cover="0">가운데가 낮게</button></div>
+     <output aria-live="polite"></output>
+    </div></details>`:''}
    ${unit.info?.vessels&&ch.id==='K05'?`<details class="kMore"><summary>얼렸다 녹이면? 관찰표 채우기</summary><div id="stateRecord">
     <p>뚜껑을 닫은 같은 용기입니다. 두 번 모두 <strong>얼리기 전</strong>과 비교하세요. 점선은 처음 물의 높이입니다.</p>
     <table><thead><tr><td></td><th scope="col">처음</th><th scope="col">언 뒤</th><th scope="col">녹은 뒤</th></tr></thead>
@@ -1291,7 +1490,7 @@ function openRecap(ch){
     <div class="kLinks"><small>이 개념으로 풀 수 있는 교재 문제</small>
     ${related.map(l=>`<button data-related="${l.id}"><span>${name(l)}</span><small>${l.page}쪽　›</small></button>`).join('')}</div>
    </div></section>`;
- compareWater();
+ compareWater();compareCover();
  quiz.onclick=e=>{
    const el=e.target.closest('button');if(!el)return;
    const {part,try:k,related:id}=el.dataset;
