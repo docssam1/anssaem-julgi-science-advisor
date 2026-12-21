@@ -13,8 +13,8 @@
 #classUnit{font:inherit;font-size:clamp(17px,2vw,24px);letter-spacing:-.04em;color:#133649;cursor:pointer;padding:4px 2px;background:none;border:0}
 #classUnit:focus-visible{outline:3px solid #3673e8}
 #goSeries,body.inCourse #toSolo{display:none}
-html[data-unit="2"] body:not(.inCourse) #goSeries{display:inline-flex}
-html[data-unit="2"] body.inCourse #toSolo{display:flex}
+html[data-unit]:not([data-unit="1"]) body:not(.inCourse) #goSeries{display:inline-flex}
+html[data-unit]:not([data-unit="1"]) body.inCourse #toSolo{display:flex}
 #courseLaunch{background:#e7f7f4;color:#105647;padding:13px 16px;display:flex;align-items:center;width:100%;text-align:left;gap:12px;font-size:17px;font-weight:680;border-radius:12px;margin-bottom:13px}
 #courseLaunch .kPlay{border-radius:50%;width:34px;height:34px;color:#fff;background:#00786b;display:grid;place-items:center}
 #courseLaunch .kPlay svg{width:15px}
@@ -67,10 +67,10 @@ html[data-unit="2"] body.inCourse #toSolo{display:flex}
  #bank .unitTabs b,.unitTabs b{font-size:12px;padding:4px}
  #classUnit{padding-left:0;max-width:54vw}
  #classroom .modes button{padding-inline:0}
- html[data-unit="2"] body:not(.inCourse) #mast #goSeries{padding:3px 6px;font-size:12px}
+ html[data-unit]:not([data-unit="1"]) body:not(.inCourse) #mast #goSeries{padding:3px 6px;font-size:12px}
  #mast #goSeries+.small{padding-inline:5px}
- html[data-unit="2"] body:not(.inCourse):not(.inBank) #mast .wrap>div:last-child>a{display:none}
- html[data-unit="2"] body.inBank #mast a{display:none}
+ html[data-unit]:not([data-unit="1"]) body:not(.inCourse):not(.inBank) #mast .wrap>div:last-child>a{display:none}
+ html[data-unit]:not([data-unit="1"]) body.inBank #mast a{display:none}
  #courseLaunch{margin-bottom:10px;padding:10px 13px}#courseCount{margin-left:8px;font-size:13px}
  .topicHead{padding:9px 4px 6px}#courseReturn{font-size:17px}#bookScore{font-size:13px}
  #topicList{margin:0 0 8px;gap:6px}#topicList button{min-height:39px;font-size:14px;padding:7px 9px}
@@ -173,4 +173,55 @@ html[data-unit="2"] body.inCourse #toSolo{display:flex}
 }
 @media(orientation:landscape) and (min-width:630px) and (max-height:560px){
  #workbench .u2Gap input[type=range]{min-height:27px;height:27px}
+}
+
+#bank .unitTabs,.unitTabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(225px,100%),1fr));gap:4px 16px}
+#bank .unitTabs button,.unitTabs button{white-space:normal;word-break:keep-all;justify-content:start;text-align:left;font-size:clamp(15px,1.4vw,18px);padding:9px 3px;line-height:1.38}
+.unitTabs b,#bank .unitTabs b{flex:none}
+#classUnit{max-width:min(54vw,310px);text-overflow:ellipsis}
+#courseReturn{white-space:normal;text-align:left;word-break:keep-all}
+@media(max-width:740px){
+#bank .unitTabs,.unitTabs{grid-template-columns:repeat(2,1fr);gap:3px 10px}
+#bank .unitTabs button,.unitTabs button{font-size:14px;min-height:45px;padding:7px 0;letter-spacing:-.04em;line-height:1.35}
+#classUnit{max-width:48vw}
+.topicHead strong{white-space:nowrap}
+}
+
+#stateRecord table{width:100%;table-layout:fixed;border-collapse:collapse;color:#18405a;font-size:14px}
+#stateRecord th,#stateRecord td{padding:6px 1px;text-align:center;border-bottom:1px solid #e0e9ed}
+#stateRecord select{font:inherit;font-size:15px;color:#0a5960;padding:6px 1px;width:100%;border:1px solid #91c7c4;background:#f2fbfa;border-radius:6px}
+#stateRecord svg{width:100%;display:block;margin-top:8px}
+#stateRecord output{display:block;margin-top:9px;color:#a34b0c;font-size:15px;line-height:1.6}
+#stateRecord [data-right=true]{color:#006963}
+#stateRecord .predLegend{display:flex;justify-content:space-around;text-align:center;margin-bottom:12px;font-size:14px}
+#stateRecord button{width:100%}
+@media(max-width:740px){.head h1 #classUnit{max-width:calc(100vw - 172px);font-size:clamp(14px,3.93vw,17px);letter-spacing:-.055em}}
+
+#workbench:has(.u3Time) .benchHead{gap:9px}
+#workbench:has(.u3Time) .benchHead h2{font-size:clamp(16px,2.3vw,19px);line-height:1.33}
+#workbench:has(.u3Time) .benchHead button{flex:none}
+#workbench .u3Time{display:flex;align-items:center;gap:10px;line-height:1.25;color:#476175;font-size:14px;font-weight:610}
+#workbench .u3Time label{font-weight:770;color:#163f59;font-size:15px;margin-right:3px}
+#workbench .u3Time input[type=range]{background:transparent;min-width:0;min-height:36px;margin:0;flex:1;padding:0;border:0;touch-action:pan-y;cursor:ew-resize}
+@media(forced-colors:none){
+ #workbench .u3Time input[type=range]{appearance:none;-webkit-appearance:none;--rail:linear-gradient(90deg,#02796c var(--stage,0%),#c5dcda var(--stage,0%))}
+ .u3Time input::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:var(--rail)}
+ .u3Time input::-moz-range-track{height:6px;border-radius:6px;background:var(--rail)}
+ .u3Time input::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;box-sizing:border-box;width:22px;height:22px;margin-top:-8px;border-radius:50%;background:#02796c;border:3px solid white;box-shadow:0 0 0 1px #02796c,0 2px 4px #002b3529}
+ .u3Time input::-moz-range-thumb{box-sizing:border-box;width:22px;height:22px;border-radius:50%;background:#02796c;border:3px solid white;box-shadow:0 0 0 1px #02796c,0 2px 4px #002b3529}
+}
+@media(max-width:740px),(orientation:landscape) and (max-height:560px){
+ #workbench .u3Time,#workbench .u3Time label{font-size:13px;gap:7px}
+ #workbench:has(.u3Time) .choose button{line-height:1.3}
+ #workbench:has(.u3Time) .discovery{align-items:start}
+}
+@media(max-width:380px){#workbench:has(.u3Time) .discovery .listen{grid-column:1;grid-row:2}}
+/* Keep the volume and view buttons out of the scientific labels at all rotations. */
+html[data-unit="3"] .labMode #stage{padding-top:40px}
+html[data-unit="3"] .labMode #stage :is(#viewReset,#benchMute){top:5px}
+html[data-unit="3"] .labMode .stage-tag{top:13px}
+@media(orientation:landscape) and (min-width:630px) and (max-height:560px){
+ html[data-unit="3"] .labMode #stage{padding-top:33px}
+ html[data-unit="3"] .labMode .stage-tag{top:10px}
+ html[data-unit="3"] .labMode #full{top:calc(40dvh + 1px)}
 }
