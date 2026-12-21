@@ -4,7 +4,7 @@
 
 ## 강의와 문제은행
 
-교재 89문항과 유사문제 590문항을 강별로 공부할 수 있습니다.
+교재 107문항과 유사문제 709문항을 강별로 공부할 수 있습니다.
 
 | 수업 | 교재 문제 | 유사문제 | 직접 실험 |
 | --- | ---: | ---: | --- |
@@ -13,6 +13,7 @@
 | [3강 물과 얼음의 상태 변화](https://docssam1.github.io/anssaem-julgi-science-advisor/#3/start) | 19 | [126문항](https://docssam1.github.io/anssaem-julgi-science-advisor/#3/bank) | [녹기 전과 후](https://docssam1.github.io/anssaem-julgi-science-advisor/#3/C11/explore) |
 | [4강 물과 수증기의 상태 변화](https://docssam1.github.io/anssaem-julgi-science-advisor/#4/start) | 17 | [112문항](https://docssam1.github.io/anssaem-julgi-science-advisor/#4/bank) | [기포의 크기와 물 높이](https://docssam1.github.io/anssaem-julgi-science-advisor/#4/C02/explore) |
 | [5강 흐르는 물의 작용](https://docssam1.github.io/anssaem-julgi-science-advisor/#5/start) | 19 | [126문항](https://docssam1.github.io/anssaem-julgi-science-advisor/#5/bank) | [하나씩 바꾸는 비교 실험](https://docssam1.github.io/anssaem-julgi-science-advisor/#5/C03/explore) |
+| [6강 화산과 지진](https://docssam1.github.io/anssaem-julgi-science-advisor/#6/start) | 18 | [119문항](https://docssam1.github.io/anssaem-julgi-science-advisor/#6/bank) | [화산재와 마을의 변화](https://docssam1.github.io/anssaem-julgi-science-advisor/#6/C09/explore) |
 
 [2강 개념 수업](https://docssam1.github.io/anssaem-julgi-science-advisor/#2/concept/K01)에서 안쌤의 설명을 듣고 마주 보는 극, 고리 자석 탑, 나침반, 지구, 자기화, 생활용품과 캡슐 내시경의 원리를 살펴봅니다. 짧은 확인 문제를 풀고 연결된 교재 문제로 이동할 수 있습니다. [개념 노트 8쪽](https://docssam1.github.io/anssaem-julgi-science-advisor/handouts/concepts-2.pdf)의 QR로 수업을 다시 열 수 있습니다.
 
@@ -47,6 +48,18 @@
 교재 68쪽의 [한강 밤섬 영상](https://m.site.naver.com/1Bp4F)과 [서울시의 항공사진 분석](https://news.seoul.go.kr/citybuild/archives/29965)으로 섬의 변화를 살펴볼 수 있습니다. 66쪽 암각화 문제의 배경은 [울산 사연댐의 수위와 반구대 암각화 보존 자료](https://www.mcee.go.kr/home/web/board/read.do?boardId=1483900&boardMasterId=939&menuId=10598)에서 확인할 수 있습니다.
 
 객관식 12문항과 섬의 이름을 쓰는 단답형 1문항은 바로 채점됩니다. 서술형 6문항은 답을 쓴 뒤 예시 답안과 문항별 기준으로 직접 점검합니다.
+
+### 6강 화산과 지진
+
+[개념 수업](https://docssam1.github.io/anssaem-julgi-science-advisor/#6/concept/K01) · [개념 노트 PDF](https://docssam1.github.io/anssaem-julgi-science-advisor/handouts/concepts-6.pdf) · [교재 문제](https://docssam1.github.io/anssaem-julgi-science-advisor/#6/C01/solo) · [판서와 3D](https://docssam1.github.io/anssaem-julgi-science-advisor/#6/C01/lab)
+
+화산 모형의 변화를 살피고 현무암과 화강암을 비교합니다. 지진이 났을 때 안전한 행동도 구분합니다. 불국사 석축과 첨성대를 관찰해 돌을 쌓은 방법을 알아보고 재난 가방에 물건을 챙기는 이유를 설명합니다.
+
+[현무암과 화강암](https://docssam1.github.io/anssaem-julgi-science-advisor/#6/concept/K04)에서 개념 확인을 누르고 백반 모형을 열어 보세요. 시간을 움직여 빠르게 식힌 쪽과 천천히 식힌 쪽의 결정 크기를 비교합니다. [화산의 경사](https://docssam1.github.io/anssaem-julgi-science-advisor/#6/P01/explore)에서는 점성이 다른 물질이 같은 비탈을 따라 흐르는 모습을 관찰합니다.
+
+교재 78쪽의 [불국사 석축](https://m.site.naver.com/1BqVT)과 79쪽의 [지진 당시 첨성대](https://m.site.naver.com/1BsZ4), [첨성대의 구조](https://m.site.naver.com/1BsZV)는 각 사진의 QR을 누르면 열립니다.
+
+우리나라 동해안에도 지진해일로 인한 피해 기록이 있습니다. 서술형 4번은 [기상청의 국내 사례](https://www.weather.go.kr/w/tsunami/archive/korea.do)를 함께 살펴보고, 지진과 지진해일에 각각 어떻게 대처해야 하는지 구분합니다. 행동 요령은 [행정안전부의 지진 안내](https://safekorea.go.kr/safekorea-kor/acts/nacts/action-guide.do?category=earthQuake&menuSn=4)와 [지진해일 안내](https://www.safekorea.go.kr/safekorea-kor/acts/nacts/action-guide.do?category=tsunami&menuSn=4)를 참고했습니다.
 
 ## 공부하는 방법
 

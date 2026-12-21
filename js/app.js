@@ -1435,7 +1435,106 @@ function openBench5(){
  reflectVoice()
 }
 
-const benches=[null,openBench,openBench2,openBench3,openBench4,openBench5];
+function openBench6(){
+ const host=$('#model'), panel=$('#workbench'), id=lesson.id;
+ const [title,options,reports]=DATA.field2[id], reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const renderText=s=>s;
+ const key=i=>'do-'+id+'-'+i;
+ const initial='결과를 예상한 다음 실험 조건을 골라 보세요.';
+ let raf=0,pick=-1,closed=false,seen=new Set();
+ $('#lab').classList.remove('finished');
+ panel.innerHTML=`<div class="benchHead row between"><h2>${esc(title)}</h2><button class="small" data-reset>처음부터</button></div>
+ <div class="choose" role="group" aria-label="실험 조건">${options.map((opt,i)=>`<button data-pick="${i}" aria-pressed="false">${esc(opt)}</button>`).join('')}</div>
+ <div class="u6Time" hidden>
+   <label for="u6TimeControl">장면 살펴보기</label><span>처음</span>
+   <input type="range" id="u6TimeControl" min="0" max="3" step=".03" value="0" aria-valuetext="처음"><span>끝</span>
+ </div>
+ <div class="discovery"><p aria-live="polite" aria-atomic="true">${initial}</p><button class="listen" data-label="다시 듣기" hidden>다시 듣기</button></div>
+ <div class="benchTail"><button data-back>문제로 돌아가기</button><button data-more>유사문제 풀기 ›</button></div>`;
+ const find=q=>panel.querySelector(q), buttons=panel.querySelectorAll('[data-pick]'), listen=find('.listen'), report=find('.discovery p');
+ const slider=find('#u6TimeControl'),strip=find('.u6Time');
+ function movable(){return true}
+ function progress(t){
+  slider.value=t;
+  slider.style.setProperty('--stage',t*100/3+'%');
+  slider.setAttribute('aria-valuetext',t<.045?'처음':t>2.955?'끝':Math.round(100*t/3)+'%')
+ }
+ slider.oninput=()=>{
+  if(!lab||pick<0||closed)return;
+  cancelAnimationFrame(raf);
+  const t=slider.valueAsNumber;
+  try{lab.frame(t,pick)}catch(e){console.warn(e.message);loseContext();return}
+  progress(t);
+  if(!listen.dataset.listen)result()
+ };
+ function updateTag(){
+  $('.stage-tag').textContent=lab?'직접 실험 · 3D':'직접 실험 · 관찰 그림';
+  $('#viewReset').hidden=!lab;
+  strip.hidden=!lab||pick<0||!movable(pick);
+  host.setAttribute('aria-label',title+' · '+(pick<0?'관찰 모형':options[pick]));
+ }
+ function still(){
+  const img=new Image();
+  img.alt=title+' · '+(pick<0?'시작':options[pick]);
+  img.dataset.still=id+'-'+(pick<0?'initial':pick);
+  img.src=(pick<0?DATA.still?.[id+'-0']:DATA.observations?.[id+'-'+pick])||DATA.observations[id+'-0'];
+  host.replaceChildren(img)
+ }
+ function result(){
+  report.innerHTML='<b>관찰</b> '+esc(renderText(reports[pick]));
+  listen.hidden=!DATA.voice?.[key(pick)];listen.dataset.listen=key(pick);reflectVoice();
+  seen.add(pick);
+  buttons.forEach((b,i)=>{if(seen.has(i))b.title=renderText(reports[i])})
+ }
+ function loseContext(e){
+  e?.preventDefault();cancelAnimationFrame(raf);
+  lab=null;updateTag();still();if(pick>=0)result()
+ }
+ try{if(lab===undefined)lab=createLab(host);lab?.load('u6-'+id)}catch(e){console.warn(e.message);lab=null}
+ const canvas=host.querySelector('canvas');
+ canvas?.addEventListener('webglcontextlost',loseContext);
+ if(!lab)still();updateTag();
+ function choose(i){
+  cancelAnimationFrame(raf);pick=i;updateTag();
+  buttons.forEach((b,k)=>b.setAttribute('aria-pressed',k===i?'true':'false'));
+  listen.hidden=true;delete listen.dataset.listen;
+  report.innerHTML='<b>관찰 중</b> '+esc(options[i]);
+  talk(key(i),true);
+  if(!lab){still();result();return}
+  const begin=performance.now();
+  function tick(now){
+   if(closed)return;
+   const t=reduced.matches||!movable(i)?3:Math.max(0,Math.min(3,(now-begin)/935));
+   try{lab.frame(t,i);progress(t)}catch(e){console.warn(e.message);loseContext();return}
+   if(t<3)raf=requestAnimationFrame(tick);else result()
+  }
+  tick(begin)
+ }
+ buttons.forEach((b,i)=>b.onclick=()=>choose(i));
+ listen.onclick=()=>{if(pick>=0)talk(key(pick))};
+ $('#benchMute').onclick=()=>{
+  hush();muted=!muted;sound();save();reflectVoice();
+  if(!muted&&pick>=0)talk(key(pick))
+ };
+ $('#viewReset').onclick=()=>lab?.reset();
+ find('[data-reset]').onclick=()=>{
+  cancelAnimationFrame(raf);hush();pick=-1;seen.clear();updateTag();
+  progress(0);
+  buttons.forEach(b=>{b.setAttribute('aria-pressed','false');b.removeAttribute('title')});
+  listen.hidden=true;delete listen.dataset.listen;report.textContent=initial;
+  if(lab){lab.reset();lab.frame(0,null)}else still()
+ };
+ find('[data-back]').onclick=()=>switchTo(index,'solo');
+ find('[data-more]').onclick=()=>switchTo(index,'practice');
+ deact=()=>{
+  closed=true;cancelAnimationFrame(raf);hush();
+  canvas?.removeEventListener('webglcontextlost',loseContext);
+  panel.replaceChildren()
+ };
+ reflectVoice()
+}
+
+const benches=[null,openBench,openBench2,openBench3,openBench4,openBench5,openBench6];
 
 // The 4-1 Science Lab recording sheet provides the vessel geometry and initial marks.
 function compareWater(){
@@ -1529,6 +1628,29 @@ function exploreRiver(){
  });
  mark(0)
 }
+function compareCrystals(){
+ const box=document.getElementById('crystalGuide');if(!box)return;
+ const slider=box.querySelector('input'),stages=[...box.querySelectorAll('[data-phase]')];
+ const labels=['처음에는 눈에 보이는 결정이 없습니다.','빨리 식는 쪽에서는 작은 결정이 여러 곳에 나타납니다. 천천히 식는 쪽은 결정이 자랄 시간이 더 남아 있습니다.','천천히 식힌 쪽에서는 결정 하나하나가 크게 자랄 수 있습니다. 화강암 속 알갱이가 큰 이유와 연결해 봅시다.'];
+ function sample(slow,phase){
+  const cells=slow?[[38,35],[89,26],[78,65],[126,59]]:Array.from({length:24},(_,i)=>[16+i%6*25+Math.sin(i*7)*4,15+Math.floor(i/6)*20+Math.cos(i*4)*3]);
+  const num=phase===0?0:phase===1?(slow?3:17):cells.length;
+  const crystals=cells.slice(0,num).map(([x,y],i)=>{
+   const a=phase===1?(slow?5:3.7):(slow?16:5.5),scale=a*(1+.15*Math.cos(i));
+   return `<g transform="translate(${x} ${y}) rotate(${(i*89+18)%90}) scale(${scale})" stroke="#316a8d" stroke-linejoin="round" stroke-width=".075"><path fill="#e9fbff" d="M0 -1 1 0 0 1 -1 0Z"/><path fill="#70c9dc" d="M-1 0 0 .16 0 1Z"/><path fill="#468caf" d="M1 0 0 .16 0 1Z"/><path fill="#b2e5f0" d="M1 0 0 .16 0 -1Z"/></g>`
+  }).join('');
+  return `<div><svg aria-hidden="true" viewBox="0 0 156 90"><rect x="1" y="1" width="154" height="88" rx="10" fill="#eff8fa" stroke="#a4c5d3"/>${crystals}</svg><b>${slow?'천천히':'빠르게'} 식힌 쪽</b></div>`
+ }
+ function setPhase(t){
+  slider.value=String(t);slider.setAttribute('aria-valuetext',stages[t].textContent);
+  stages.forEach((b,i)=>b.setAttribute('aria-pressed',String(t===i)));
+  box.querySelector('.crystalDetail').innerHTML=sample(false,t)+sample(true,t);
+  box.querySelector('output').textContent=labels[t]
+ }
+ slider.addEventListener('input',()=>setPhase(Number(slider.value)));
+ stages.forEach((b,i)=>b.addEventListener('click',()=>setPhase(i)));
+ setPhase(0)
+}
 // Read or play the chapter first. Its three demonstrations share the same model and timeline as the direct experiments.
 let courseAt=0, quizChoice=-1;
 function leaveCourse(){
@@ -1591,6 +1713,17 @@ function openRecap(ch){
    <h2>${ch.title}</h2><div class="kDiary">${ch.notes.map((s,i)=>`<button data-part="${i}" title="이 장면 다시 보기"><img alt="" src="${DATA.observations[ch.models[i].join('-')]}"><span>${s}</span></button>`).join('')}</div>
    <p class="kDef"><b>${ch.term}</b> ${ch.definition}</p>
    ${unitNo===5&&ch.art?`<details class="kMore kIllustration"><summary>${ch.art[2]}</summary><figure id="riverGuide"><div class="riverMap">${ch.art[0]}${ch.art[1].map(t=>`<button type="button" aria-pressed="false">${t}</button>`).join('')}</div><figcaption><output aria-live="polite"></output></figcaption></figure></details>`:ch.art?`<details class="kMore kIllustration"><summary>${ch.art[2]||['그림으로 힘의 방향 비교하기','탑의 높이와 간격 재기','나침반 바늘의 두 끝 구분하기','주변에 자석이 있다면?'][courseAt]}</summary><figure>${ch.art[0]}<figcaption>${ch.art[1]}</figcaption></figure></details>`:''}
+   ${unit.info?.cooling&&ch.id==='K04'?`<details class="kMore"><summary>백반 모형으로 결정 크기 비교하기</summary>
+    <div id="crystalGuide">
+     <p>같은 용액을 같은 양씩 나누고 식는 빠르기만 바꿉니다. 결정은 물질이 규칙적으로 모여 자란 알갱이입니다.</p>
+     <figure>${unit.info.cooling}</figure>
+     <label for="crystalClock">시간을 옮겨 관찰하기</label>
+     <input id="crystalClock" type="range" min="0" max="2" step="1" value="0">
+     <div class="crystalButtons">${['처음','식는 중','다 식은 뒤'].map((t,i)=>`<button type="button" data-phase="${i}">${t}</button>`).join('')}</div>
+     <div class="crystalDetail"></div>
+     <output aria-live="polite"></output>
+     <p class="crystalHint">같은 배율로 확대한 예상 모습입니다. 백반과 암석은 다른 물질입니다. 여기서는 결정이 자랄 시간만 비교합니다.</p>
+    </div></details>`:''}
    ${unit.info?.collector&&ch.id==='K06'?`<details class="kMore"><summary>덮개 모양을 바꿔 물 모으기</summary>
     <div id="roofActivity">
      <p>솔라볼은 가장자리에 물을 모았습니다. 이번에는 <strong>가운데 컵</strong>에 물을 모으려면 덮개를 어떻게 바꾸면 좋을까요?</p>
@@ -1614,7 +1747,7 @@ function openRecap(ch){
     <div class="kLinks"><small>이 개념으로 풀 수 있는 교재 문제</small>
     ${related.map(l=>`<button data-related="${l.id}"><span>${name(l)}</span><small>${l.page}쪽　›</small></button>`).join('')}</div>
    </div></section>`;
- compareWater();compareCover();exploreRiver();
+ compareWater();compareCover();exploreRiver();compareCrystals();
  quiz.onclick=e=>{
    const el=e.target.closest('button');if(!el)return;
    const {part,try:k,related:id}=el.dataset;
