@@ -1,6 +1,6 @@
 (()=>{
   'use strict';
-  const key = 'julgi41practice_v1';
+  let key = 'julgi41practice_v1';
   const esc = value => String(value ?? '').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const circled = n => String.fromCharCode(9312+n);
   const icons = {
@@ -66,7 +66,7 @@
   function paper(){
     let html='';
     for(let k=0;k<set.length;k+=2){
-      html+=`<div class="pr-page"><div class="pr-letterhead"><div>안쌤의 줄기과학 4-1 Advisor　·　자석과 물체<br><b>${esc(lesson.page)}쪽 유사문제　${esc(lesson.label || lesson.id)}</b></div><span>이름 __________________</span></div>`;
+      html+=`<div class="pr-page"><div class="pr-letterhead"><div>안쌤의 줄기과학 4-1 Advisor　·　${VOLUMES[document.documentElement.dataset.unit].title}<br><b>${esc(lesson.page)}쪽 유사문제　${esc(lesson.label || lesson.id)}</b></div><span>이름 __________________</span></div>`;
       set.slice(k,k+2).forEach((q,j)=>{
         const answer=q.opts?`<ol>${q.opts.map((o,i)=>`<li><b>${circled(i)}</b>${esc(o)}</li>`).join('')}</ol>`:'<div class="pr-lines"><b>내 생각</b>'+'<i></i>'.repeat(6)+'</div>';
         html+=`<div class="pr-print-item"><div class="pr-prompt"><b>${k+j+1}</b><span>${esc(q.q)}</span></div><div class="pr-print-body">${artwork(q,'pjpaper_'+(k+j)+'_')}${answer}</div></div>`;
@@ -109,7 +109,7 @@
       return `<button type="button" data-num="${i+1}" aria-label="유사문제 ${i+1}번 ${result}" title="유사문제 ${i+1}번 · ${result}" class="pr-number${style}"${i===state.at?' aria-current="step"':''}>${i+1}</button>`;
     }).join('');
     const currentNew=fresh()===-1;
-    const response=q.opts?choices(q,r):`<label class="pr-writing">내 답안<textarea rows="6" maxlength="2000" placeholder="생각한 까닭도 함께 써 보세요." ${r.revealed?'readonly':''}>${esc(r.draft)}</textarea></label>`;
+    const response=q.opts?choices(q,r):`<label class="pr-writing">내 답안<textarea rows="6" maxlength="2000" placeholder="생각한 이유도 함께 써 보세요." ${r.revealed?'readonly':''}>${esc(r.draft)}</textarea></label>`;
     node('.pr-screen').innerHTML=`
       <div class="pr-toolbar">
         <div class="pr-index" role="group" aria-label="유사문제 번호">${index}</div>
@@ -187,6 +187,8 @@
     }
   }
   window.showPractice=function(nextLesson){
+    const active=VOLUMES[document.documentElement.dataset.unit];
+    if(active.practice!==key){key=active.practice;cached={};localOK=true}
     root=document.getElementById('practice');
     lesson=nextLesson;set=window.practiceSet?practiceSet(lesson.id):window.BANK?.[lesson.id];
     if(!set?.length){root.textContent='아직 준비된 유사문제가 없어요.';return}

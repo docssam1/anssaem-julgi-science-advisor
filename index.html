@@ -1,14 +1,14 @@
 <!doctype html>
 <html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>안쌤의 줄기과학 4-1 Advisor · 자석과 물체</title>
-<meta name="description" content="안쌤의 줄기과학 초등 4-1 자석과 물체. 교재 17문항을 풀고, 3D 실험과 판서로 원리를 확인한 뒤 새 그림으로 114문제에 도전하세요.">
+<title>안쌤의 줄기과학 4-1 Advisor · 자석의 이용</title>
+<meta name="description" content="안쌤의 줄기과학 초등 4-1 1강 자석과 물체, 2강 자석 사이의 힘. 안쌤의 개념 수업과 3D 실험, 판서, 유사문제와 나만의 시험지로 공부하세요.">
 <meta property="og:title" content="안쌤의 줄기과학 4-1 Advisor">
-<meta property="og:description" content="눈으로만 보던 과학, 이제 내 손으로. 자석과 물체를 직접 실험하고 새 문제로 확인하세요.">
+<meta property="og:description" content="자석과 물체, 자석 사이의 힘. 개념 수업부터 3D 실험, 교재 34문항과 유사문제 226개까지.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://docssam1.github.io/anssaem-julgi-science-advisor/">
 <meta property="og:image" content="https://docssam1.github.io/anssaem-julgi-science-advisor/design/magnet.png">
 <meta name="theme-color" content="#020922"><link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css"></head>
+<link rel="stylesheet" href="style.css"><link rel="stylesheet" href="chapter.css?v=41-02a"></head>
 <body>
 <div id="home" hidden>
 <header class="hTop">
@@ -27,21 +27,23 @@
   <div class="hText">
    <div class="hKicker"><span>초등 4-1</span> 1단원 <i></i> 자석의 이용</div>
    <h1>눈으로만 보던 과학,<br><em>이제 내 손으로.</em></h1>
-   <p>자석을 뒤집고, 왜 뜨는지 내 말로 설명합니다.<br>책 속 17문항에 이어 새 문제 114개에 도전하세요.</p>
-   <div class="hActions"><button class="hGo" data-open-study>스스로 공부하기 <span>→</span></button><button class="hFilm" data-film><i data-icon="play"></i>소개 영상 <small>0:36</small></button></div>
+   <p>자석을 뒤집고, 왜 뜨는지 내 말로 설명합니다.<br>교재 34문항에 이어 새 문제 226개에 도전하세요.</p>
+   <div class="hActions"><button class="hGo" id="heroStudy" data-open-study>스스로 공부하기 <span>→</span></button><button class="hFilm" data-film><i data-icon="play"></i>소개 영상 <small>0:36</small></button></div>
+   <button id="openCourseDirect"><b>2강</b> 자석 사이의 힘　개념 수업 <span>→</span></button>
   </div>
   <button id="fxPause" aria-label="빛 효과 멈추기" title="빛 효과 멈추기"><i data-icon="pause"></i></button>
  </div>
  </section>
  <section class="hWidth hSection" id="start">
   <div class="hRow"><h2>스스로 공부하기</h2><div class="hCount"><span id="hProgress">0</span> / 17문항 <progress max="17" value="0" aria-label="교재 진도"></progress></div></div>
+  <div id="unitChoice"></div>
   <div class="hCourse">
    <div class="hUnit">
     <div class="hCover"><img src="design/cover.jpg" alt="안쌤의 최상위 줄기과학 초등 4-1"></div>
-    <div><span class="hOver">1강　·　교재 12~17쪽</span><h3>자석과 물체</h3>
+    <div><span id="hChapter" class="hOver">1강　·　교재 12~17쪽</span><h3 id="hUnitName">자석과 물체</h3>
     <p id="hWhere">어떤 물체가 자석에 붙을까요?</p><button id="continue" class="hLine" data-open-study>첫 개념부터 시작하기</button></div>
    </div>
-   <div class="hTopics" id="hTopics"></div>
+   <div><button hidden id="courseLaunch"><span class="kPlay"><i data-icon="play"></i></span><span><strong class="kGo">개념 수업 시작</strong><span id="courseCount"></span></span><span>›</span></button><div class="hTopics" id="hTopics"></div></div>
   </div>
   <div class="hBankBar"><p>책에서 틀린 번호를 골라 나만의 시험지를 만드세요.</p><a href="#bank">문제은행 <span>→</span></a></div>
  </section>
@@ -74,7 +76,7 @@
    <details><summary>서술형부터 생활 속 융합 문제까지</summary><p>‘실력 향상하기’에서는 문제를 푸는 순서에 따라 근거를 씁니다. ‘융합 사고력 기르기’에서는 기사와 생활용품, 과학사에 담긴 원리를 읽고 서술형과 논술형 문제를 풉니다.</p></details>
    <details><summary>창의 탐구와 단원 핵심 정리</summary><p>‘창의 탐구력 키우기’의 융합 탐구 활동으로 아이디어를 시험합니다. 단원 핵심 정리와 정답 및 해설을 보며 빠뜨린 개념을 복습합니다.</p></details>
    <details><summary>줄기과학은 누가 공부하면 좋을까요?</summary><p>줄기과학은 에너지·물질·생명·지구를 한 줄기에서 자라는 네 잎에 빗댄 이름입니다. 교과 개념을 깊이 이해하고 싶은 학생, 영재교육원이나 과학 창의사고력 대회를 준비하는 학생이 탐구 결과를 글로 설명하는 연습을 할 수 있습니다.</p></details>
-   <details><summary>4학년 1학기 교재 전체 차례</summary><ol><li>자석의 이용 <small>자석과 물체 · 자석 사이의 힘</small></li><li>물의 상태 변화 <small>물과 얼음 · 물과 수증기</small></li><li>땅의 변화 <small>흐르는 물의 작용 · 화산과 지진</small></li><li>다양한 생물과 우리 생활 <small>균류와 원생생물 · 세균과 우리 생활</small></li></ol><p>현재 Advisor에서는 1강 ‘자석과 물체’를 공부할 수 있습니다.</p></details>
+   <details><summary>4학년 1학기 교재 전체 차례</summary><ol><li>자석의 이용 <small>자석과 물체 · 자석 사이의 힘</small></li><li>물의 상태 변화 <small>물과 얼음 · 물과 수증기</small></li><li>땅의 변화 <small>흐르는 물의 작용 · 화산과 지진</small></li><li>다양한 생물과 우리 생활 <small>균류와 원생생물 · 세균과 우리 생활</small></li></ol><p>현재 1강 ‘자석과 물체’와 2강 ‘자석 사이의 힘’을 공부할 수 있습니다.</p></details>
   </div>
   </div>
  </section>
@@ -87,29 +89,33 @@
    <div class="hTabs">
     <button data-tab="0" aria-pressed="true"><span>안쌤과 개념부터, 문제는 스스로</span><small>문항을 열면 안쌤이 3D 모형으로 개념을 설명합니다. 이어서 직접 풀고, 객관식은 바로 채점하고 서술형은 예시 답안과 비교합니다.</small></button>
     <button data-tab="1" aria-pressed="false"><span>눈으로 본 실험을 내 손으로</span><small>교재 위의 판서와 안쌤의 설명을 따라갑니다. 자석의 방향이나 거리를 바꿔 결과를 비교하고, 교재 QR과 관련 영상으로 실제 장면을 확인합니다.</small></button>
-    <button data-tab="2" aria-pressed="false"><span>새로운 그림으로 114문제 더 풀기</span><small>교재 한 문항마다 6~7개의 유사문제가 이어집니다. 문제은행에서 교재 번호와 문항 수를 고르면 새 시험지가 열립니다. 화면에서 풀거나 A4로 인쇄할 수 있습니다.</small></button>
+    <button data-tab="2" aria-pressed="false"><span>새로운 그림으로 226문제 더 풀기</span><small>교재 한 문항마다 6~7개의 유사문제가 이어집니다. 문제은행에서 교재 번호와 문항 수를 고르면 새 시험지가 열립니다. 화면에서 풀거나 A4로 인쇄할 수 있습니다.</small></button>
    </div>
    <div class="hExample">
      <div class="hExImg"><img src="design/study.jpg" alt="자습 답안 선택과 채점 화면" loading="lazy"><img src="design/notes.png" hidden alt="개념 확인 8번 원문 위에 표시한 판서" loading="lazy"><img src="design/similar.png" hidden alt="고리 자석을 활용한 유사문제" loading="lazy"></div>
-     <button class="hLine" id="exLink" data-lesson="C08/solo">개념 확인 8번 풀기</button>
+     <button class="hLine" id="exLink" data-lesson="C08/solo">1강 개념 확인 8번 풀기</button>
    </div>
   </div>
  </div>
  </section>
- <section class="hEnd"><div class="hWidth"><h2>오늘은 자석으로 시작합니다.</h2><div class="hActions"><button class="hGo" data-open-study>스스로 공부하기 <span>→</span></button><button class="hFilm" data-film><i data-icon="play"></i>소개 영상</button></div></div></section>
+ <section class="hEnd"><div class="hWidth"><h2 id="hActUnit">1강  ·  자석과 물체</h2><div class="hActions"><button class="hGo" data-open-study>스스로 공부하기 <span>→</span></button><button class="hFilm" data-film><i data-icon="play"></i>소개 영상</button></div></div></section>
 </main>
 <footer class="hWidth"><img src="design/anssaem.png" alt="안쌤 영재교육연구소"><span>안쌤의 최상위 줄기과학 초등 4-1　·　매스티안</span><a href="https://www.anssamedu.com/detail.php?category=1097&amp;number=1348" target="_blank" rel="noopener noreferrer">강좌 안내 ↗</a></footer>
 <dialog id="homeMedia" aria-label="교재와 소개 영상"><div><strong>안쌤의 줄기과학 4-1 Advisor</strong><button aria-label="닫기" id="dismiss">✕</button></div>
 <video id="introFilm" controls playsinline preload="none" aria-label="줄기과학 Advisor 소개 영상. 한국어 자막 포함" data-src="design/intro.mp4"></video><div class="bookLook" hidden><img loading="lazy" src="design/guide2.png" alt="교재 구성과 특징 2쪽"><img loading="lazy" src="design/guide3.png" alt="교재 구성과 특징 3쪽" hidden><img src="design/lesson8.png" alt="자석과 물체 8쪽" hidden></div><div class="pagin" hidden><button>구성 1</button><button>구성 2</button><button>자석과 물체</button><button id="enlarge" aria-pressed="false">확대</button></div></dialog>
 </div>
 <header id="mast" hidden><div class="wrap row between"><div class="row" id="brand"><svg class="toMain" viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" stroke-linejoin="round" fill="none" aria-hidden="true"><path d="M3 10L12 3L21 10V21H15V14H9V21H3Z"/></svg><img src="design/anssaem.png" alt="안쌤 영재교육연구소"><span>줄기과학 <b>4-1</b><span class="advisorWord"> Advisor</span></span></div>
-<div class="row"><button id="toSolo" class="small mint" hidden>스스로 공부하기</button><button class="small mint" id="showQR"><i data-icon="video"></i>QR 영상</button><a class="small" href="https://anssamedu.com/happy_member.php?mode=buy_detail&amp;number=1348" target="_blank" rel="noopener noreferrer">안쌤 강의 <span>↗</span></a></div></div></header>
+<div class="row"><button id="toSolo" class="small mint" hidden>스스로 공부하기</button><button class="small mint" id="goSeries">개념 수업</button><button class="small mint" id="showQR"><i data-icon="video"></i>QR 영상</button><a class="small" href="https://anssamedu.com/happy_member.php?mode=buy_detail&amp;number=1348" target="_blank" rel="noopener noreferrer">안쌤 강의 <span>↗</span></a></div></div></header>
 <main id="bank" hidden></main>
 <main class="wrap" id="classroom" hidden>
-<div class="head row between"><div class="row"><h1><i>01</i>자석과 물체</h1><button id="tally" title="자습 결과 보기"></button></div>
+<div class="head row between"><div class="row"><h1 class="unitPicker"><select id="classUnit" aria-label="학습할 강 선택"><option value="1">1강　자석과 물체</option><option value="2">2강　자석 사이의 힘</option></select></h1><button id="tally" title="자습 결과 보기"></button></div>
 <div class="modes row" aria-label="공부 방법"><button data-mode="solo">스스로 공부하기</button><button data-mode="lab">판서와 3D</button><button data-mode="practice">유사문제<b id="variantCount"></b></button><button id="bankLink"><i data-icon="book"></i>문제은행</button></div></div>
 <nav id="nav" aria-label="교재 문항"></nav>
-<section id="concept" aria-labelledby="cTitle" hidden>
+<div id="topicBar" hidden>
+   <div class="topicHead"><button id="courseReturn">‹　2강 자석 사이의 힘</button><strong id="bookScore"></strong></div>
+   <nav id="topicList" aria-label="개념 수업 순서"></nav>
+  </div>
+  <section id="concept" aria-labelledby="cTitle" hidden>
  <div class="cStage">
   <div class="cLesson"><div class="cMeta"><span>안쌤의 개념 설명</span><span id="cRef"></span></div>
   <h2 id="cTitle"></h2></div>
@@ -120,7 +126,7 @@
    <p id="cSentence" aria-live="polite"></p></div>
   </div>
  </div>
- <div class="cPanel">
+ <div id="cNotes" hidden></div><div class="cPanel">
   <audio id="conceptVoice" preload="none" playsinline></audio>
   <button id="cPlay"></button><button id="cRestart" title="처음부터 다시 듣기" aria-label="처음부터 다시 듣기"><i data-icon="rotate"></i></button>
   <input type="range" id="cSeek" min="0" step=".01" value="0" aria-label="개념 설명 재생 위치">
@@ -128,7 +134,9 @@
   <button id="cVoice"></button><button class="btn green" id="cSkip">문제 풀기 <span>→</span></button>
  </div>
 </section>
-<div id="study"><div id="pair">
+<div id="recap" hidden></div>
+ <footer id="courseFooter"><button class="btn" id="bookBack">‹　이전 개념</button><a href="handouts/concepts-2.pdf" id="bookNotes" target="_blank" rel="noopener" aria-label="개념 노트 8쪽 PDF 열기">개념 노트 ↗</a><button class="btn" id="bookNext">다음 개념　›</button></footer>
+ <div id="study"><div id="pair">
 <section id="sheet" class="panel"><div class="row between"><div class="eyebrow" id="question" tabindex="-1"></div><div class="row" style="gap:3px"><button id="landqr" class="small mint">QR 영상</button><button class="small mint" id="read">지문</button><button class="small" id="page"></button></div></div>
 <div id="original"><button id="crop" aria-label="문제 확대"></button></div><div id="noteline" hidden></div></section>
 <aside class="panel" id="right">
@@ -145,14 +153,15 @@
 </main>
 <dialog id="zoom"><nav class="row between"><b id="zoomTitle"></b><div class="row"><button class="btn" id="widen">더 크게</button><button class="btn" id="close">닫기</button></div></nav><main></main></dialog>
 <script defer src="lib/three.min.js"></script>
-<script defer src="js/questions.js"></script>
-<script defer src="js/lessons.js"></script>
+<script defer src="js/questions.js?v=41-02a"></script>
+<script defer src="js/lessons.js?v=41-02a"></script>
 <script defer src="js/field.js"></script>
-<script defer src="js/practice.js"></script>
+<script defer src="js/second.js?v=41-02a"></script>
+<script defer src="js/practice.js?v=41-02a"></script>
 <script defer src="js/tower.js"></script>
-<script defer src="js/lab.js"></script>
+<script defer src="js/lab.js?v=41-02a"></script>
 <script defer src="js/bench.js"></script>
 <script defer src="js/rings.js"></script>
-<script defer src="js/app.js"></script>
+<script defer src="js/app.js?v=41-02a"></script>
 <link rel="license" href="NOTICE.txt">
 </body></html>
