@@ -212,6 +212,23 @@ html[data-unit]:not([data-unit="1"]) body.inCourse #toSolo{display:flex}
 @keyframes vapor{from{stroke-dashoffset:0}to{stroke-dashoffset:-52}}
 @supports(offset-path:path('M0 0L1 1')){@media(prefers-reduced-motion:no-preference){.roofDrop{display:block;animation:drip 2.8s ease-in infinite}.upDraft{animation:vapor 1.8s linear infinite}}}
 
+@media screen{
+ #bank .bkPaper [data-row]{scroll-margin-top:82px}
+ #bank .bkPaper :is(button,textarea,input){scroll-margin-top:90px}
+}
+
+.kIllustration #riverGuide{display:block;margin:12px 0 0}
+#riverGuide .riverMap{position:relative;background:#d1e9f8;border-radius:14px;overflow:hidden;width:100%;max-width:560px;margin:0 auto}
+#riverGuide .riverMap svg{height:auto;max-height:none;display:block;width:100%}
+#riverGuide [data-flow]{transition:stroke-dashoffset .65s ease}
+#riverGuide button{position:absolute;display:block;transform:translate(-50%,-110%);min-width:49px;min-height:32px;background:white;border:2px solid #28607a;color:#17415a;border-radius:14px;padding:3px 8px;font-weight:800;font-size:14px;line-height:1.2;white-space:nowrap;cursor:pointer;box-shadow:0 2px 6px #07394522}
+#riverGuide button:after{content:"";width:11px;height:11px;position:absolute;left:50%;bottom:-12px;transform:translateX(-50%);background:white;border:3px solid #28607a;border-radius:50%;box-sizing:border-box}
+#riverGuide button[aria-pressed=true]{background:#064b54;color:white;border-color:#064b54}
+#riverGuide button[aria-pressed=true]:after{background:#ffd563;border-color:#064b54;width:15px;height:15px;bottom:-14px}
+#riverGuide button:focus-visible{outline:3px solid #914408;outline-offset:2px}
+#riverGuide output{display:block;font-size:14px;line-height:1.7;padding:.7rem .25rem .1rem;word-break:keep-all}
+#riverGuide output strong{display:block;color:#075b55}
+@media(prefers-reduced-motion:reduce){#riverGuide [data-flow]{transition:none}}
 #workbench:has(.u3Time) .benchHead{gap:9px}
 #workbench:has(.u3Time) .benchHead h2{font-size:clamp(16px,2.3vw,19px);line-height:1.33}
 #workbench:has(.u3Time) .benchHead button{flex:none}
@@ -269,4 +286,33 @@ html[data-unit="4"] .labMode .stage-tag{top:13px}
  html[data-unit="4"] .labMode #stage{padding-top:33px}
  html[data-unit="4"] .labMode .stage-tag{top:10px}
  html[data-unit="4"] .labMode #full{top:calc(40dvh + 1px)}
+}
+
+#workbench:has(.u5Time) .benchHead{gap:9px}
+#workbench:has(.u5Time) .benchHead h2{font-size:clamp(16px,2.3vw,19px);line-height:1.33}
+#workbench:has(.u5Time) .benchHead button{flex:none}
+#workbench .u5Time{display:flex;align-items:center;gap:10px;line-height:1.25;color:#476175;font-size:14px;font-weight:610}
+#workbench .u5Time label{font-weight:770;color:#163f59;font-size:15px;margin-right:3px}
+#workbench .u5Time input[type=range]{background:transparent;min-width:0;min-height:36px;margin:0;flex:1;padding:0;border:0;touch-action:pan-y;cursor:ew-resize}
+@media(forced-colors:none){
+ #workbench .u5Time input[type=range]{appearance:none;-webkit-appearance:none;--rail:linear-gradient(90deg,#02796c var(--stage,0%),#c5dcda var(--stage,0%))}
+ .u5Time input::-webkit-slider-runnable-track{height:6px;border-radius:6px;background:var(--rail)}
+ .u5Time input::-moz-range-track{height:6px;border-radius:6px;background:var(--rail)}
+ .u5Time input::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;box-sizing:border-box;width:22px;height:22px;margin-top:-8px;border-radius:50%;background:#02796c;border:3px solid white;box-shadow:0 0 0 1px #02796c,0 2px 4px #002b3529}
+ .u5Time input::-moz-range-thumb{box-sizing:border-box;width:22px;height:22px;border-radius:50%;background:#02796c;border:3px solid white;box-shadow:0 0 0 1px #02796c,0 2px 4px #002b3529}
+}
+@media(max-width:740px),(orientation:landscape) and (max-height:560px){
+ #workbench .u5Time,#workbench .u5Time label{font-size:13px;gap:7px}
+ #workbench:has(.u5Time) .choose button{line-height:1.3}
+ #workbench:has(.u5Time) .discovery{align-items:start}
+}
+@media(max-width:380px){#workbench:has(.u5Time) .discovery .listen{grid-column:1;grid-row:2}}
+/* Keep the volume and view buttons out of the scientific labels at all rotations. */
+html[data-unit="5"] .labMode #stage{padding-top:40px}
+html[data-unit="5"] .labMode #stage :is(#viewReset,#benchMute){top:5px}
+html[data-unit="5"] .labMode .stage-tag{top:13px}
+@media(orientation:landscape) and (min-width:630px) and (max-height:560px){
+ html[data-unit="5"] .labMode #stage{padding-top:33px}
+ html[data-unit="5"] .labMode .stage-tag{top:10px}
+ html[data-unit="5"] .labMode #full{top:calc(40dvh + 1px)}
 }

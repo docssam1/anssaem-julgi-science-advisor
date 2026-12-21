@@ -184,7 +184,7 @@ $('#tally').onclick=()=>{
  const completed=LESSONS.filter(l=>db[l.id]?.done);
  const ok=completed.filter(l=>db[l.id].ok);
  const fresh=LESSONS.findIndex(l=>!db[l.id]?.done),wrong=LESSONS.findIndex(l=>db[l.id]?.done&&!db[l.id].ok);
- const content=`<div id="summary"><h2>다음에는 어디부터 공부할까요?</h2><p>객관식 정답 ${ok.filter(l=>l.id[0]==='C').length} / ${mcCount()}　·　서술형 점검 ${completed.filter(l=>l.id[0]!=='C').length} / ${LESSONS.length-mcCount()}<br>다시 풀기 ${completed.length-ok.length}개　·　남은 문항 ${LESSONS.length-completed.length}개</p>
+ const content=`<div id="summary"><h2>다음에는 어디부터 공부할까요?</h2><p>자동 채점 정답 ${ok.filter(autoChecked).length} / ${LESSONS.filter(autoChecked).length}　·　서술형 점검 ${completed.filter(l=>!autoChecked(l)).length} / ${LESSONS.filter(l=>!autoChecked(l)).length}<br>다시 풀기 ${completed.length-ok.length}개　·　남은 문항 ${LESSONS.length-completed.length}개</p>
  <div class="buttons" style="margin-bottom:15px">${wrong>=0?`<button class="btn green" data-open="${wrong}">오답부터 복습</button>`:''}${fresh>=0?`<button class="btn mint" data-open="${fresh}">안 푼 문항부터</button>`:''}</div>
  ${LESSONS.map((l,i)=>{let v=db[l.id];return `<div class="resrow ${v?.done&&!v.ok?'again':''}"><span>${name(l)}<br><b>${v?.done?(v.ok?l.id[0]==='C'?'정답':'점검 완료':'다시 풀기'):'미완료'}</b></span><button class="btn" data-open="${i}">${v?.done?'결과 보기':'풀기'}</button><button class="btn mint" data-open="${i}" data-drill="1">유사문제</button></div>`}).join('')}</div>`;
  zoom('스스로 공부하기 · 학습 기록',content);$('#widen').hidden=true;
@@ -239,8 +239,9 @@ function switchTo(i,m,skipIntro=false){
  if(['explore','clip','video'].includes(m)&&$('#right').offsetTop>$('#sheet').offsetTop+40)$('#right').scrollIntoView({block:'start'});
  else if(window.scrollY>30)window.scrollTo(0,0)
 }
+function autoChecked(l){return l.id[0]==='C'||!!unit.info?.shortAnswers?.[l.id]}
 function selfStudy(){
- const q=index,two=unitNo===2,short=two&&q===2,letters=[0,3,5,7,8].includes(q),sequence=unitNo===1&&q===8,write=lesson.id[0]!=='C',multi=unit.info?unit.info.multi.includes(lesson.id):(two?[1,6,7,8]:[0,2,3,5,7]).includes(q);
+ const q=index,two=unitNo===2,spec=unit.info?.shortAnswers?.[lesson.id],short=!!spec||(two&&q===2),letters=[0,3,5,7,8].includes(q),sequence=unitNo===1&&q===8,write=!autoChecked(lesson),multi=unit.info?unit.info.multi.includes(lesson.id):(two?[1,6,7,8]:[0,2,3,5,7]).includes(q);
  const opts=unit.info?[...(unit.info.opts[q]||'')]:two?[...(['㉠㉡㉢','㉠㉡㉢㉣','','①②③④⑤','①②③④⑤','①②③④⑤','㉠㉡㉢','①②③④⑤','㉠㉡㉢','①②③④'][q]||'')]:[...(letters?[5,8].includes(q)?'㉠㉡㉢㉣':'㉠㉡㉢':'①②③④⑤')];
  const r=record,done=r.done,check=r.checked,held=check||done,yn=r.ok;
  const call=(k,s,sty='')=>`<button class="btn ${sty}" data-act="${k}">${s}</button>`;
@@ -249,13 +250,13 @@ function selfStudy(){
  if(q===14)summary='지문에서 활동 이름을 찾아 쓰세요.';
  if(two)summary=explainQ[q];
  if(unit.info)summary=unit.info.ask[q];
- const heading=short?'아랫면은 무슨 극일까요?':write?(!unit.info&&q===14?(two?'어떤 도구일까요?':'활동 이름은 무엇일까요?'):'내 생각을 설명해 볼까요?'):sequence?'어떤 순서로 쓸까요?':'어떤 답을 고를까요?';
+ const heading=spec?spec.question:short?'아랫면은 무슨 극일까요?':write?(!unit.info&&q===14?(two?'어떤 도구일까요?':'활동 이름은 무엇일까요?'):'내 생각을 설명해 볼까요?'):sequence?'어떤 순서로 쓸까요?':'어떤 답을 고를까요?';
  const optrow=()=>`<div class="optrow">${opts.map(a=>`<button data-ans="${a}" aria-pressed="${r.picks.includes(a)}" ${held?'disabled':''}>${a}</button>`).join('')}</div>`;
  const text=()=>`<textarea id="myAnswer" aria-label="내 답안" rows="5" maxlength="1800" placeholder="여기에 답을 쓰세요." ${held?'readonly':''}>${esc(r.draft)}</textarea>`;
  const compare=()=>`<div class="feed"><h3>예시 답안</h3>${lesson.answer}<div id="checklist">${checks[q-mcCount()].map((s,i)=>`<label><input type="checkbox" data-crit="${i}" ${r.marks.includes(i)?'checked':''} ${done?'disabled':''}>${s}</label>`).join('')}</div></div>`;
- const feedback=done?`<div class="feed ${yn?'':'warn'}"><h3>${write?(yn?'점검 완료':'보완할 내용이 있습니다'):(yn?'정답입니다!':'다시 생각할 부분')}</h3>${write?`기준 ${r.marks.length}개 / ${checks[q-mcCount()].length}개 확인`:`교재 정답　<b>${lesson.answer}</b><br>${unitNo===1&&q===0?'이 단원에서 다룬 물체는 철로 만든 것이 자석에 붙습니다. 구리도 금속이지만 자석에 붙지 않습니다. 교재에서는 재료를 더 구체적으로 말한 ㉡을 정답으로 채점합니다.':lesson.steps[2].caption}`}</div>`:'';
+ const feedback=done?`<div class="feed ${yn?'':'warn'}"><h3>${write?(yn?'점검 완료':'보완할 내용이 있습니다'):(yn?'정답입니다!':'다시 생각할 부분')}</h3>${write?`기준 ${r.marks.length}개 / ${checks[q-mcCount()].length}개 확인`:`교재 정답　<b>${spec?.accept[0]||lesson.answer}</b><br>${unitNo===1&&q===0?'이 단원에서 다룬 물체는 철로 만든 것이 자석에 붙습니다. 구리도 금속이지만 자석에 붙지 않습니다. 교재에서는 재료를 더 구체적으로 말한 ㉡을 정답으로 채점합니다.':lesson.steps[2].caption}`}</div>`:'';
  $('#solo').innerHTML=`<div class="selfhero"><div class="eyebrow">${short?'단답형':write?'서술형 · 직접 점검':sequence?'순서 맞추기':multi?(two?'여러 개 고르기':'맞는 것 모두 고르기'):'한 개 선택'}</div><h2>${heading}</h2>${icon('pen')}</div>
- <div id="inputArea"><p>${summary}</p>${short?`<input id="myAnswer" maxlength="12" autocomplete="off" placeholder="극의 이름" aria-label="고리 자석 아랫면의 극" value="${esc(r.draft).replaceAll('"','&quot;')}" ${held?'readonly':''}>`:write?text():optrow()}${sequence?`<b style="text-align:center">㉡　→　${r.picks[0]||'(　)'}　→　${r.picks[1]||'(　)'}　→　㉠</b>`:''}</div>
+ <div id="inputArea"><p>${summary}</p>${short?`<input id="myAnswer" maxlength="12" autocomplete="off" placeholder="${spec?.name||'극의 이름'}" aria-label="${spec?.name||'고리 자석 아랫면의 극'}" value="${esc(r.draft).replaceAll('"','&quot;')}" ${held?'readonly':''}>`:write?text():optrow()}${sequence?`<b style="text-align:center">㉡　→　${r.picks[0]||'(　)'}　→　${r.picks[1]||'(　)'}　→　㉠</b>`:''}</div>
  ${write&&held?compare():''}${feedback}
  <div class="buttons">${done?call('retry','다시 풀기')+call(yn?'practice':'learn',yn?'유사문제 풀기':'판서와 3D로 복습','green'):check?call('edit','답안 고치기')+call('mark','점검 완료','green'):call('check',write?'예시 답안과 비교':'채점하기','green')}</div>
  <button class="cAgain" data-act="concept">${icon("rotate")}개념 다시 듣기</button>${unit.course?`<button class="cAgain kLink" data-act="series">${icon("book")}${libraryTopic(lesson.id).short} 개념 수업</button>`:''}
@@ -269,8 +270,8 @@ function selfStudy(){
  if(multi||sequence){if(r.picks.includes(a))r.picks=r.picks.filter(v=>v!==a);else{if(sequence&&r.picks.length===2)r.picks=[];r.picks.push(a)}}
  else r.picks=[a]
  }else switch(el.dataset.act){
- case 'check':r.checked=true;if(short){r.done=true;r.ok=/^(N|엔)(극)?$/i.test(r.draft.normalize('NFKC').replace(/\s/g,''))}else if(!write){
- const expected=lesson.answer.match(/[①-⑤㉠-㉣]/g);r.done=true;r.ok=expected.length===r.picks.length&&expected.every((v,n)=>sequence?r.picks[n]===v:r.picks.includes(v))}break;
+ case 'check':r.checked=true;if(short){r.done=true;const typed=r.draft.normalize('NFKC').replace(/\s/g,'').replace(/[.。!]+$/,'');r.ok=spec?spec.accept.includes(typed):/^(N|엔)(극)?$/i.test(typed)}else if(!write){
+ const expected=lesson.answer.match(/[①-⑩㉠-㉩]/g);r.done=true;r.ok=expected.length===r.picks.length&&expected.every((v,n)=>sequence?r.picks[n]===v:r.picks.includes(v))}break;
  case 'mark':r.done=true;r.ok=checks[q-mcCount()].length===r.marks.length;break;
  case 'retry':r.picks=[];r.draft='';
  case 'edit':r.checked=r.done=false;r.marks=[];break;
@@ -1335,7 +1336,106 @@ function openBench4(){
  reflectVoice()
 }
 
-const benches=[null,openBench,openBench2,openBench3,openBench4];
+function openBench5(){
+ const host=$('#model'), panel=$('#workbench'), id=lesson.id;
+ const [title,options,reports]=DATA.field2[id], reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const renderText=s=>s.replace('디 쪽','D 쪽').replace('에이 쪽','A 쪽');
+ const key=i=>'do-'+id+'-'+i;
+ const initial='결과를 예상한 다음 실험 조건을 골라 보세요.';
+ let raf=0,pick=-1,closed=false,seen=new Set();
+ $('#lab').classList.remove('finished');
+ panel.innerHTML=`<div class="benchHead row between"><h2>${esc(title)}</h2><button class="small" data-reset>처음부터</button></div>
+ <div class="choose" role="group" aria-label="실험 조건">${options.map((opt,i)=>`<button data-pick="${i}" aria-pressed="false">${esc(opt)}</button>`).join('')}</div>
+ <div class="u5Time" hidden>
+   <label for="u5TimeControl">장면 살펴보기</label><span>처음</span>
+   <input type="range" id="u5TimeControl" min="0" max="3" step=".03" value="0" aria-valuetext="처음"><span>끝</span>
+ </div>
+ <div class="discovery"><p aria-live="polite" aria-atomic="true">${initial}</p><button class="listen" data-label="다시 듣기" hidden>다시 듣기</button></div>
+ <div class="benchTail"><button data-back>문제로 돌아가기</button><button data-more>유사문제 풀기 ›</button></div>`;
+ const find=q=>panel.querySelector(q), buttons=panel.querySelectorAll('[data-pick]'), listen=find('.listen'), report=find('.discovery p');
+ const slider=find('#u5TimeControl'),strip=find('.u5Time');
+ function movable(i){return i!==0||!['C01'].includes(id)}
+ function progress(t){
+  slider.value=t;
+  slider.style.setProperty('--stage',t*100/3+'%');
+  slider.setAttribute('aria-valuetext',t<.045?'처음':t>2.955?'끝':Math.round(100*t/3)+'%')
+ }
+ slider.oninput=()=>{
+  if(!lab||pick<0||closed)return;
+  cancelAnimationFrame(raf);
+  const t=slider.valueAsNumber;
+  try{lab.frame(t,pick)}catch(e){console.warn(e.message);loseContext();return}
+  progress(t);
+  if(!listen.dataset.listen)result()
+ };
+ function updateTag(){
+  $('.stage-tag').textContent=lab?'직접 실험 · 3D':'직접 실험 · 관찰 그림';
+  $('#viewReset').hidden=!lab;
+  strip.hidden=!lab||pick<0||!movable(pick);
+  host.setAttribute('aria-label',title+' · '+(pick<0?'관찰 모형':options[pick]));
+ }
+ function still(){
+  const img=new Image();
+  img.alt=title+' · '+(pick<0?'시작':options[pick]);
+  img.dataset.still=id+'-'+(pick<0?'initial':pick);
+  img.src=(pick<0?DATA.still?.[id+'-0']:DATA.observations?.[id+'-'+pick])||DATA.observations[id+'-0'];
+  host.replaceChildren(img)
+ }
+ function result(){
+  report.innerHTML='<b>관찰</b> '+esc(renderText(reports[pick]));
+  listen.hidden=!DATA.voice?.[key(pick)];listen.dataset.listen=key(pick);reflectVoice();
+  seen.add(pick);
+  buttons.forEach((b,i)=>{if(seen.has(i))b.title=renderText(reports[i])})
+ }
+ function loseContext(e){
+  e?.preventDefault();cancelAnimationFrame(raf);
+  lab=null;updateTag();still();if(pick>=0)result()
+ }
+ try{if(lab===undefined)lab=createLab(host);lab?.load('u5-'+id)}catch(e){console.warn(e.message);lab=null}
+ const canvas=host.querySelector('canvas');
+ canvas?.addEventListener('webglcontextlost',loseContext);
+ if(!lab)still();updateTag();
+ function choose(i){
+  cancelAnimationFrame(raf);pick=i;updateTag();
+  buttons.forEach((b,k)=>b.setAttribute('aria-pressed',k===i?'true':'false'));
+  listen.hidden=true;delete listen.dataset.listen;
+  report.innerHTML='<b>관찰 중</b> '+esc(options[i]);
+  talk(key(i),true);
+  if(!lab){still();result();return}
+  const begin=performance.now();
+  function tick(now){
+   if(closed)return;
+   const t=reduced.matches||!movable(i)?3:Math.max(0,Math.min(3,(now-begin)/935));
+   try{lab.frame(t,i);progress(t)}catch(e){console.warn(e.message);loseContext();return}
+   if(t<3)raf=requestAnimationFrame(tick);else result()
+  }
+  tick(begin)
+ }
+ buttons.forEach((b,i)=>b.onclick=()=>choose(i));
+ listen.onclick=()=>{if(pick>=0)talk(key(pick))};
+ $('#benchMute').onclick=()=>{
+  hush();muted=!muted;sound();save();reflectVoice();
+  if(!muted&&pick>=0)talk(key(pick))
+ };
+ $('#viewReset').onclick=()=>lab?.reset();
+ find('[data-reset]').onclick=()=>{
+  cancelAnimationFrame(raf);hush();pick=-1;seen.clear();updateTag();
+  progress(0);
+  buttons.forEach(b=>{b.setAttribute('aria-pressed','false');b.removeAttribute('title')});
+  listen.hidden=true;delete listen.dataset.listen;report.textContent=initial;
+  if(lab){lab.reset();lab.frame(0,null)}else still()
+ };
+ find('[data-back]').onclick=()=>switchTo(index,'solo');
+ find('[data-more]').onclick=()=>switchTo(index,'practice');
+ deact=()=>{
+  closed=true;cancelAnimationFrame(raf);hush();
+  canvas?.removeEventListener('webglcontextlost',loseContext);
+  panel.replaceChildren()
+ };
+ reflectVoice()
+}
+
+const benches=[null,openBench,openBench2,openBench3,openBench4,openBench5];
 
 // The 4-1 Science Lab recording sheet provides the vessel geometry and initial marks.
 function compareWater(){
@@ -1405,6 +1505,30 @@ function compareCover(){
  buttons.forEach(btn=>btn.onclick=()=>choose(Number(btn.dataset.cover)));
  choose(db.roofChoice===0?0:1)
 }
+// Follow the original Science Lab mountain-to-sea drawing. Time and distance are schematic.
+function exploreRiver(){
+ const box=document.querySelector('#riverGuide');if(!box)return;
+ const places=[
+ ['상류','큰 돌과 좁은 골짜기','산에서 시작한 물이 가파른 비탈을 따라 흐릅니다. 강바닥이 깊게 깎이는 곳에 계곡이나 폭포가 생깁니다.'],
+ ['중류','강의 굽이와 둥근 자갈','비탈이 완만해지면서 물길이 굽어 흐릅니다. 자갈은 부딪히고 구르면서 모서리가 닳습니다.'],
+ ['하류','넓은 물길과 모래밭','강폭이 넓어지고 모래와 흙이 많이 쌓입니다. 강어귀에 오랫동안 쌓인 모래와 흙은 삼각주를 만들기도 합니다.']
+ ];
+ const line=box.querySelector('[data-flow]'),buttons=[...box.querySelectorAll('button')],out=box.querySelector('output');
+ const distance=line.getTotalLength();
+ const points=[.15,.54,.91];
+ function mark(i){
+   const [where,clue,note]=places[i];
+   out.innerHTML=`<strong>${where} · ${clue}</strong>${note}`;
+   line.style.strokeDashoffset=String((1-points[i])*100);
+   buttons.forEach((b,k)=>b.setAttribute('aria-pressed',String(k===i)))
+ }
+ buttons.forEach((b,i)=>{
+   const p=line.getPointAtLength(points[i]*distance);
+   b.style.left=100*p.x/640+'%';b.style.top=100*p.y/300+'%';
+   b.addEventListener('click',()=>mark(i))
+ });
+ mark(0)
+}
 // Read or play the chapter first. Its three demonstrations share the same model and timeline as the direct experiments.
 let courseAt=0, quizChoice=-1;
 function leaveCourse(){
@@ -1466,7 +1590,7 @@ function openRecap(ch){
    <div class="kIntro"><span>개념 ${fmt(courseAt+1)}</span><button id="againConcept">${icon('rotate')} 다시 듣기</button></div>
    <h2>${ch.title}</h2><div class="kDiary">${ch.notes.map((s,i)=>`<button data-part="${i}" title="이 장면 다시 보기"><img alt="" src="${DATA.observations[ch.models[i].join('-')]}"><span>${s}</span></button>`).join('')}</div>
    <p class="kDef"><b>${ch.term}</b> ${ch.definition}</p>
-   ${ch.art?`<details class="kMore kIllustration"><summary>${ch.art[2]||['그림으로 힘의 방향 비교하기','탑의 높이와 간격 재기','나침반 바늘의 두 끝 구분하기','주변에 자석이 있다면?'][courseAt]}</summary><figure>${ch.art[0]}<figcaption>${ch.art[1]}</figcaption></figure></details>`:''}
+   ${unitNo===5&&ch.art?`<details class="kMore kIllustration"><summary>${ch.art[2]}</summary><figure id="riverGuide"><div class="riverMap">${ch.art[0]}${ch.art[1].map(t=>`<button type="button" aria-pressed="false">${t}</button>`).join('')}</div><figcaption><output aria-live="polite"></output></figcaption></figure></details>`:ch.art?`<details class="kMore kIllustration"><summary>${ch.art[2]||['그림으로 힘의 방향 비교하기','탑의 높이와 간격 재기','나침반 바늘의 두 끝 구분하기','주변에 자석이 있다면?'][courseAt]}</summary><figure>${ch.art[0]}<figcaption>${ch.art[1]}</figcaption></figure></details>`:''}
    ${unit.info?.collector&&ch.id==='K06'?`<details class="kMore"><summary>덮개 모양을 바꿔 물 모으기</summary>
     <div id="roofActivity">
      <p>솔라볼은 가장자리에 물을 모았습니다. 이번에는 <strong>가운데 컵</strong>에 물을 모으려면 덮개를 어떻게 바꾸면 좋을까요?</p>
@@ -1490,7 +1614,7 @@ function openRecap(ch){
     <div class="kLinks"><small>이 개념으로 풀 수 있는 교재 문제</small>
     ${related.map(l=>`<button data-related="${l.id}"><span>${name(l)}</span><small>${l.page}쪽　›</small></button>`).join('')}</div>
    </div></section>`;
- compareWater();compareCover();
+ compareWater();compareCover();exploreRiver();
  quiz.onclick=e=>{
    const el=e.target.closest('button');if(!el)return;
    const {part,try:k,related:id}=el.dataset;

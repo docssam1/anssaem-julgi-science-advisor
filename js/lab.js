@@ -1123,6 +1123,682 @@ if(id.startsWith('u4-')){
  }else throw Error(id);
 } else
 
+if(id.startsWith('u5-')){
+ const q=id.slice(3),min=Math.min,max=Math.max,abs=Math.abs,exp=Math.exp,round=Math.round,sqrt=Math.sqrt,
+   N=(n,f)=>Array.from({length:n},(_,j)=>f(j)),cl=x=>min(1,max(0,x)),lerp=(a,b,t)=>a+(b-a)*t,
+   frac=x=>x-Math.floor(x),rnd=x=>frac(sin(123.41*x+963.44)*17331.412),
+   V=(x,y,z)=>new T.Vector3(x,y,z),tau=2*pi,ink5=0x194662,orange=0xf69c2b,cream=0xffedc3,snow=0xf4ffff,
+   blue5=0x167aa4,emerald=0x007e65,dark='#183e55',jade='#006859',rust='#974522',indigo='#19568e';
+ const palette=new Map, col=c=>{if(!palette.has(c))palette.set(c,new T.Color(c));return palette.get(c)};
+ const cyl=(p,x,y,z,r,len,c,n=28)=>cylinder(p,x,y,z,r,r,len,c,n);
+ const globe=(p,x,y,z,a,b,d,m)=>{const o=mesh(p,new T.SphereGeometry(1,18,12),m,x,y,z);o.scale.set(a,b,d);return o};
+ const hoop=(p,x,y,z,r,d,m)=>{const o=ring(p,x,y,z,r,d,m);o.rotation.x=h;return o};
+ const top=(p,x,y,z,w,l,m)=>{const o=mesh(p,new T.PlaneGeometry(w,l),m,x,y,z);o.rotation.x=-h;return o};
+ const matWater=(c=0x259ac2,a=1)=>new T.MeshPhysicalMaterial({color:c,roughness:.19,metalness:.08,clearcoat:.74,clearcoatRoughness:.14,side:T.DoubleSide,...(a<1?{transparent:true,depthWrite:false,opacity:a}:{})});
+ const dry=plain(0xc08a51,0,.86),steel5=plain(0x95b8c4,.45,.28),chalk=plain(0xe8f0ed,.02,.48),beam5=plain(0x38566a,.23,.34);
+ // Reusable instanced sand, gravel, foam and tree layers. One draw per material, stable on seek.
+ function batch(p,type,count,mat=plain(white,.02,.79)){
+  const o=add(p,new T.InstancedMesh(type,mat,count)),d=new T.Object3D();
+  o.frustumCulled=false;o.count=0;o.instanceMatrix.setUsage(T.DynamicDrawUsage);
+  o.begin=()=>o.count=0;
+  o.put=(x,y,z,a,b,c,color,rot=0,roll=0)=>{
+    if(o.count>=count)return;
+    d.position.set(x,y,z);d.scale.set(a,b,c);d.rotation.set(0,rot,roll,'YXZ');d.updateMatrix();
+    o.setMatrixAt(o.count,d.matrix);o.setColorAt(o.count,col(color));o.count++
+  };
+  o.end=()=>{o.instanceMatrix.needsUpdate=true;if(o.instanceColor)o.instanceColor.needsUpdate=true};
+  return o
+ }
+ const grains=(p,n,detail=0,m)=>batch(p,new T.IcosahedronGeometry(1,detail),n,m);
+ const plainDots=(p,n)=>grains(p,n,0,new T.MeshBasicMaterial({color:0xffffff}));
+ function arrow(p,a,b,c=0xffaa22,r=.05){
+  const A=V(...a),D=V(...b).sub(A),l=D.length(),g=group(...a,p),s=min(.32,l*.37);
+  g.quaternion.setFromUnitVectors(V(0,1,0),D.normalize());
+  cyl(g,0,(l-s)/2,0,r,l-s,c,12);cylinder(g,0,l-s/2,0,.002,r*2.88,s,c,18);return g
+ }
+ let pitch=.66,cy=.98;angle=0;
+ function lens(a,y){pitch=a;cy=y;camera(a,y)}
+ const hud=group();
+ function card(rows,x=0,y=2.42,c=dark,size=.51){
+  const a=rows.map((s,i)=>label(s,x,cy+y*cos(pitch),-y*sin(pitch),hud,size,Array.isArray(c)?c[i]:c));
+  return i=>a.forEach((v,j)=>v.visible=j===i)
+ }
+ function pin(p,s,x,y,z,c=dark,off=.58,sz=.5){
+  const g=group(x,y,z,p);
+  line(g,[0,0,0],[0,off,0],cream,.024);globe(g,0,0,0,.076,.076,.076,orange);label(s,0,off+.177,0,g,sz,c);return g
+ }
+ const mapFrame=(t,p,order=[0,1,2])=>{
+  const use=Number.isInteger(p)&&p>=0, i=use?p:order[min(2,Math.floor(t))],a=order.indexOf(i), b=order.lastIndexOf(i);
+  return [i,cl(use?t/3:(t-a)/(b+1-a)),use]
+ };
+ const noise5=(x,z)=>.32*sin(2.3*x+z*1.4)+.24*sin(3.5*z-1.9*x)+.24*sin(6.1*x+z*5.2)+.13*sin(8.1*z-5.7*x)+.07*sin(22.7*x+14.3*z);
+ // Fine mineral speckling is generated once for each active stage, not on each tick.
+ const earthMap=texture(512,256,c=>{
+  c.fillStyle='#efeee6';c.fillRect(0,0,512,256);
+  for(let j=0;j<22000;j++){
+   let r=.4+1.63*rnd(j+78);c.fillStyle=['#38261766','#55582d56','#34242f29','#ffffffce','#a8814f53'][j%5];
+   c.fillRect(rnd(j)*512,rnd(j-453)*256,r,r)
+  }
+ });
+ const terrainMat=()=>plain(0xffffff,0,.91,{vertexColors:true,map:earthMap,side:T.DoubleSide});
+ function plane(p,w,d,n,m,material,nc=3){
+  const g=new T.PlaneGeometry(w,d,n,m);g.rotateX(-h);
+  const v=(n+1)*(m+1); if(nc)g.setAttribute('color',new T.BufferAttribute(new Float32Array(v*nc),nc));
+  const obj=mesh(p,g,material,0,0,0);obj.frustumCulled=false;
+  const pos=g.attributes.position,colors=g.attributes.color;
+  return {obj,pos,colors,g,n,m,v,done(normal=true){pos.needsUpdate=true;if(colors)colors.needsUpdate=true;if(normal)g.computeVertexNormals()}}
+ }
+ function ridge(p,w,d,y,soil=0xb47747){
+  box(p,0,y*.5,0,w,y,d,plain(soil,0,.88,{map:earthMap}),.05);
+  box(p,0,y*.34,0,w+.009,.049,d+.007,0xdfac72,.009);
+  box(p,0,y*.66,0,w+.007,.023,d+.006,0x825030,.006)
+ }
+ if(['C01','C02','C03','C05'].includes(q)){
+ // The following deterministic sediment solver is adapted from docssam1/lete-on,
+ // science-lab/v2/hill-sim.js blob cf8c177b0c29beb5cb88a042158b876e2cdfd6dd.
+// 흙 언덕 물길 시뮬레이션 (화면과 무관한 순수 계산 — node로도 돌릴 수 있다)
+// 높이 격자 위에서 물방울 하나하나가 비탈을 따라 굴러 내려가며, 빠르고 가파른 곳에서는 흙을 깎아 싣고(침식·운반)
+// 느려지는 곳에서는 실은 흙을 내려놓는다(퇴적). 흙의 양은 보존된다(깎인 만큼 어딘가에 쌓인다).
+// 색 모래는 흙 위층의 비율(sand)로 따라다닌다.
+const GRID = { x0: -1.7, x1: 3.0, z0: -1.45, z1: 1.45, nx: 96, nz: 60 };
+const SLOPES = { '완만': 0.95, '가파름': 1.7 };          // 언덕 높이
+const WATERS = { '적게': 260, '많이': 520 };              // 한 번에 붓는 물방울 수
+const P = { inertia: 0.12, capacity: 5, minCap: 0.004, erode: 0.35, deposit: 0.25, evap: 0.012, gravity: 5, maxSteps: 140, floor: 0.035 };
+
+const hash = (x, z) => { const s = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return s - Math.floor(s); };
+function noise(x, z) {
+  const xi = Math.floor(x), zi = Math.floor(z), xf = x - xi, zf = z - zi, u = xf * xf * (3 - 2 * xf), v = zf * zf * (3 - 2 * zf);
+  const l = (a, b, t) => a + (b - a) * t;
+  return l(l(hash(xi, zi), hash(xi + 1, zi), u), l(hash(xi, zi + 1), hash(xi + 1, zi + 1), u), v);
+}
+
+function createSim(slope = '완만', seed = 1) {
+  const { nx, nz, x0, x1, z0, z1 } = GRID, N = (nx + 1) * (nz + 1), dx = (x1 - x0) / nx;
+  const h = new Float32Array(N), sand = new Float32Array(N), wet = new Float32Array(N), flow = new Float32Array(N), mud = new Float32Array(N);
+  const HH = SLOPES[slope], SIG = 0.72;
+  const X = (i) => x0 + i * dx, Z = (j) => z0 + j * dx;
+  for (let j = 0; j <= nz; j++) for (let i = 0; i <= nx; i++) {
+    const x = X(i), z = Z(j), m = HH * Math.exp(-(x * x + z * z) / (2 * SIG * SIG)) + 0.14 * Math.max(0, (0.6 - x) / 2.3);   // 뒤쪽이 살짝 높아 물이 앞(쟁반 빈 곳)으로 흐른다
+    const k = j * (nx + 1) + i;
+    h[k] = Math.max(P.floor, m + ((noise(x * 3.1 + seed, z * 3.1) - 0.5) * 0.06 + (noise(x * 9, z * 9 + seed) - 0.5) * 0.02) * (m > 0.05 ? 1 : 0.15));
+    sand[k] = m > HH * 0.8 ? Math.min(1, (m - HH * 0.8) / (HH * 0.08)) : 0;
+  }
+  const sim = { h, sand, wet, flow, mud, nx, nz, dx, HH, drops: [], eroded: 0, deposited: 0, poured: 0, src: { x: 0.22, z: 0 } };
+  const idx = (i, j) => j * (nx + 1) + i;
+  // 격자 좌표(셀 단위)에서 높이와 기울기(쌍선형)
+  function sample(gx, gz) {
+    const i = Math.floor(gx), j = Math.floor(gz), u = gx - i, v = gz - j;
+    const a = h[idx(i, j)], b = h[idx(i + 1, j)], c = h[idx(i, j + 1)], d = h[idx(i + 1, j + 1)];
+    return { hgt: a * (1 - u) * (1 - v) + b * u * (1 - v) + c * (1 - u) * v + d * u * v,
+      gx: ((b - a) * (1 - v) + (d - c) * v) / dx, gz: ((c - a) * (1 - u) + (d - b) * u) / dx, i, j, u, v };
+  }
+  // 네 꼭짓점에 가중치로 더하기/빼기
+  function put(s, amt, sandFrac) {
+    const w = [(1 - s.u) * (1 - s.v), s.u * (1 - s.v), (1 - s.u) * s.v, s.u * s.v], ks = [idx(s.i, s.j), idx(s.i + 1, s.j), idx(s.i, s.j + 1), idx(s.i + 1, s.j + 1)];
+    let taken = 0, sandTaken = 0;
+    for (let q = 0; q < 4; q++) {
+      const k = ks[q];
+      if (amt < 0) { const a = Math.min(-amt * w[q], Math.max(0, h[k] - P.floor)); h[k] -= a; taken += a; sandTaken += a * sand[k]; }
+      else { const a = amt * w[q], th = 0.04; sand[k] = (sand[k] * th + sandFrac * a) / (th + a); h[k] += a; mud[k] = Math.min(1, mud[k] + a * 30); }
+    }
+    return { taken, sandTaken };
+  }
+  sim.spawn = () => {
+    const q = sim.poured, jx = ((q * 0.6180339) % 1) - 0.5, jz = ((q * 0.7548777) % 1) - 0.5;   // 흩어짐은 정해진 수열 — 같은 조건이면 같은 결과
+    const gx = (sim.src.x - x0) / dx + jx * 1.6, gz = (sim.src.z - z0) / dx + jz * 1.6;
+    sim.drops.push({ gx, gz, vx: 0, vz: 0, speed: 0.6, water: 1, sed: 0, sandSed: 0, steps: 0 });
+    sim.poured++;
+  };
+  function settle(d) { if (d.sed > 0) { const s = sample(Math.min(nx - 1.001, Math.max(0, d.gx)), Math.min(nz - 1.001, Math.max(0, d.gz))); put(s, d.sed, d.sed ? d.sandSed / d.sed : 0); sim.deposited += d.sed; d.sed = 0; } }
+  // 모든 물방울을 한 걸음씩
+  sim.step = () => {
+    const alive = [];
+    for (const d of sim.drops) {
+      const s = sample(d.gx, d.gz);
+      d.vx = d.vx * P.inertia - s.gx * (1 - P.inertia); d.vz = d.vz * P.inertia - s.gz * (1 - P.inertia);
+      const len = Math.hypot(d.vx, d.vz); if (len > 1e-6) { d.vx /= len; d.vz /= len; }
+      const k0 = idx(Math.round(d.gx), Math.round(d.gz)); wet[k0] = 1; flow[k0] = Math.min(1, flow[k0] + 0.8);
+      const ngx = d.gx + d.vx * 0.5, ngz = d.gz + d.vz * 0.5; d.steps++;
+      if (len < 1e-6 || ngx < 0 || ngz < 0 || ngx >= nx - 1 || ngz >= nz - 1 || d.steps > P.maxSteps || d.water < 0.02) { settle(d); continue; }
+      const dh = sample(ngx, ngz).hgt - s.hgt;
+      const cap = Math.max(-dh * d.speed * d.water * P.capacity, P.minCap);
+      if (d.sed > cap || dh > 0) {
+        const amt = dh > 0 ? Math.min(dh, d.sed) : (d.sed - cap) * P.deposit;
+        const f = d.sed ? d.sandSed / d.sed : 0; put(s, amt, f); d.sed -= amt; d.sandSed -= amt * f; sim.deposited += amt;
+      } else {
+        const want = Math.min((cap - d.sed) * P.erode, -dh);
+        const { taken, sandTaken } = put(s, -want, 0); d.sed += taken; d.sandSed += sandTaken; sim.eroded += taken;
+      }
+      d.speed = Math.sqrt(Math.max(0.0001, d.speed * d.speed - dh / dx * P.gravity * 0.1));
+      d.water *= 1 - P.evap; d.gx = ngx; d.gz = ngz; alive.push(d);
+    }
+    sim.drops = alive;
+  };
+  sim.decay = (dt) => { for (let k = 0; k < N; k++) { flow[k] *= Math.max(0, 1 - dt * 3); wet[k] = Math.max(0, wet[k] - dt * 0.01); } };
+  sim.world = (d) => ({ x: x0 + d.gx * dx, z: z0 + d.gz * dx, y: sample(Math.min(nx - 1.001, Math.max(0, d.gx)), Math.min(nz - 1.001, Math.max(0, d.gz))).hgt });
+  sim.heightAt = (x, z) => sample(Math.min(nx - 1.001, Math.max(0, (x - x0) / dx)), Math.min(nz - 1.001, Math.max(0, (z - z0) / dx))).hgt;
+  return sim;
+}
+
+ // Height field, vertex moisture, film and instanced droplets adapted from
+ // science-lab/v2/lab-hill3d.js blob bf45e000d0e692007f6bf577d53b070f01fb8aca.
+ lens(.36,1.23);angle=-.23;
+ const rig=group(-1.034,.116,0);rig.scale.set(1.58,1.79,1.39);
+ const {x0,x1,z0,z1,nx,nz}=GRID,dx=(x1-x0)/nx;
+ const form=group((x0+x1)/2,0,(z0*2+nz*dx)/2,rig);
+ box(form,0,-.035,0,4.87,.139,3.10,steel5,.045);
+ for(const k of [-1,1]){
+  box(form,0,.065,1.501*k,4.878,.195,.081,chalk,.029);
+  box(form,2.395*k,.065,0,.084,.196,3.071,chalk,.028)
+ }
+ const soil=plane(form,x1-x0,nz*dx,nx,nz,terrainMat()),
+ film=plane(form,x1-x0,nz*dx,nx,nz,new T.MeshPhysicalMaterial({vertexColors:true,roughness:.08,clearcoat:1,metalness:.05,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),4);
+ film.obj.renderOrder=2;
+ const pebbles=grains(rig,500),dots=plainDots(rig,935),drops=grains(rig,600,0,plain(0xffffff,.06,.14)),splash=plainDots(rig,54);
+ const cup=group(.22,1.63,0,rig);
+ cylinder(cup,0,.293,0,.345,.238,.586,plain(0xf9ffff,.12,.24));
+ hoop(cup,0,.584,0,.345,.026,chalk);hoop(cup,0,.018,0,.242,.018,steel5);
+ cylinder(cup,0,.233,0,.305,.285,.096,plain(0x1388ae,.18,.19));
+ const pool=cyl(cup,0,.552,0,.312,.035,matWater(0x239dcc));
+ const stream=cyl(rig,.22,.6,0,.051,1,matWater(0x279fd3,.75));
+ const tab=card(({C01:['초록색 모래','물이 흐르는 방향','물이 멎은 뒤'],C02:['적은 양의 물','많은 양의 물'],C03:['구멍이 작을 때','구멍이 클 때','경사가 급할 때'],C05:['언덕 위쪽','언덕 아래쪽']})[q],2.21,2.16,jade,.54);
+ const under=card(['종이컵 바닥'],2.84,-.08,indigo,.45);
+ const inset=group(3.24,1.88,-.25);under(q==='C03'?0:-1);inset.visible=q==='C03';
+ const disk5=cyl(inset,0,0,0,.483,.049,chalk);disk5.rotation.x=h-.56;
+ const hole=cyl(inset,0,.031,.034,.17,.058,ink5);hole.rotation.x=h-.56;
+ const pos=[pin(root,'위쪽',-.90,1.45,.28,rust,.65),pin(root,'아래쪽',1.66,.235,.32,jade,.87)];
+ let sim,step,dry0,cache='',nDrops,issued,period=121;
+ const c=new T.Color();
+ animate=(t,p)=>{
+  let [k,u]=mapFrame(t,p,q==='C02'||q==='C05'?[0,0,1]:undefined);
+  let steep=q==='C03'&&k===2,small=(q==='C02'||q==='C03')&&k===0;
+  let target=round(274*u);
+  if(q==='C01')target=k===0?0:k===1?round(125*u):125+round(u*145);
+  const key=steep?'s':small?'x':'f';
+  if(!sim||key!==cache||target<step){
+   cache=key;step=0;sim=createSim(steep?'가파름':'완만',1);issued=0;dry0=sim.h.slice();
+   // Stay below one new drop per step so mobile-friendly grid cells can settle.
+   nDrops=small?round(WATERS['적게']/13):period-1
+  }
+  while(step<target){
+   if(step<period)while(issued<nDrops*(step+1)/period){sim.spawn();issued++}
+   sim.step();sim.decay(.008);step++
+  }
+  const wetFlow=step>0&&step<=period,water=q==='C01'?k===1:wetFlow;
+  tab(k);hole.scale.setScalar(small?.34:1);cup.position.y=(steep?1.69:.98)+.43;rig.scale.y=steep?1.395:1.79;cup.visible=step<period+6;
+  pool.visible=step<period;pool.position.y=.559-.12*step/period;
+  stream.visible=water;
+  const iy=sim.heightAt(.22,0),len=cup.position.y-iy;
+  stream.position.y=iy+len*.5;stream.scale.set(small?.63:1.3,len,small?.63:1.3);
+  for(let j=0;j<soil.v;j++){
+   const H=sim.h[j],f=sim.flow[j],sd=sim.sand[j],diff=H-dry0[j];
+   const color=col(0xd2a367),wet=sim.wet[j];
+   c.copy(color).lerp(col(0xa46537),rnd(j)*.44).lerp(col(0x744329),cl(wet*.78-diff*1.82)).lerp(col(0xad7231),cl(diff*8)).lerp(col(0x58ac28),cl(sd*.91));
+   soil.pos.setY(j,H);c.multiplyScalar(.76+.30*cl(H)+.11*cos(j*.91));soil.colors.setXYZ(j,c.r,c.g,c.b);
+   const a=ease(f,.02,.48)*.73*(1-ease(step,190,254)),z=sin(j*.93-step*.23);
+   film.pos.setY(j,H+.009+f*.018);c.copy(col(0x178ac5)).lerp(col(0xc2edee),.46*max(0,z)**3);
+   film.colors.setXYZW(j,c.r,c.g,c.b,a)
+  }
+  soil.done();film.done();pebbles.begin();dots.begin();drops.begin();splash.begin();
+  N(480,i=>{const x=x0+.09+rnd(i+.33)*4.52,z=(rnd(i+.45)-.5)*2.71,r=.012+.031*rnd(i+.52);
+   pebbles.put(x,sim.heightAt(x,z),z,r,r*.69,r*.9,[0x865235,0xe3bd76,0xab7950,0xc38956][i%4],i)
+  });
+  N(690,i=>{const x=i<297?(rnd(i+.21)-.5)*1.05:.32+rnd(i+.75)*2.52,z=(rnd(i+.37)-.5)*(i<297?1.05:1.78);
+   const idx=round((x-x0)/dx)+(nx+1)*round((z-z0)/dx);
+   const sd=sim.sand[idx],dh=sim.h[idx]-dry0[idx];
+   if((i<297?sd>.17&&dh>-.060:dh>.005&&sd>.025)){
+    const r=.014+.019*rnd(i+.98);dots.put(x,sim.heightAt(x,z)+.018,z,r,r*.89,r,[0x2e841b,0x9bd72a,0x75b116][i%3],i)
+   }
+  });
+  // Representative grains travel with the computed sediment. Marks denote grains, not measured counts.
+  for(let j=0;j<178;j++){
+   const x=.96+1.245*rnd(j+.124),z=.544*(rnd(j+.470)-.5)+.155*sin(3*x);
+   const i=round((x-x0)/dx)+(nx+1)*round((z-z0)/dx);
+   if(sim.h[i]-dry0[i]<.005)continue;
+   dots.put(x,sim.heightAt(x,z)+.021,z,.023,.021,.022,[0x3a9321,0x87c025,0x9dd629][j%3],j)
+  }
+  for(const [i,d] of sim.drops.entries()){
+   const m=sim.world(d),r=.031+.015*rnd(i);drops.put(m.x,m.y+.029,m.z,r*1.48,r,r,i%6===0?0x74be24:i%3===0?0xddfafd:0x20a8e0,Math.atan2(-d.vz,d.vx))
+  }
+  if(water)N(36,i=>{const a=i*2.41,v=frac(i*.34+step*.038),r=.013+v*.01;splash.put(.22+v*cos(a)*.18,iy+.04+.16*4*v*(1-v),v*sin(a)*.16,r,r,r,0xc5f6ff)});
+  [pebbles,dots,drops,splash].forEach(o=>o.end());
+  pos.forEach((o,i)=>{o.visible=(q==='C05'&&i===k||q==='C01'&&k===2)&&step>period+7;o.position.y=.116+rig.scale.y*sim.heightAt(i?1.7:.09,.2)+.05})
+ };
+ }else if(['C04','C06','C07','C09','C10','C11','C12','P03','F01','F02','F03'].includes(q)){
+ const cut=false, island=q==='F01'||q==='F02', surge=q==='C06',restore=q==='F03';
+ lens(island?.863:q==='C04'?.473:.709,island?.66:q==='C04'?.92:1.027);
+ angle=q==='C04'?-.13:q==='C12'?.085:q==='P03'?-.131:q==='C09'?.097:-.081;
+ const keys={
+ C04:['cut','carry','settle'],C06:['ordinary','flood','after'],C07:['rough','sinuous','reach'],C08:['rough','reach'],C09:['sinuous','pebbles','coast'],C10:['falls','oxbow','delta'],C11:['transport','deposit'],C12:['high','drift','bar'],P03:['head','course','branch'],F01:['sand','spit','bank'],F02:['outcrop','little','bamseom'],F03:['slab','marsh','haven']}[q];
+ const titles={
+ C04:['깎여 나오는 흙','물에 실린 흙','바닥에 쌓인 흙'],C06:['평소의 강','불어난 강물','물이 빠진 자리'],C07:['상류','중류','하류'],C08:['좁은 강폭','넓은 강폭'],C09:['곡류','둥근 자갈','바다와 만나는 하구'],C10:['계곡과 폭포','곡류와 우각호','삼각주'],C11:['하류로 운반','모래톱이 생긴 곳'],C12:['상류의 침식','운반','하류의 퇴적'],P03:['상류의 바윗돌','흐르는 물과 모래','강과 바다가 만나는 곳'],F01:['모래를 실은 강물','수면 가까이 쌓인 모래','하중도'],F02:['남은 바위','퇴적물이 쌓인 곳','다시 커진 밤섬'],F03:['곧게 정비한 하천','다시 굽이치는 물길','물가의 풀과 나무']}[q];
+ const title=card(titles,0,2.538,indigo,.535),sel=q==='C11'?[0,0,1]:q==='C10'?[1,2,0]:undefined;
+
+ const drysand=0xdeaa62,grass=0x6d9b3f,wetSand=0x9a6432,rockColor=[0x797269,0x756357,0xb79570,0x71665b,0x91897c,0xc3a387],forest=[0x17623d,0x558634,0x678d31,0x2e7747,0x7ca62e],foam=0xd8ffff;
+ function city(p){
+  N(33,i=>{
+   const x=-3.59+i*.224,y=.19+.79*rnd(i+.38),z=-1.937+.09*(i%2);
+   box(p,x,.582+y/2,z,.18,y,.2,[0xa8afa4,0xc3c6c1,0xa6b5ba,0xd8b48f][i%4],.012);
+   for(let j=0;j<y-.1;j+=.131)box(p,x,.67+j,z+.105,.14,.037,.008,0x597f9b,0)
+  })
+ }
+ function bridge(p,x,y,tilt=0){
+  const g=group(x,y,0,p);g.rotation.y=tilt;
+  for(const k of [-1.89,-1.25,-.64,0,.64,1.25,1.89]){box(g,0,-.36,k,.14,.73,.13,0x718184,.022);box(g,0,-.096,k,.264,.12,.178,0xb2c0b6,.018)}
+  box(g,0,0,0,.363,.095,4.1,0x576a71,.024);
+  for(let k of [-1,1])box(g,.172*k,.065,0,.026,.079,4.092,0xdab47e,.008);
+  for(let j=0;j<14;j++)box(g,0,.059,j*.29-1.9,.02,.009,.143,cream,0)
+ }
+ function stream(p,key,k){
+  const narrow=['rough','high','falls','head'].includes(key),
+    lapse=key==='falls',curved=['sinuous','course','oxbow','marsh','haven'].includes(key),
+    pebbles=key==='pebbles',coast=['coast','delta','branch'].includes(key),delta=coast&&key!=='coast',
+    deep=key==='flood',ordinary=key==='ordinary',plainbed=key==='slab',old=key==='oxbow',city5=q==='F02',
+    swept=['bar','deposit','after','reach','branch','delta'].includes(key),scour=q==='C04',
+    transporting=['drift','transport','carry','course','sand'].includes(key);
+  const W=7.83,D=4.241,n=118,m=70;
+  const mud=grains(p,600),trees=grains(p,330,1),leaves=batch(p,new T.ConeGeometry(1,1,8),340),trunks=batch(p,new T.CylinderGeometry(.76,1,1,6),185);
+  const bank5=plane(p,W,D,n,m,terrainMat()),water=plane(p,W,D,n,m,plain(0xffffff,.21,.17,{vertexColors:true,side:T.DoubleSide}));
+  const side=plane(p,4,1,2*n+2*m,3,plain(0xffffff,.02,.85,{vertexColors:true,side:T.DoubleSide})),
+    wside=plane(p,4,1,2*n+2*m,1,plain(0xffffff,.1,.23,{vertexColors:true,side:T.DoubleSide}));
+  const crown=plainDots(p,420),cargo=grains(p,310,0),birds=group(0,0,0,p);
+  const aX=1.93;
+  const point=x=>plainbed?0:coast?.21*sin(x*1.55)-.15:old?.855+.448*sin(1.374*x):curved?(restore?.49:.71)*sin(x*1.58)+.20*sin(2.31*x):narrow?.284*sin(x*1.33)-.117*cos(2.67*x):island?.064*sin(x):scour?.119*sin(x*1.35):surge?.334*sin(x*1.2):pebbles?-.32+.31*sin(x*.95):.23*sin(1.57*x+.95);
+  const width=x=>cut?(narrow?.544:1.43):coast?.374+.085*sin(x*1.46)+1.35*ease(x,1.23,3.3):plainbed?.585:island?1.8+.063*sin(x):deep?1.489:surge?.627+.084*sin(2*x):curved?.396+.052*cos(x):narrow?.392+.102*(.52+cos(x*1.97))+(lapse?.21*ease(x,-.7,.68):0):scour?.86+.221*ease(x,-1,1):pebbles?.943:1.079+.094*sin(x*2.8)+.294*ease(x,-2,2.7);
+  const level=x=>cut?(narrow?1.78:.818):lapse?.412+1.12*(1-ease(x,-1.46,-.91))-.052*x:narrow?1.129-.178*x:scour?.44+1.026*(1-ease(x,-3.91,1.31)):coast?.458-.027*min(x,2.1):island?.4:surge?(deep?.713:.418)-.015*x:curved?.49-.039*x:.457-.016*x;
+  const drop=x=>.12+.26*ease(x,-3.85,3.2);
+  let growth=0,stamp=-1;
+  function value(x,z,i){
+   const mid=point(x),r=width(x),elevation=level(x),dz=z-mid,dist=abs(dz),s=dist/r,
+     jitter=noise5(x*1.64,z*1.19),noise=noise5(x,z),bump=cl(.5+.7*noise);
+   let diff=dist-r,spread=0,side5=0;
+   if(old){
+    const d1=(x+.236)/1.19,d2=(z+1.207)/.584,loop=abs(sqrt(d1*d1+d2*d2)-1)*.68-.19;
+    if(d2<.44||abs(d1)>.695)diff=min(diff,loop)
+   }
+   if(coast){
+    const arms=delta?.14+1.415*ease(x,-1.65,2.806):0;
+    diff=(dist-.41)*(1-ease(x,1,2.76))-.951*ease(x,1.02,2.63);
+    if(delta){
+     const stalk=x<-.91?.412:.174+.254*(1-ease(x,-.91,.89));
+     diff=min(dist-stalk,abs(dz-arms)-.184,abs(dz+arms)-.154,2.28-x-.291*cos(z*3.6)-.165*jitter);
+     spread=ease(x,-1.25,1.774)
+    }
+   }
+   const erosion=plainbed||cut?0:.073*jitter+.044*noise;diff+=erosion;
+   const b=ease(diff,-.14,.28),high=ease(diff,.095,1.38);
+   let underside=cl(.5-diff*2.64),land=.026+.155*b+.346*high,
+    Y=elevation+land-.294*underside+.044*jitter+.061*noise;
+   if(narrow){
+    const peak=.54+.44*sin(x*1.2+2*z)**2;
+    Y=elevation-.26*underside+.301*b+.763*high*peak+.119*noise+.06*jitter;
+    if(z>0)Y-=.56*high;
+    if(z<-.579&&x<0)Y-=(q==='P03'?.448:.25)*ease(-z,.579,2.06)*ease(-x,0,3.413)*high;
+   }
+   if(cut)Y=elevation+(narrow?.73:.41)*(1-exp(-max(0,diff+.085)*1.65))-(narrow?1.39:.495)*max(0,1-(dist/r)**(narrow?.51:2));
+   if(island){
+    const ellipse=((x+.13)/2.209)**2+((z+.104*sin(x*1.657)+.08*x)/.729)**2;
+    const size=city5?[.174,.379,1.03][k]:[.004,.324,.887][k];
+    const patch=size*(.33+.67*growth)-ellipse+.085*noise+.048*jitter;
+    Y=elevation+max((dist-r)*.87+.064*noise,patch*.437+.026*jitter,-.272);
+    Y=min(Y,elevation+.372+.08*noise)
+   }else if(!narrow&&!cut&&!scour){
+    if(swept&&!coast) {
+     const amt=key==='after'?.44:1, shape=1.013-((x-(key==='bar'?-.898:1.12))/(key==='bar'?1.396:1.84))**2-((z-mid+.186*x-.17)/(key==='bar'?.591:.451))**2+.192*noise;
+     Y=max(Y,elevation-.31+.498*cl(shape)*amt*(.26+.74*growth));
+     if(key==='after')Y+=.21*ease(diff,-.33,.19)+.08*jitter
+    }
+    if(delta)Y-=spread*(.35*(1-growth)+.047);
+    if(coast)Y-=.31*ease(x,1.83,2.66);
+    if(surge)Y=.418-.015*x+.125+.126*b+.26*high-.277*underside+.038*jitter-.027*noise+(deep?.215*high:0);
+    if(plainbed)Y=elevation+(dist>.63?.27:-.193);
+    if(pebbles)Y=elevation+.106+.223*b+.075*noise-.282*underside+.018*jitter
+   }
+   Y=max(.047,Y);
+   if(i<0)return Y;
+   const c=bankColor;c.copy(col(drysand)).lerp(col(0xae7036),bump*.29).lerp(col(0x7a4526),cl((elevation+.067-Y)*3.68));
+   const altitude=Y-elevation;
+   let density=ease(altitude,.086,.26);
+   if(island)density= k<2?0:ease(altitude,.059,.152);
+   if(coast)density*=1-spread;
+   if(cut||pebbles||scour)density=0;
+   if(narrow)c.lerp(col(0x696863),.62+.18*noise);
+   if(plainbed)c.copy(col(0xaaa898));
+   else c.lerp(col(bump>.60?0x7c9638:0x63933e),density*.87).lerp(col(0x52723a),density*bump*.49);
+   if(surge&&k===2)c.lerp(col(0xc49252),cl(1.749-diff*1.61));
+   c.multiplyScalar(.86+.17*jitter+.175*noise+.154*rnd(i));
+   if(cut)c.copy(col(0xb9804e)).multiplyScalar(.92+.097*jitter);
+   bank5.pos.setY(i,Y);bank5.colors.setXYZ(i,c.r,c.g,c.b);
+   const zeta=cl(.65+(elevation-Y)*.93-abs(noise)*.17);
+   c.copy(col(0x63d6d0)).lerp(col(0x08779b),zeta).lerp(col(0x2a616c),.267*bump);
+   if(coast)c.lerp(col(0x217eae),ease(x,1,3.8));
+   if(deep)c.copy(col(0x9e6133)).lerp(col(0xd59b52),bump*.68);
+   if(narrow)c.lerp(col(0xeff7ff),.29*cl(jitter+.21)*ease(diff,-.213,0));
+   water.pos.setY(i,elevation+.021*jitter+.013*noise);water.colors.setXYZ(i,c.r,c.g,c.b);
+   return Y
+  }
+  const bankColor=new T.Color();
+  const boundary=N(2*n+2*m+1,i=>i<n?i:i<n+m?(i-n)*(n+1)+n:i<2*n+m?(m+1)*(n+1)-1-(i-n-m):(2*n+2*m-i)*(n+1));
+  function refresh(t){
+   const update=coast&&delta||island||swept;
+   const j=update?round(lerp(0,30,ease(t,.009,.88))):30;
+   if(j===stamp)return;
+   stamp=j;growth=j/30;
+   const top=bank5.pos;
+   for(let i=0;i<bank5.v;i++)value(top.getX(i),top.getZ(i),i);
+   bank5.done();water.done();
+   for(let i=0;i<boundary.length;i++){
+    const a=boundary[i],x=top.getX(a),z=top.getZ(a),y=top.getY(a),yw=water.pos.getY(a);
+    for(let j=0;j<4;j++){
+     const l=j*boundary.length+i;colorSide(side,l,x,z,y*(1-j/3),[0xb87747,0xd29865,0x99582e,0x7e4226][j],.89+.11*noise5(x,z));
+     if(j<2)colorSide(wside,l,x,z,j?min(y,yw):yw,deep?0x99532e:j?0x0d6283:0x259bbb,1)
+    }
+   }
+   side.done();wside.done();
+   [mud,trees,trunks,leaves].forEach(o=>o.begin());
+   const limit=island?240:cut?90:396;
+   for(let i=0;i<limit;i++){
+    const x=(rnd(i+.282)-.5)*7.57,z=(rnd(i+.772)-.5)*4.05,y=value(x,z,-1),dz=y-level(x);
+    if(dz<-.061||plainbed)continue;
+    if((narrow||pebbles||city5&&k===0||scour||dz<.182||cut&&narrow)&&(abs(z-point(x))<width(x)+.432||island||cut)){
+     const r=(narrow?.064+(.218*rnd(i+.925)**2):pebbles?.056+.103*rnd(i+.11):scour?.06+.159*ease(x,2,-3):city5&&k===0?.111:.019+.027*rnd(i+.016));
+     mud.put(x,y,z,r*1.36,r*(narrow?.987:.626),r*.91,rockColor[i%6],i,.32*sin(i));continue
+    }
+    if(cut||pebbles||scour||restore&&k!==2||surge&&dz<.255)continue;
+    if(island&&(k<2||abs(z)>1.03))continue;
+    if(dz>.116&&!(narrow&&y>1.968&&z<-.8)&&rnd(i+.421)>.43&&!(key==='after'&&dz<.66)&&!(swept&&abs(z-point(x))<width(x))&&(!coast||x<.47)){
+     const r=.093+rnd(i+.881)*.127;
+     trunks.put(x,y+.67*r,z,.204*r,1.551*r,.204*r,0x5c4129);
+     if(narrow){for(let j=0;j<2;j++)leaves.put(x,y+(1.226+.761*j)*r,z,(1.12-.23*j)*r,2.269*r,r,forest[i%5])}
+     else {trees.put(x,y+1.411*r,z,r,1.13*r,.975*r,forest[i%5],i);trees.put(x+r*.48,y+1.522*r,z,r*.739,.83*r,.71*r,forest[(i+2)%5],-i)}
+    }
+   }
+   if(curved&&q==='C07')N(95,i=>{
+    const x=rnd(i+.584)*7.18-3.61,z=point(x)+(i%2?-1:1)*(width(x)+.036+.158*rnd(i+.937)),y=value(x,z,-1),r=.049+.063*rnd(i+.618);
+    mud.put(x,y+.017,z,r,r*.54,r*.794,rockColor[i%6],i)
+   });
+   if(narrow&&(q==='C12'||q==='P03'))N(11,i=>{
+    const x=-2.317+1.312*rnd(i+.191),z=point(x)-.343+.204*rnd(i+.781),y=value(x,z,-1),r=.12+.145*rnd(i+.19);
+    mud.put(x,y+.065,z,r,r,r*1.127,rockColor[i%6],i)
+   });
+   if(key==='after')N(125,i=>{
+    const x=-3.581+rnd(i+.531)*7.163,z=point(x)+(.754+.219*rnd(i+.564))*(i%2?1:-1);
+    mud.put(x,value(x,z,-1)+.023,z,.054,.034,.04,i%2?0xab7443:0xc99552,i)
+   });
+   if(scour&&k===2)N(86,i=>{
+    const x=1.574+1.659*rnd(i+.861),z=point(x)-.04+.413*sin(2*x)+.549*rnd(i+.93),y=level(x)+.02,r=.053+.046*rnd(i+.503);
+    mud.put(x,y,z,r*1.3,r*.86,r,i%2?0xb67528:0xfcaf39,i)
+   });
+   if(island&&k===2)N(130,i=>{
+    const x=(rnd(i+.182)-.5)*4.21,z=(rnd(i+.672)-.5)*1.22,y=value(x,z,-1),d=y-level(x);
+    if(d<.1)return;
+    const r=.09+.114*rnd(i+.488);trees.put(x,y+.786*r,z,r,1.424*r,r,forest[i%5],i)
+   });
+   [mud,trees,trunks,leaves].forEach(o=>o.end())
+  }
+  function colorSide(mesh,k,x,z,y,hue,v){const c=col(hue);mesh.pos.setXYZ(k,x,y,z);mesh.colors.setXYZ(k,c.r*v,c.g*v,c.b*v)}
+  if(city5){city(p);bridge(p,-1.086,1.133,-.238)}
+  if(surge||key==='reach'){
+   for(let j=0;j<4;j++){
+    const x=-2.836+j*1.74,z=-1.86,y=value(x,z,-1)+.05;
+    box(p,x,y+.148,z,.474,.468,.371,j%2?0xf0d395:0xe2c29d,.026);
+    cylinder(p,x,y+.491,z,.002,.48,.31,j%2?0xaa593c:0x506576,4).rotation.y=pi/4;
+    box(p,x,y+.169,z+.201,.115,.157,.021,0x355764,.008)
+   }
+  }
+  if(restore){
+   if(k===0)for(let v of [-1,1]){
+    box(p,0,.599,.68*v,W,.455,.195,0xb5b4ac,.021);
+    for(let j=0;j<17;j++)box(p,(j-8)*.451,.836,.68*v,.418,.031,.178,0xe9e7df,.005)
+   }
+   else if(k===2){
+    const footpath=N(29,j=>{let x=j*.26-3.65;return [x,value(x,1.76,-1)+.018,1.76]});
+    wire(p,footpath,.064,0xe3bd88)
+   }
+  }
+  if(pebbles){
+   N(21,i=>{
+    const x=-3.27+i*.312,z=1.501+.32*sin(i*2.15),y=value(x,z,-1),r=.147+.176*rnd(i+.959);
+    const o=globe(p,x,y+.253*r,z,1.366*r,.7*r,.939*r,plain(rockColor[i%6],.08,.42,{map:earthMap}));o.rotation.y=i
+   })
+  }
+  if(key==='haven'){
+   const reed=batch(p,new T.ConeGeometry(1,1,4),290);reed.begin();
+   N(46,i=>{const x=7.21*rnd(i+.32)-3.52,z=point(x)+(width(x)+.046)*(i%2?1:-1);
+    for(let j=0;j<6;j++)reed.put(x+.035*j,value(x,z,-1)+.132,z+.044*cos(j),.037,.242+.163*rnd(i+.37*j),.04,j%2?0x386c22:0x85ac36,i+j,.51*cos(j))
+   });reed.end()
+  }
+  if(old)pin(p,'우각호',-.29,.554,-1.83,jade,.41,.45);
+  if(scour)pin(p,['깎임','이동','쌓임'][k],[-2.37,-.162,2.114][k],level([-2.37,-.162,2.114][k])+.05,.18,rust,.608);
+  const fallMist=lapse?plainDots(p,108):null;
+  function flow(t){
+   refresh(t);crown.begin();cargo.begin();
+   const nFlow=narrow?202:curved?116:180, s=deep?1.187:narrow?.835:curved?.496:.361;
+   for(let j=0;j<nFlow;j++){
+    let x=W*(frac(rnd(j+.265)+s*t*(.456+rnd(j+.378)*.67))-.5), d=width(x),z=point(x)+d*(rnd(j+.382)-.5)*1.781;
+    if(coast&&x>-.91&&delta)z=point(x)+(j%3-1)*(.142+1.41*ease(x,-1.65,2.806))+.17*(rnd(j+.39)-.5);
+    let y=level(x);if(value(x,z,-1)>y+.017)continue;
+    const r=.027+.074*rnd(j+.239),a=Math.atan2(point(x-.04)-point(x+.04),.08);
+    crown.put(x,y+.027+.021*noise5(x*1.64,z*1.19)+.014*noise5(x,z),z,r,.011,.014,j%4===0?foam:deep?0xfde1b1:0x8dd9e7,a,(level(x+.046)-level(x-.046))/.092)
+   }
+   if(fallMist){
+    fallMist.begin();N(108,j=>{const v=frac(j*.313+3*t),x=-1.426+v*.94,z=point(x)+.68*(rnd(j+.486)-.5),r=.016+.044*rnd(j+.761);fallMist.put(x,level(x)+.039+.106*sin(pi*v),z,r,r*1.88,r,j%3?0xbef3ff:0xf7ffff)});fallMist.end()
+   }
+   if(transporting||scour||swept||surge||island||q==='C12'||q==='P03'){
+    const count=transporting||deep||scour?74:48;
+    for(let j=0;j<count;j++){
+     const span=scour?2.735:7.54,start=scour?-3.829+2.348*k:-3.78,
+       v=scour&&k===2?min(1,t*.747+rnd(j+.536)*.712):frac(t*(deep?1.46:scour?.702:.676)+rnd(j+.536)),x=span*v+start,d=width(x);
+     const z=point(x)+d*(rnd(j+.163)-.5)*(island?1.69:1.39);if(scour&&k===2&&v>=1)continue;
+     const y=value(x,z,-1),a=level(x);
+     if(y>a+.075)continue;
+     const sz=(scour?.051:transporting?.047:.025)*(.74+.69*rnd(j+.533));
+     cargo.put(x,max(y+.021,a+.036)+.024*sin(v*tau*6),z,sz*1.218,sz,sz,[0x8a491b,0xffca57,0xd48639][j%3],j+7*t)
+    }
+   }
+   crown.end();cargo.end()
+  }
+  return flow
+ }
+ const items=new Map();
+ animate=(t,p)=>{
+  const [k,u]=mapFrame(t,p,sel),key=keys[k];
+  if(!items.has(key)){const parent=group();items.set(key,[parent,stream(parent,key,k)])}
+  title(k);
+  items.forEach(([o,f],item)=>{o.visible=item===key;if(o.visible)f(u)})
+ };
+ }else if(q==='P01'||q==='P04'){
+  const boats=q==='P04',W=7.91,D=4.41,nx=143,nz=88;
+  lens(1.216,.78);angle=0;
+  const fields=plane(root,W,D,nx,nz,terrainMat()),river=plane(root,W,D,nx,nz,plain(0xffffff,.13,.187,{vertexColors:true})),
+    specks=plainDots(root,144),grain=grains(root,267),shrubs=grains(root,157,1);
+  ridge(root,W,D,.278);
+  const title=card(boats?['안쪽 물길','바깥쪽 물길','같은 힘으로 거슬러 오르기']:['처음 물길','좁아지는 목','남겨진 우각호'],0,2.43,indigo,.51);
+  let phase=0,neck=0,dx=0,rx=0,start=0,step=-1;
+  const waterfall=.374;
+  const turn=z=>-1.275*sin(z*1.65);
+  const current=(x,z)=>{
+   if(boats)return abs(x-turn(z))-.755-.374*cos(z*1.65)**2;
+   const bank=1.271+.074*sin(2*x);
+   const gate=abs(x)<dx&&z>.51;
+   const ox=abs(Math.hypot((z+.256)/1.412,x/rx)-1)*1.526-.268;
+   let a=gate?max(ox,dx-abs(x)):ox;
+   if(z>.352&&abs(x)<2.09)a=max(a,z-(1.291-.638*phase));
+   const endz=-.256+1.412*sqrt(1-(dx/rx)**2),
+     endx=dx+.061,
+     dist=Math.hypot(abs(x)-endx,z-endz)-.258;
+   const cut=abs(z-bank)-.287;
+   const shoulder=max(abs(z-lerp(endz,bank,ease(abs(x),endx,endx+.91)))-.261,endx-abs(x));
+   return min(a,dist+phase*.49,shoulder+phase*cl(1.7-abs(x))*.709,max(cut,endx*(1-1.48*phase)-abs(x)))
+  };
+  function drawShape(t){
+   const g=boats?0:round(58*t);if(g===step)return;step=g;
+   phase=ease(t,.686,.979);neck=ease(t,.035,.717);rx=1.748+.397*neck;
+   dx=.983-.663*neck+.509*phase;
+   start=Math.asin(dx/rx);
+   const c=new T.Color();
+   for(let j=0;j<fields.v;j++){
+    const x=fields.pos.getX(j),z=fields.pos.getZ(j),wave=noise5(x,z),d=current(x,z)+.031*wave;
+    const y=.366+.329*ease(d,-.028,.297)+.022*wave+.081*noise5(x*.61,z*.65)*ease(d,.184,.581)-.062*cl(-d*8);
+    fields.pos.setY(j,y);
+    c.copy(col(0xe6b66b)).lerp(col(boats?0x91ae55:0x70a049),ease(d,.133,.415)*.93)
+     .lerp(col(0x597536),ease(d,.31,1.01)*(.35+wave*.36)).multiplyScalar(.941+.087*rnd(j)+.101*wave);
+    fields.colors.setXYZ(j,c.r,c.g,c.b);
+    c.copy(col(0x64cdd9)).lerp(col(0x006caa),cl(-d*(boats?1.18:2.71))*.894);
+    if(boats)c.lerp(col(0x005980),cl((x-turn(z))*turn(z)*.66+.26));
+    river.pos.setY(j,waterfall+.018*wave);river.colors.setXYZ(j,c.r,c.g,c.b)
+   }
+   fields.done();river.done();shrubs.begin();grain.begin();
+   for(let i=0;i<434;i++){
+    const x=(rnd(i+.47)-.5)*7.63,z=(rnd(i+.697)-.5)*4.09,d=current(x,z),r=.071+.113*rnd(i+.226);
+    if(d>.47&&i%2===0&&(!boats||abs(x)>2.59))shrubs.put(x,.754+.038*noise5(x,z),z,r,r*1.71,r, [0x275e3b,0x6b922d,0x387d3a][i%3],i);
+    if(d>.008&&d<.277)grain.put(x,.394+.32*ease(d,-.028,.297),z,.042,.043,.047,i%2?0xc09056:0x986239,i)
+   }
+   shrubs.end();grain.end()
+  }
+  const craft=(c)=>{
+   const g=group();
+   const hull=new T.Shape(); hull.moveTo(-.152,.279);hull.lineTo(.152,.279);hull.lineTo(.163,-.121);hull.quadraticCurveTo(.102,-.289,0,-.432);hull.quadraticCurveTo(-.122,-.27,-.163,-.121);hull.closePath();
+   const geo=new T.ExtrudeGeometry(hull,{depth:.116,bevelThickness:.018,bevelSize:.018,bevelSegments:2});geo.rotateX(h);
+   mesh(g,geo,c,0,.162,0);box(g,0,.17,.022,.255,.069,.338,0xfffbdf,.023);box(g,0,.238,-.012,.171,.082,.162,ink5,.022);
+   box(g,0,.284,-.006,.18,.021,.162,c,.004);
+   const blades=N(2,j=>{let s=(j*2-1),o=group(.137*s,.18,.067,g);
+    line(o,[0,0,0],[s*.166,-.162,.022],0x744424,.019);box(o,s*.178,-.147,.02,.067,.037,.169,cream,.012);return o});
+   g.go=(u,inside)=>{
+    const z=1.885-u*(inside?3.781:2.482),offset=inside?-.346:.326,f=z=>turn(z)+offset*turn(z)/1.275;
+    g.position.set(f(z),waterfall+.051+.014*sin(u*28),z);
+    g.rotation.y=Math.atan2(f(z+.036)-f(z-.036),.072);
+    blades.forEach((b,j)=>b.rotation.y=(j?1:-1)*sin(26*u)*.637)
+   };
+   return g
+  };
+  let inBoat,outBoat,spots=[];const trace=plainDots(root,74);
+  if(boats){
+   inBoat=craft(0xf15226);outBoat=craft(0x753fbd);
+   for(const [s,x,z,c] of [['A',.41,-.99,jade],['B',2.167,-.99,rust],['C',-2.17,.99,rust],['D',-.41,.99,jade]]){
+    spots.push(label(s,x,.623,z,root,.521,c))
+   }
+   label('강물 ↓',-3.17,.764,-1.54,root,.478,indigo);
+   label('배 ↑',3.07,.764,1.593,root,.467,dark)
+  }
+  animate=(t,p)=>{
+   const [k,u]=mapFrame(t,p),progress=(k+u)/3;title(k);drawShape(progress);
+   specks.begin();
+   if(boats){
+    inBoat.visible=k!==1;outBoat.visible=k!==0;
+    inBoat.go(u,true);outBoat.go(u,false);
+    trace.begin();for(let j=0;j<33;j++){
+     const z=1.884-j*.113;
+     for(let a=0;a<2;a++){
+      if((a===0&&k===1)||(a===1&&k===0)||j*.113>(a?2.482:3.781)*u)continue;
+      const x=turn(z)*(1+(a?.326:-.346)/1.275);
+      trace.put(x,.447,z,.037,.022,.036,a?0x8744cb:0xf36a16)
+     }
+    } trace.end();
+    N(109,i=>{
+     const offset=(rnd(i+.251)-.5)*1.341,rate=.77+.215*rnd(i+.148),
+      z=(frac(rnd(i+.917)+rate*u)-.5)*D,x=turn(z)+offset,
+      theta=Math.atan2(.142,turn(z+.071)-turn(z-.071));
+     specks.put(x,.41,z,.071,.01,.017,0xd0fcff,-theta)
+    })
+   }else{
+    N(130,i=>{
+     let f=frac(rnd(i+.019)+u*.642),a=h+start+f*(tau-2*start),
+       x=rx*cos(a),z=-.256+1.412*sin(a),yaw=Math.atan2(-1.412*cos(a),-rx*sin(a));
+     if(i<49||phase>.485){
+      x=(f-.5)*7.76;z=1.271+.074*sin(2*x);yaw=0
+     }
+     if(current(x,z)>.015)return;
+     specks.put(x,.421,z+.195*(rnd(i+.381)-.5),.071,.014,.014,0xe1fcff,yaw)
+    })
+   }
+   specks.end()
+  };
+ }else if(q==='P02'){
+  lens(.326,1.504);angle=-.123;
+  const wall=group(.56,0,-.623),sand=plain(0xb38354,0,.861,{map:earthMap}),crack=plain(0x70412a,0,.92);
+  const rock=box(wall,0,1.634,0,5.064,3.13,1.68,sand,.211);
+  for(let j=0;j<3;j++){
+   let x=j===0?-2.694:j===1?2.757:3.033;
+   const block=box(wall,x,1.27,0,.589,2.537,1.337,plain(0x90643f,0,.843,{map:earthMap}),.132);block.rotation.z=.101*sin(j+1)
+  }
+  for(let j=0;j<7;j++){
+   let x=-2.17+j*.727;wire(wall,N(6,i=>[x+.099*sin(i*4+j),3.079-.153*i,.857]),.0155,crack)
+  }
+  function engrave(points,r=.024,c=crack){
+   for(let i=1;i<points.length;i++)line(wall,[...points[i-1],.857],[...points[i],.857],c,r)
+  }
+  const animal=plain(0x573418,.024,.692);
+  engrave([[-1.939,1.765],[-1.701,1.975],[-1.073,2.059],[-.658,1.96],[-.161,1.691],[.06,1.931],[.224,1.855],[.123,1.574],[.258,1.295],[.081,1.262],[-.148,1.471],[-.825,1.299],[-1.409,1.341],[-1.792,1.424],[-1.939,1.615],[-1.939,1.765]],.043,animal);
+  engrave([[-1.347,1.574],[-.819,1.136],[-.646,1.229],[-.973,1.694]],.036,animal);
+  engrave([[-1.908,1.61],[-1.484,1.631]],.032,animal);
+  globe(wall,-1.577,1.807,.876,.079,.079,.031,animal);
+  engrave([[.594,1.937],[1.507,1.97],[1.676,2.294],[1.974,2.225],[1.691,2.099],[1.491,1.689],[.549,1.678],[.594,1.937],[.438,2.082]],.039,animal);
+  for(const x of [.64,.825,1.343,1.478])engrave([[x,1.681],[x-.075,1.272],[x+.009,1.15]],.03,animal);
+  for(let i=0;i<2;i++){const x=1.694+i*.064;engrave([[x,2.249],[x-.176+.324*i,2.539],[x-.174+.362*i,2.755]],.029,animal)}
+  for(let k=0;k<2;k++)engrave([[-2.135,1.059-.326*k],[-1.097,.87-.284*k],[-.556,1.008-.311*k],[-.095,.756-.214*k],[1.095,.921-.19*k],[2.056,.742-.236*k]],.027);
+  const dam=group(-3.16,0,-.223);
+  box(dam,0,1.603,.03,.651,3.201,3.345,0x7d908e,.079);box(dam,0,3.237,.039,.857,.148,3.49,beam5,.042);
+  for(let i=0;i<10;i++)box(dam,0,3.402,-1.496+i*.333,.037,.31,.031,ink5,0);
+  line(dam,[0,3.535,-1.61],[0,3.535,1.68],steel5,.031);
+  const mass=box(root,.473,.12,1.199,6.889,1,1.98,plain(0x1182a2,.08,.19,{transparent:true,opacity:.515,depthWrite:false}),.026);
+  const lake5=plane(root,6.883,1.921,91,21,matWater(0x278ea8,.83),0);lake5.obj.position.set(.473,0,1.172);lake5.obj.renderOrder=3;
+  const level=card(['물 위에 드러난 암각화','물이 차오른 암각화'],.33,2.275,dark,.51);
+  const sparks=plainDots(root,86);
+  animate=(t,p)=>{
+   const [k,u]=mapFrame(t,p,[0,1,1]);level(k);
+   const y=k===1?.477+2.134*ease(u,.026,.811):.351+.129*u;
+   mass.scale.y=y;mass.position.y=y/2;
+   let pos=lake5.pos;for(let i=0;i<lake5.v;i++)pos.setY(i,y+.032*sin(pos.getX(i)*4.273+u*14)+.022*sin(11*pos.getZ(i)+u*7.7));
+   lake5.done();sparks.begin();
+   for(let i=0;i<86;i++){
+    let x=-2.82+6.514*frac(rnd(i+.112)+u*.928),z=.282+rnd(i+.876)*1.775;
+    sparks.put(x,y+.05+.03*sin(x*4.273+u*14),z,.115,.011,.016,i%4===0?0x94d6e2:0xcaf7fa)
+   }
+   sparks.end()
+  };
+ }else if(q==='C08'){
+  lens(.38,1.405);angle=0;
+  const tag=card(['강바닥의 경사 · 급함','강바닥의 경사 · 완만함'],0,2.447,indigo,.506);
+  function section(g,up){
+   const w=up?.948:2.684,rock=plain(0xb27942,.024,.885),water=matWater(0x1f98c6),arrow5=new T.MeshBasicMaterial({color:0xf79515});
+   function cross(fn,lo,hi,z,d,mat,axis=0){
+    const s=new T.Shape();
+    s.moveTo(lo,axis);for(let i=0;i<=70;i++){const x=lerp(lo,hi,i/70);s.lineTo(x,fn(x))}
+    s.lineTo(hi,axis);s.closePath();
+    return mesh(g,new T.ExtrudeGeometry(s,{depth:d,bevelEnabled:false}),mat,0,0,z)
+   }
+   const bed=x=>1.287+(up?.212:.036)*(3.68-x);
+   cross(x=>bed(x)+.246,-3.715,3.715,-1.837,1.333,rock);
+   cross(x=>bed(x)+.339,-3.715,3.715,-1.632,.939,water,.664);
+   cross(x=>bed(x)+.212,-3.715,3.715,-.592,.104,rock);
+   arrow(g,[-2.581,bed(-2.581)+.757,-.649],[2.728,bed(2.728)+.757,-.649],arrow5,.045);
+   const y=1.073,F=x=>y-(up?.924:.518)*(1-(abs(x)/w)**(up?.556:2)),edge=x=>y+.322*ease(abs(x),w,3.643);
+   cross(x=>abs(x)<w?F(x):edge(x),-3.77,3.77,.186,1.838,rock);
+   const wet=new T.Shape();wet.moveTo(-w,y);
+   for(let i=0;i<=82;i++){const x=lerp(-w,w,i/82);wet.lineTo(x,F(x)+.009)}
+   wet.lineTo(w,y);wet.closePath();
+   mesh(g,new T.ExtrudeGeometry(wet,{depth:1.823,bevelEnabled:false}),water,0,0,.216);
+   for(let k of [-1,1]){
+    arrow(g,[0,y+.174,2.095],[k*w,y+.174,2.095],arrow5,.044);
+    line(g,[k*w,y-.038,2.079],[k*w,y+.39,2.079],ink5,.023)
+   }
+   label(up?'좁은 강폭':'넓은 강폭',0,y+.699,2.148,g,.5,jade);
+   const dots=plainDots(g,74);
+   return u=>{
+    dots.begin();for(let i=0;i<69;i++){
+     const x=(frac(rnd(i+.465)+u*(up?1.091:.386))-.5)*7.302,z=-1.572+.822*rnd(i+.621);
+     dots.put(x,bed(x)+.352,z,.095,.014,.019,0xd3fdff,0,up?-.21:-.036)
+    } dots.end()
+   }
+  }
+  const panels=N(2,i=>{const g=group();return [g,section(g,!i)]});
+  animate=(t,p)=>{const [k,u]=mapFrame(t,p,[0,1,1]);tag(k);panels.forEach(([g,f],i)=>{g.visible=k===i;if(k===i)f(u)})}
+ }else throw Error(id);
+ const run=animate;
+ animate=(t,p)=>{hud.quaternion.setFromEuler(new T.Euler(tilt,angle,0,'YXZ')).invert();run(min(3,max(t,0)),p)}
+} else
+
 if(id.startsWith('u2-')){
  const q=id.slice(3), navy=0x15324c, jade=0x057b75, mint=0x9be3d7, gold=0xf1af36;
  const paint=(c)=>plain(c,.23,.2),selected=i=>Number.isInteger(i)&&i>=0;

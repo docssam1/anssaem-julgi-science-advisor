@@ -4,7 +4,7 @@
 
 ## 강의와 문제은행
 
-교재 70문항과 유사문제 464문항을 강별로 공부할 수 있습니다.
+교재 89문항과 유사문제 590문항을 강별로 공부할 수 있습니다.
 
 | 수업 | 교재 문제 | 유사문제 | 직접 실험 |
 | --- | ---: | ---: | --- |
@@ -12,6 +12,7 @@
 | [2강 자석 사이의 힘](https://docssam1.github.io/anssaem-julgi-science-advisor/#2/start) | 17 | [112문항](https://docssam1.github.io/anssaem-julgi-science-advisor/#2/bank) | [거리 바꾸기](https://docssam1.github.io/anssaem-julgi-science-advisor/#2/C01/explore) · [고리 자석 여섯 개](https://docssam1.github.io/anssaem-julgi-science-advisor/#2/C04/explore) |
 | [3강 물과 얼음의 상태 변화](https://docssam1.github.io/anssaem-julgi-science-advisor/#3/start) | 19 | [126문항](https://docssam1.github.io/anssaem-julgi-science-advisor/#3/bank) | [녹기 전과 후](https://docssam1.github.io/anssaem-julgi-science-advisor/#3/C11/explore) |
 | [4강 물과 수증기의 상태 변화](https://docssam1.github.io/anssaem-julgi-science-advisor/#4/start) | 17 | [112문항](https://docssam1.github.io/anssaem-julgi-science-advisor/#4/bank) | [기포의 크기와 물 높이](https://docssam1.github.io/anssaem-julgi-science-advisor/#4/C02/explore) |
+| [5강 흐르는 물의 작용](https://docssam1.github.io/anssaem-julgi-science-advisor/#5/start) | 19 | [126문항](https://docssam1.github.io/anssaem-julgi-science-advisor/#5/bank) | [하나씩 바꾸는 비교 실험](https://docssam1.github.io/anssaem-julgi-science-advisor/#5/C03/explore) |
 
 [2강 개념 수업](https://docssam1.github.io/anssaem-julgi-science-advisor/#2/concept/K01)에서 안쌤의 설명을 듣고 마주 보는 극, 고리 자석 탑, 나침반, 지구, 자기화, 생활용품과 캡슐 내시경의 원리를 살펴봅니다. 짧은 확인 문제를 풀고 연결된 교재 문제로 이동할 수 있습니다. [개념 노트 8쪽](https://docssam1.github.io/anssaem-julgi-science-advisor/handouts/concepts-2.pdf)의 QR로 수업을 다시 열 수 있습니다.
 
@@ -34,6 +35,18 @@
 [물과 온도](https://m.site.naver.com/1BZna)와 [달 표면의 물](https://m.site.naver.com/1AQlJ), [달 탐사](https://m.site.naver.com/1AUVO)는 교재 51~53쪽의 QR과 이어집니다. 51쪽은 네이버 원본으로 열립니다.
 
 교재 51쪽의 겨울 세차 문제는 증발할 때 잃는 열을 비교합니다. 실제로 물이 어는 시간은 실험 조건에 따라 달라집니다. [어는 시간과 실험 조건에 관한 연구](https://www.nature.com/articles/srep37665)에서 더 살펴볼 수 있습니다. 50쪽의 솔라볼과 52쪽의 달 탐사를 설명할 때는 [미국 질병통제예방센터의 물 처리 자료](https://www.cdc.gov/drinking-water/about/about-home-water-treatment-systems.html)와 [달 토양의 유리 알갱이를 조사한 연구](https://www.nature.com/articles/s41561-023-01159-6)를 참고했습니다.
+
+### 5강 흐르는 물의 작용
+
+[개념 수업](https://docssam1.github.io/anssaem-julgi-science-advisor/#5/concept/K01) · [개념 노트 PDF](https://docssam1.github.io/anssaem-julgi-science-advisor/handouts/concepts-5.pdf) · [교재 문제](https://docssam1.github.io/anssaem-julgi-science-advisor/#5/C01/solo) · [판서와 3D](https://docssam1.github.io/anssaem-julgi-science-advisor/#5/C01/lab)
+
+흙 언덕 실험에서 침식·운반·퇴적의 흔적을 찾고 강 주변의 지형을 비교합니다. 한강 밤섬의 변화를 읽고 하천 복원이 생물과 사람에게 주는 이점을 찾습니다.
+
+[산에서 바다까지](https://docssam1.github.io/anssaem-julgi-science-advisor/#5/concept/K04)에서 개념 확인을 누른 뒤 그림 속 상류·중류·하류를 짚으면 물길을 따라 지형의 특징이 나타납니다. [강의 굽이](https://docssam1.github.io/anssaem-julgi-science-advisor/#5/P04/explore)에서는 물살을 거슬러 오르는 배 두 척을 비교합니다.
+
+교재 68쪽의 [한강 밤섬 영상](https://m.site.naver.com/1Bp4F)과 [서울시의 항공사진 분석](https://news.seoul.go.kr/citybuild/archives/29965)으로 섬의 변화를 살펴볼 수 있습니다. 66쪽 암각화 문제의 배경은 [울산 사연댐의 수위와 반구대 암각화 보존 자료](https://www.mcee.go.kr/home/web/board/read.do?boardId=1483900&boardMasterId=939&menuId=10598)에서 확인할 수 있습니다.
+
+객관식 12문항과 섬의 이름을 쓰는 단답형 1문항은 바로 채점됩니다. 서술형 6문항은 답을 쓴 뒤 예시 답안과 문항별 기준으로 직접 점검합니다.
 
 ## 공부하는 방법
 
