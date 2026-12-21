@@ -13,8 +13,8 @@
 #classUnit{font:inherit;font-size:clamp(17px,2vw,24px);letter-spacing:-.04em;color:#133649;cursor:pointer;padding:4px 2px;background:none;border:0}
 #classUnit:focus-visible{outline:3px solid #3673e8}
 #goSeries,body.inCourse #toSolo{display:none}
-html[data-unit]:not([data-unit="1"]) body:not(.inCourse) #goSeries{display:inline-flex}
-html[data-unit]:not([data-unit="1"]) body.inCourse #toSolo{display:flex}
+html[data-unit] body:not(.inCourse) #goSeries{display:inline-flex}
+html[data-unit] body.inCourse #toSolo{display:flex}
 #courseLaunch{background:#e7f7f4;color:#105647;padding:13px 16px;display:flex;align-items:center;width:100%;text-align:left;gap:12px;font-size:17px;font-weight:680;border-radius:12px;margin-bottom:13px}
 #courseLaunch .kPlay{border-radius:50%;width:34px;height:34px;color:#fff;background:#00786b;display:grid;place-items:center}
 #courseLaunch .kPlay svg{width:15px}
@@ -67,10 +67,10 @@ html[data-unit]:not([data-unit="1"]) body.inCourse #toSolo{display:flex}
  #bank .unitTabs b,.unitTabs b{font-size:12px;padding:4px}
  #classUnit{padding-left:0;max-width:54vw}
  #classroom .modes button{padding-inline:0}
- html[data-unit]:not([data-unit="1"]) body:not(.inCourse) #mast #goSeries{padding:3px 6px;font-size:12px}
+ html[data-unit] body:not(.inCourse) #mast #goSeries{padding:3px 6px;font-size:12px}
  #mast #goSeries+.small{padding-inline:5px}
- html[data-unit]:not([data-unit="1"]) body:not(.inCourse):not(.inBank) #mast .wrap>div:last-child>a{display:none}
- html[data-unit]:not([data-unit="1"]) body.inBank #mast a{display:none}
+ html[data-unit] body:not(.inCourse):not(.inBank) #mast .wrap>div:last-child>a{display:none}
+ html[data-unit] body.inBank #mast a{display:none}
  #courseLaunch{margin-bottom:10px;padding:10px 13px}#courseCount{margin-left:8px;font-size:13px}
  .topicHead{padding:9px 4px 6px}#courseReturn{font-size:17px}#bookScore{font-size:13px}
  #topicList{margin:0 0 8px;gap:6px}#topicList button{min-height:39px;font-size:14px;padding:7px 9px}
@@ -457,3 +457,6 @@ html[data-unit="8"] .labMode .stage-tag{top:13px}
  html[data-unit="8"] .labMode .stage-tag{top:10px}
  html[data-unit="8"] .labMode #full{top:calc(40dvh + 1px)}
 }
+
+#bookInfo #courseGuide{display:inline-flex;gap:9px;align-items:center;text-decoration:none;color:#006a62;font-size:15px;margin:4px 0 14px;font-weight:700}
+#courseGuide:hover{text-decoration:underline}

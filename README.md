@@ -4,7 +4,9 @@
 
 ## 강의와 문제은행
 
-교재 144문항과 유사문제 954문항을 강별로 공부할 수 있습니다.
+[전 8강 수업 바로가기 PDF](https://docssam1.github.io/anssaem-julgi-science-advisor/handouts/guide-41.pdf)에서 강별 QR이나 수업 이름을 선택하세요.
+
+강마다 개념 수업 8개가 있습니다. 총 64개 개념을 교재 144문항과 유사문제 954문항으로 연습할 수 있습니다.
 
 | 수업 | 교재 문제 | 유사문제 | 직접 실험 |
 | --- | ---: | ---: | --- |
@@ -16,6 +18,8 @@
 | [6강 화산과 지진](https://docssam1.github.io/anssaem-julgi-science-advisor/#6/start) | 18 | [119문항](https://docssam1.github.io/anssaem-julgi-science-advisor/#6/bank) | [화산재와 마을의 변화](https://docssam1.github.io/anssaem-julgi-science-advisor/#6/C09/explore) |
 | [7강 균류와 원생생물](https://docssam1.github.io/anssaem-julgi-science-advisor/#7/start) | 18 | [119문항](https://docssam1.github.io/anssaem-julgi-science-advisor/#7/bank) | [버섯과 곰팡이의 겉모습](https://docssam1.github.io/anssaem-julgi-science-advisor/#7/C03/explore) |
 | [8강 세균, 생물과 우리 생활](https://docssam1.github.io/anssaem-julgi-science-advisor/#8/start) | 19 | [126문항](https://docssam1.github.io/anssaem-julgi-science-advisor/#8/bank) | [보이는 것과 추측한 것 구별하기](https://docssam1.github.io/anssaem-julgi-science-advisor/#8/C02/explore) |
+
+[1강 개념 수업](https://docssam1.github.io/anssaem-julgi-science-advisor/#concept/K01)에서 빵 끈 속에 숨은 철사, 클립이 떨어지는 거리, 자석의 두 극과 나침반을 차례로 살펴봅니다. 물속 고철을 건지고 철 캔을 분리하는 활동으로 연결됩니다. [1강 개념 노트 8쪽](https://docssam1.github.io/anssaem-julgi-science-advisor/handouts/concepts-1.pdf)
 
 [2강 개념 수업](https://docssam1.github.io/anssaem-julgi-science-advisor/#2/concept/K01)에서 안쌤의 설명을 듣고 마주 보는 극, 고리 자석 탑, 나침반, 지구, 자기화, 생활용품과 캡슐 내시경의 원리를 살펴봅니다. 짧은 확인 문제를 풀고 연결된 교재 문제로 이동할 수 있습니다. [개념 노트 8쪽](https://docssam1.github.io/anssaem-julgi-science-advisor/handouts/concepts-2.pdf)의 QR로 수업을 다시 열 수 있습니다.
 

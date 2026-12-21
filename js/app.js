@@ -71,7 +71,7 @@ const stampUnit=()=>{
  document.title='안쌤의 줄기과학 4-1 Advisor · '+unit.title;
  $('#classUnit').value=String(unitNo);
  $('#unitChoice').innerHTML=unitTabs('start');
- $('#hChapter').textContent=unitNo+'강　·　교재 '+(unit.info?.pages??(chapter?'18~27':'12~17'))+'쪽';
+ $('#hChapter').textContent=unitNo+'강　·　교재 '+(unit.info?.pages??(unitNo===1?'8~17':'18~27'))+'쪽';
  $('#hUnitName').textContent=unit.title;
  $('#courseLaunch').hidden=!chapter;
  $('#courseCount').textContent=chapter?unit.course.length+'개 개념':'';
@@ -552,7 +552,7 @@ function openConcept(book=null){
  let active=true,virtual=false,blocked=false,waiting=false,running=false,saved=0,base=0,chapter=-1,raf=0,delay=0,stamp=-1,epoch=0,moveAfter=false;
  const total=line.times[3],id=book?book.id:lesson.id,which=index;
  $('#study').hidden=true;pane.hidden=false;document.body.classList.add('watchConcept');
- $('#cTitle').textContent=topic;$('#cRef').textContent=book?'교재 '+(unitNo===2&&book.id==='K08'?'24·26~27':book.p)+'쪽':name(lesson);
+ $('#cTitle').textContent=topic;$('#cRef').textContent=book?'교재 '+(unitNo===2&&book.id==='K08'?'24·26~27':(book.pages||book.p))+'쪽':name(lesson);
  $('#cTeacher').innerHTML=`<svg viewBox="155 0 718 728" role="img" aria-label="설명하는 안쌤"><image href="${DATA.coach.portrait}" width="1055" height="1491"/>${teacherFace()}</svg>`;
  const face=driveFace(pane,line.peaks);
  model.setAttribute('aria-label',topic+' 관찰 모형');
@@ -568,11 +568,11 @@ function openConcept(book=null){
   const u=(t-line.times[k])/(line.times[k+1]-line.times[k]);
   if(k!==chapter){
    chapter=k;
-   const word=book?(unit.info?.keywords||['같은 극','서로 다른 극','자석','클립','힘']).find(w=>line.text[k].includes(w)):emph[which];
+   const word=book?(unit.info?.keywords||(unitNo===1?['철 고리','구리','나무','철사','철 받침','재료','틈','거리','힘','유리판','색종이','철판','양 끝','가운데','N극','S극','북쪽','철 조각','철 캔','고철','물속']:['같은 극','서로 다른 극','자석','클립','힘'])).find(w=>line.text[k].includes(w)):emph[which];
    const spoken=esc(line.text[k]);
    $('#cSentence').innerHTML=word?spoken.replace(word,`<mark>${word}</mark>`):spoken;
    if(sequence){
-    const [m,pick]=sequence[k],scene='u'+unitNo+'-'+m;
+    const [m,pick]=sequence[k],scene=unitNo===1?'do:'+m:'u'+unitNo+'-'+m;
     try{if(priorModel!==scene)coachModel?.load(scene);priorModel=scene}catch{coachModel=null}
     if(coachModel===null)model.innerHTML=`<img alt="${esc(book?book.notes[k]:topic)}" src="${pick==null?DATA.still[m+'-0']:DATA.observations[m+'-'+pick]}">`;
    }
@@ -585,7 +585,11 @@ function openConcept(book=null){
   if(coachModel&&sequence){
    const [,pick,start=0,end=1]=sequence[k];
    const share=reduced?1:Math.min(1,Math.max(0,u*(end<1?1:1.24)));
-   coachModel.frame(3*(start+(end-start)*share),pick)
+   if(unitNo===1){
+    // The magnet activities run from 0 to 1 with named controls.
+    const name=sequence[k][0];
+    coachModel.frame(share,name==='C09'?{start:1,turn:0}:{i:pick})
+   }else coachModel.frame(3*(start+(end-start)*share),pick)
   }else if(coachModel){
    const cues=({sort:[0,.28,1.82,2.2],classify:[0,.54,1.82,2.4],definition:[-.08,.06,.14,1.61],distance:[0,.86,2.01,2.83],poles:[0,.1,.98,2.28],staple:[0,.11,.25,1.9],fish:[0,.9,2,2.7]})[lesson.scene]||[0,1,2,2.98];
    coachModel.frame(cues[k]+(cues[k+1]-cues[k])*(reduced?.68:u))
@@ -2032,7 +2036,7 @@ function openRecap(ch){
  const [labID,labTitle,ask,answer,hint]=ch.discover;
  quiz.innerHTML=`<section class="kSummary"><div class="kBrief">
    <div class="kIntro"><span>개념 ${fmt(courseAt+1)}</span><button id="againConcept">${icon('rotate')} 다시 듣기</button></div>
-   <h2>${ch.title}</h2><div class="kDiary">${ch.notes.map((s,i)=>`<button data-part="${i}" title="이 장면 다시 보기"><img alt="" src="${DATA.observations[ch.models[i].join('-')]}"><span>${s}</span></button>`).join('')}</div>
+   <h2>${ch.title}</h2><div class="kDiary">${ch.notes.map((s,i)=>`<button data-part="${i}" title="이 장면 다시 보기"><img alt="" src="${DATA.observations[ch.thumbs?.[i]||ch.models[i].join('-')]}"><span>${s}</span></button>`).join('')}</div>
    <p class="kDef"><b>${ch.term}</b> ${ch.definition}</p>
    ${unitNo===5&&ch.art?`<details class="kMore kIllustration"><summary>${ch.art[2]}</summary><figure id="riverGuide"><div class="riverMap">${ch.art[0]}${ch.art[1].map(t=>`<button type="button" aria-pressed="false">${t}</button>`).join('')}</div><figcaption><output aria-live="polite"></output></figcaption></figure></details>`:ch.art?`<details class="kMore kIllustration"><summary>${ch.art[2]||['그림으로 힘의 방향 비교하기','탑의 높이와 간격 재기','나침반 바늘의 두 끝 구분하기','주변에 자석이 있다면?'][courseAt]}</summary><figure>${ch.art[0]}<figcaption>${ch.art[1]}</figcaption></figure></details>`:''}
    ${unit.info?.families?.sets?.[ch.id]?`<details class="kMore familyMore"><summary>${unit.info.families.sets[ch.id][0]}</summary><div id="familyGuide"></div></details>`:''}
@@ -2187,7 +2191,7 @@ home.addEventListener('click',e=>{
   if(b.closest('#try,#advisor'))switchFromExample(VOLUMES[1].lessons.findIndex(l=>l.id===q),m);
   else switchTo(LESSONS.findIndex(l=>l.id===q),m);return}
  if(e.target.closest('[data-open-study]')){
-  if(unit.course&&!e.target.closest('#continue')&&!db[LESSONS[homeIndex].id]?.done&&!db[LESSONS[homeIndex].id]?.draft&&!db[LESSONS[homeIndex].id]?.picks?.length)showCourse(db.courseAt||0);
+  if(unit.course&&!(unitNo===1&&homeIndex>0&&!Number.isInteger(db.courseAt))&&!e.target.closest('#continue')&&!db[LESSONS[homeIndex].id]?.done&&!db[LESSONS[homeIndex].id]?.draft&&!db[LESSONS[homeIndex].id]?.picks?.length)showCourse(db.courseAt||0);
   else switchTo(homeIndex,'solo')
  }
  if(v){
