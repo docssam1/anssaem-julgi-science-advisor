@@ -1,0 +1,946 @@
+(()=>{
+'use strict';
+const $=x=>document.querySelector(x), $$=x=>[...document.querySelectorAll(x)];
+const ic={
+ video:'<rect x="2.7" y="4.7" width="18.6" height="14.6" rx="3.5"/><path d="m10 9 5 3-5 3z" fill="currentColor"/>',
+ rotate:'<path d="M3 10A9 9 0 1 1 5 18M3 4v6h6"/>',
+ pen:'<path d="m15 5 4 4M3 21l5-1L21 7a3 3 0 0 0-4-4L4 16zM13 21h8"/>',
+ book:'<path d="M12 7C8 4 4 4 2 5v14q5-2 10 1 5-3 10-1V5Q17 4 12 7v13"/>',
+ plus:'<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6M10 7v6"/>',
+ on:'<path d="M3 9h4l5-5v16l-5-5H3zM16 8q4 4 0 8m3-11q6 7 0 14"/>',
+ off:'<path d="M3 9h4l5-5v16l-5-5H3zM16 9l6 6m0-6-6 6"/>',
+ play:'<path fill="currentColor" d="M6 4v16l13-8z"/>',pause:'<path fill="currentColor" d="M6 5h4v14H6zM15 5h4v14h-4z"/>'
+};
+const icon=k=>`<svg viewBox="0 0 24 24" class="ico" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic[k]}</svg>`;
+$$('[data-icon]').forEach(e=>e.outerHTML=icon(e.dataset.icon));
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const levels={C:'개념 확인',P:'실력 향상',F:'융합 사고력'};
+const checks=[
+ ['클립과 용수철의 공통 재료가 철이라고 썼다.','자석과 철이 서로 끌어당기는 힘으로 설명했다.'],
+ ['한 막대의 끝을 다른 막대의 가운데에 대고 바꾸어 비교했다.','끝의 힘이 더 세다는 성질로 어느 쪽이 자석인지 판단했다.'],
+ ['두 자석의 서로 다른 극을 나란히 두었다.','두 자석의 양쪽 끝을 철 조각으로 이었다.','충격을 줄일 방법을 썼다.'],
+ ['보통은 자석의 세기가 거의 달라지지 않는다고 예상했다.','클립을 떼는 데 필요한 힘은 손으로 준다는 근거를 썼다.'],
+ ['물속 고철을 자석으로 건지는 활동의 이름을 썼다.'],
+ ['줄에 매단 자석을 고철 가까이 내리는 과정이 있다.','자석이 철을 당기는 성질과 건지는 방법을 연결했다.'],
+ ['환경을 보호하는 구체적인 방법을 제안했다.','자석의 성질과 환경에 주는 도움을 연결했다.']
+];
+const fmt=n=>String(n).padStart(2,'0'),name=l=>levels[l.id[0]]+' '+Number(l.id.slice(1))+'번';
+const images=DATA.img;
+const hash=location.hash.slice(1).split('/'),storage='julgi41-magnet-self-v1';
+let db={},saveOK=true;
+try{db=JSON.parse(localStorage.getItem(storage)||'{}')||{}}catch{saveOK=false}
+let index=LESSONS.findIndex(x=>x.id===hash[0]);if(index<0)index=Number.isInteger(db.last)&&LESSONS[db.last]?db.last:0;
+let lesson,mode,lastMode='solo',lab,board,record,step=-1,pos=0,elapsed=0,playing=false,ended=false,muted=!!db.muted,token=0,silent=false,clock,frameID,lastFrame=0;
+const audio=new Audio();audio.preload='auto';audio.muted=muted;
+const save=()=>{db.last=index;db.muted=muted;try{localStorage.setItem(storage,JSON.stringify(db))}catch{saveOK=false}};
+const status=()=>{let n=0;$$('#nav button').forEach((b,i)=>{
+ const v=db[LESSONS[i].id]; if(v?.done){b.dataset.state=v.ok?'ok':'again';n++}else delete b.dataset.state;
+ b.setAttribute('aria-current',i===index?'true':'false');b.title=name(LESSONS[i])+(v?.done?v.ok?' · 완료':' · 다시 풀기':'')
+ });$('#tally').innerHTML=`자습 기록 <b>${n}</b> / 17문항`};
+$('#nav').innerHTML=Object.keys(levels).map(k=>`<div class="row"><b>${levels[k]}</b>${LESSONS.map((l,i)=>l.id[0]===k?`<button data-idx="${i}" aria-label="${name(l)}">${Number(l.id.slice(1))}</button>`:'').join('')}</div>`).join('');
+$('#tally').onclick=()=>{
+ const completed=LESSONS.filter(l=>db[l.id]?.done);
+ const ok=completed.filter(l=>db[l.id].ok);
+ const fresh=LESSONS.findIndex(l=>!db[l.id]?.done),wrong=LESSONS.findIndex(l=>db[l.id]?.done&&!db[l.id].ok);
+ const content=`<div id="summary"><h2>다음에는 어디부터 공부할까요?</h2><p>객관식 정답 ${ok.filter(l=>l.id[0]==='C').length} / 10　·　서술형 점검 ${completed.filter(l=>l.id[0]!=='C').length} / 7<br>다시 풀기 ${completed.length-ok.length}개　·　남은 문항 ${17-completed.length}개</p>
+ <div class="buttons" style="margin-bottom:15px">${wrong>=0?`<button class="btn green" data-open="${wrong}">오답부터 복습</button>`:''}${fresh>=0?`<button class="btn mint" data-open="${fresh}">안 푼 문항부터</button>`:''}</div>
+ ${LESSONS.map((l,i)=>{let v=db[l.id];return `<div class="resrow ${v?.done&&!v.ok?'again':''}"><span>${name(l)}<br><b>${v?.done?(v.ok?i<10?'정답':'점검 완료':'다시 풀기'):'미완료'}</b></span><button class="btn" data-open="${i}">${v?.done?'결과 보기':'풀기'}</button><button class="btn mint" data-open="${i}" data-drill="1">유사문제</button></div>`}).join('')}</div>`;
+ zoom('스스로 공부하기 · 학습 기록',content);$('#widen').hidden=true;
+ $('#summary').onclick=e=>{const v=e.target.closest('[data-open]');if(!v)return;$('#zoom').close();switchTo(+v.dataset.open,v.dataset.drill?'practice':'solo',!!db[LESSONS[+v.dataset.open].id]?.done)}
+};
+$('#nav').onclick=e=>{let k=e.target.dataset.idx;if(k!==undefined)switchTo(+k,mode==='video'?'solo':mode)};
+$('#next').onclick=()=>switchTo(index+1,mode==='video'?'solo':mode);
+$('#prev').onclick=()=>switchTo(index-1,mode==='video'?'solo':mode);
+$$('[data-mode]').forEach(b=>b.onclick=()=>{if(b.dataset.mode!==mode||mode==='solo'&&$('#concept').hidden)switchTo(index,b.dataset.mode)});
+$('#landqr').onclick=$('#showQR').onclick=()=>switchTo(index,mode==='video'?lastMode:'video');
+let deact;
+function switchTo(i,m,skipIntro=false){
+ const fromBank=!$('#bank').hidden;
+ leaveBank();
+ const introduce=m==='solo'&&!skipIntro&&(fromBank||!home.hidden||i!==index||!['clip','explore','video'].includes(mode));
+
+ deact?.();deact=null;
+ if(!LESSONS[i])return;
+ const fromMain=!home.hidden;
+ exitHome();
+ resume=false;
+ if(m==='video'&&mode!=='video')lastMode=mode||'solo';
+ stop();$('#video').replaceChildren();$('#practice').replaceChildren();
+ index=i;lesson=LESSONS[i];mode=m;step=-1;pos=0;ended=false;elapsed=0;
+ record=db[lesson.id]??={picks:[],draft:'',marks:[]};save();
+ history[fromMain&&!restoreRoute?'pushState':'replaceState'](null,'','#'+lesson.id+'/'+m);
+ $('#variantCount').textContent=practiceSet(lesson.id).length;status();let curr=$('#nav [aria-current=true]');
+ const nav=$('#nav');if(curr.offsetLeft-nav.scrollLeft>nav.clientWidth-24||curr.offsetLeft-nav.scrollLeft<20)nav.scrollLeft+=curr.getBoundingClientRect().left-nav.getBoundingClientRect().left-nav.clientWidth/2;
+ $$('[data-mode]').forEach(b=>{let active=b.dataset.mode===(['explore','clip'].includes(m)?'solo':m);b.setAttribute('aria-pressed',active);b.classList.toggle('active',active)});
+ $('#prev').disabled=!i;$('#next').disabled=i===16;$('#crumb').textContent=name(lesson)+'  ·  '+(index+1)+' / 17';
+ $('#study').hidden=m==='practice';$('#practice').hidden=m!=='practice';$('#showQR').setAttribute('aria-pressed',m==='video');
+ document.body.classList.toggle('labMode',m==='lab'||m==='explore');document.body.classList.toggle('doing',m==='explore');document.body.classList.toggle('inPractice',m==='practice');if(m==='practice')showPractice({...lesson,label:name(lesson)});
+ else{
+  $('#lab').hidden=!['lab','explore'].includes(m);$('#solo').hidden=m!=='solo';$('#video').hidden=!['video','clip'].includes(m);
+  $('#benchMute').hidden=m!=='explore';$('#board').hidden=m!=='lab';$('#workbench').hidden=m!=='explore';
+  $('#question').innerHTML=name(lesson)+`<b>· ${lesson.page}쪽</b>`;
+  $('#page').innerHTML=icon('book')+'쪽 전체';$('#read').hidden=i<14;
+  let [x,y,w,h]=lesson.rect;
+  board=$('#crop');board.style.width=Math.min(w<250?461:510,Math.round(474*w/h))+'px';board.style.setProperty('--ratio',w/h);
+  board.innerHTML=`<img class="paperimg" alt="${lesson.page}쪽 ${name(lesson)} 원문" src="${images[lesson.id]}"><svg class="over" viewBox="${lesson.rect.join(' ')}" aria-hidden="true"></svg>`;
+  $('#noteline').hidden=true;$('#sheet').classList.remove('paused');
+  if(m==='solo'){selfStudy();if(introduce)openConcept()}else if(m==='lab')openLab();else if(m==='explore')openBench();else if(m==='clip')showMovie();else video();
+ }
+ if(['explore','clip'].includes(m)&&$('#right').offsetTop>$('#sheet').offsetTop+40)$('#right').scrollIntoView({block:'start'});
+ else if(window.scrollY>30)window.scrollTo(0,0)
+}
+function selfStudy(){
+ const q=index,letters=[0,3,5,7,8].includes(q),sequence=q===8,write=q>=10,multi=[0,2,3,5,7].includes(q);
+ const opts=[...(letters?[5,8].includes(q)?'㉠㉡㉢㉣':'㉠㉡㉢':'①②③④⑤')];
+ const r=record,done=r.done,check=r.checked,held=check||done,yn=r.ok;
+ const call=(k,s,sty='')=>`<button class="btn ${sty}" data-act="${k}">${s}</button>`;
+ let summary=write?'생각한 까닭도 글로 남겨 보세요.':sequence?'두 빈칸에 들어갈 기호를 차례로 누르세요.':multi?'맞는 보기를 모두 고르세요.':'보기 하나를 고르세요.';
+ if(q===9)summary='옳지 않은 설명 하나를 고르세요.';
+ if(q===14)summary='지문에서 활동 이름을 찾아 쓰세요.';
+ const heading=write?(q===14?'활동 이름은 무엇일까요?':'내 생각을 설명해 볼까요?'):sequence?'어떤 순서로 쓸까요?':'어떤 답을 고를까요?';
+ const optrow=()=>`<div class="optrow">${opts.map(a=>`<button data-ans="${a}" aria-pressed="${r.picks.includes(a)}" ${held?'disabled':''}>${a}</button>`).join('')}</div>`;
+ const text=()=>`<textarea id="myAnswer" aria-label="내 답안" rows="5" maxlength="1800" placeholder="여기에 답을 쓰세요." ${held?'readonly':''}>${esc(r.draft)}</textarea>`;
+ const compare=()=>`<div class="feed"><h3>예시 답안</h3>${lesson.answer}<div id="checklist">${checks[q-10].map((s,i)=>`<label><input type="checkbox" data-crit="${i}" ${r.marks.includes(i)?'checked':''} ${done?'disabled':''}>${s}</label>`).join('')}</div></div>`;
+ const feedback=done?`<div class="feed ${yn?'':'warn'}"><h3>${write?(yn?'점검 완료':'보완할 내용이 있습니다'):(yn?'정답입니다!':'다시 생각할 부분')}</h3>${write?`기준 ${r.marks.length}개 / ${checks[q-10].length}개 확인`:`교재 정답　<b>${lesson.answer}</b><br>${q===0?'이 단원에서 다룬 물체는 철로 만든 것이 자석에 붙습니다. 구리도 금속이지만 자석에 붙지 않습니다. 교재에서는 재료를 더 구체적으로 말한 ㉡을 정답으로 채점합니다.':lesson.steps[2].caption}`}</div>`:'';
+ $('#solo').innerHTML=`<div class="selfhero"><div class="eyebrow">${write?'서술형 · 직접 점검':sequence?'순서 맞추기':multi?'맞는 것 모두 고르기':'한 개 선택'}</div><h2>${heading}</h2>${icon('pen')}</div>
+ <div id="inputArea"><p>${summary}</p>${write?text():optrow()}${sequence?`<b style="text-align:center">㉡　→　${r.picks[0]||'(　)'}　→　${r.picks[1]||'(　)'}　→　㉠</b>`:''}</div>
+ ${write&&held?compare():''}${feedback}
+ <div class="buttons">${done?call('retry','다시 풀기')+call(yn?'practice':'learn',yn?'유사문제 풀기':'판서와 3D로 복습','green'):check?call('edit','답안 고치기')+call('mark','점검 완료','green'):call('check',write?'예시 답안과 비교':'채점하기','green')}</div>
+ <button class="cAgain" data-act="concept">${icon("rotate")}개념 다시 듣기</button>
+ <div class="soloend">${call('explore','<span class="mini3">3D</span> 직접 실험','mint')}${call('clip',icon('video')+(q===14||q===15?'교재 QR 영상':[11,12,16].includes(q)?'관련 영상':'실험 영상'),'soft')}${done&&!yn?call('practice','유사문제 ›','small'):call('learn','풀이 강의 ›','small')}</div>
+ ${saveOK?'':'<p class="tone">이 기기에서는 창을 닫으면 기록이 사라질 수 있습니다.</p>'}`;
+ const valid=()=>{const b=$('#solo [data-act=check]');if(b)b.disabled=write?!r.draft.trim():sequence?r.picks.length!==2:!r.picks.length};valid();
+ $('#solo').oninput=e=>{let el=e.target;if(el.id==='myAnswer'){r.draft=el.value;valid()}else if(el.dataset.crit!==undefined){let n=+el.dataset.crit;r.marks=r.marks.filter(x=>x!==n);if(el.checked)r.marks.push(n)}save()};
+ $('#solo').onclick=e=>{
+ let el=e.target.closest('button');if(!el||el.disabled)return;let a=el.dataset.ans;
+ if(a){
+ if(multi||sequence){if(r.picks.includes(a))r.picks=r.picks.filter(v=>v!==a);else{if(sequence&&r.picks.length===2)r.picks=[];r.picks.push(a)}}
+ else r.picks=[a]
+ }else switch(el.dataset.act){
+ case 'check':r.checked=true;if(!write){
+ const expected=lesson.answer.match(/[①-⑤㉠-㉣]/g);r.done=true;r.ok=expected.length===r.picks.length&&expected.every((v,n)=>sequence?r.picks[n]===v:r.picks.includes(v))}break;
+ case 'mark':r.done=true;r.ok=checks[q-10].length===r.marks.length;break;
+ case 'retry':r.picks=[];r.draft='';
+ case 'edit':r.checked=r.done=false;r.marks=[];break;
+ case 'concept':openConcept();if(scrollY>30)window.scrollTo(0,0);return;
+ case 'lab':return switchTo(index,'lab');
+ case 'learn':switchTo(index,'lab');play();return;
+ case 'explore':return switchTo(index,'explore');
+ case 'clip':return switchTo(index,'clip');
+ case 'movie':return switchTo(index,'video');
+ case 'practice':return switchTo(index,'practice');
+ case 'next':return switchTo(index+1,'solo');
+ }
+ save();status();selfStudy();if(a)$('#solo [data-ans="'+a+'"]')?.focus({preventScroll:true})
+ }
+}
+// Voice playback is local. Keep only one narrator active, including during rapid question changes.
+let speechID='',speechSeq=0;
+function reflectVoice(){
+ const b=$('#benchMute');
+ if(b){
+  b.innerHTML=icon(muted?'off':'on');
+  b.title=b.ariaLabel=muted?'실험 소리 켜기':'실험 소리 끄기';b.setAttribute('aria-pressed',String(!muted))
+ }
+ $$('[data-listen]').forEach(el=>{
+  const active=el.dataset.listen===speechID;
+  el.innerHTML=icon(active?'pause':'on')+(active?'멈춤':el.dataset.label);
+  el.setAttribute('aria-pressed',String(active))
+ })
+}
+function hush(){
+ if(!speechID)return;
+ speechSeq++;speechID='';audio.pause();audio.onended=null;audio.onerror=null;reflectVoice()
+}
+function talk(key,auto=false){
+ const same=key===speechID;
+ hush();
+ if(same&&!auto)return;
+ const src=DATA.voice?.[key];
+ if(!src||auto&&muted)return;
+ if(muted){muted=false;sound();save()}
+ const seq=++speechSeq;
+ speechID=key;audio.muted=false;audio.src=src;
+ audio.onended=()=>{if(seq===speechSeq)hush()};
+ audio.onerror=()=>{if(seq===speechSeq)hush()};
+ reflectVoice();audio.play().catch(()=>{if(seq===speechSeq)hush()})
+}
+window.narration={talk,hush,refresh:reflectVoice};
+function openBench(){
+ const host=$('#model'),id=lesson.id;
+ if(lab===undefined)try{lab=createLab(host)}catch{lab=null}
+ $('#lab').classList.remove('finished');
+ host.setAttribute('aria-label',FIELD[id][0]+' · 관찰 모형');
+ $('#viewReset').hidden=!lab;$('#viewReset').onclick=()=>lab?.reset();
+ $('.stage-tag').textContent=lab?'직접 실험 · 3D':'직접 실험 · 관찰 그림';
+ const act=(m)=>switchTo(index,m);
+ deact=window.startBench(lab,host,$('#workbench'),id,act);
+ $('#benchMute').onclick=()=>{
+  hush();muted=!muted;sound();save();reflectVoice();
+  const key=$('#workbench [data-listen]')?.dataset.listen;
+  if(key&&!muted)talk(key)
+ };
+ reflectVoice()
+}
+function showMovie(at=0){
+ const keys=FIELD[lesson.id][3].split(' '),key=keys[at];
+ const [vid,who,title,ask,from,to,kind]=MOVIE[key],url='https://www.youtube.com/watch?v='+vid+(from?'&t='+from+'s':'');
+ const online=['http:','https:'].includes(location.protocol);
+ const frame='https://www.youtube-nocookie.com/embed/'+vid+'?rel=0&playsinline=1'+(from?'&start='+from:'')+(to?'&end='+to:'');
+ $('#video').innerHTML=`${online?`<iframe title="${title}" src="${frame}" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`:''}
+ <div class="inner clipBox"><div><span class="eyebrow">${kind||'관련 실험'} · ${who}</span><h2>${title}</h2></div>
+ <article><b>관찰할 점</b><p>${ask}</p></article>
+ <a class="btn ${online?'':'green'}" href="${url}" target="_blank" rel="noopener noreferrer">${icon('play')} YouTube에서 보기 ↗</a>
+ ${keys.length>1?`<div class="otherClips">${keys.map((k,n)=>n===at?'':`<button data-clip="${n}">${icon('video')} ${MOVIE[k][2]} <span>›</span></button>`).join('')}</div>`:''}
+ <div class="buttons"><button class="btn green" id="experiment">3D 직접 실험</button><button class="btn" id="return">문제로 돌아가기</button></div></div>`;
+ $$('#video [data-clip]').forEach(el=>el.onclick=()=>showMovie(+el.dataset.clip));
+ $('#experiment').onclick=()=>switchTo(index,'explore');$('#return').onclick=()=>switchTo(index,'solo')
+}
+function video(){
+ const online=['https:','http:'].includes(location.protocol),url='https://youtu.be/b4qUKcja8OA',qr='https://m.site.naver.com/1AfH0';
+ const body=online?`<iframe title="스브스뉴스 자석 낚시" src="https://www.youtube-nocookie.com/embed/b4qUKcja8OA?playsinline=1&amp;rel=0" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`:
+ `<a href="${url}" rel="noreferrer noopener" target="_blank" class="btn green" style="min-height:60px">${icon('play')} 자석 낚시 영상 재생 ↗</a>`;
+ $('#video').innerHTML=`${online?body:''}<div class="inner"><div><span class="eyebrow">교재 16쪽 QR · 스브스뉴스</span><h2>환경을 보호하는 자석 낚시</h2></div>
+ ${online?'':body}
+ <article><b>무엇을 건져 올렸을까요?</b><p>줄 끝의 도구와 물 밖으로 나온 물체를 비교하세요. 물속에 있는 쓰레기 중 어떤 것이 도구에 달라붙을까요?</p></article>
+ <div class="row between"><a class="small" href="${qr}" target="_blank" rel="noreferrer noopener">교재 QR 원본 ↗</a><a class="small" href="${url}" target="_blank" rel="noreferrer noopener">YouTube에서 열기 ↗</a></div>
+ <div class="buttons"><button class="btn green" id="related">융합 1~3번 풀기</button><button id="back" class="btn">이전 학습으로</button></div></div>`;
+ $('#back').onclick=()=>switchTo(index,lastMode);$('#related').onclick=()=>switchTo(14,'solo')
+}
+
+function annotate(k,fast=false){
+ const overlay=$('#crop .over');let ink='';
+ lesson.steps.slice(0,k+1).forEach((st,i)=>{
+ let delay=.42;
+ const path=(d,c,w=1.3)=>{const cls=fast||i!==k?'':'pen';ink+=`<path class="${cls}" style="--delay:${delay}s" d="${d}" pathLength="1" fill="none" stroke="${c}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;delay+=.58};
+ for(let line of st.marks){
+ const [key,...values]=line.split(' '),[a,b,c,d]=values.map(Number),red='#db2c31',blue='#0b4cbb';
+ if(key==='u')path(`M${a} ${b}q${c*.44} 1.3 ${c} -.45`,'#007864',1.56);
+ if(key==='o')path(`M${a+.6} ${b-d} C${a-c*1.44} ${b-d*.89} ${a-c*1.19} ${b+d*1.17} ${a} ${b+d} S${a+c*1.3} ${b-d*1.05} ${a-1.4} ${b-d-.1}`,red,1.25);
+ if(key==='x'){path(`M${a-4} ${b-4}l8 9M${a+4} ${b-4}l-8 8`,red)}
+ if(key==='a'){let t=Math.atan2(d-b,c-a);path(`M${a} ${b}L${c} ${d}l${-6*Math.cos(t+.56)} ${-6*Math.sin(t+.56)}M${c} ${d}l${-6*Math.cos(t-.56)} ${-6*Math.sin(t-.56)}`,blue)}
+ if(key==='t'){
+ let txt=values.slice(3).join(' ');
+ ink+=`<text x="${a}" y="${b}" style="font:700 ${c}px Gaegu,Pretendard;letter-spacing:-.3px;fill:${blue}">${[...txt].map((v,n)=>`<tspan class="${fast||i!==k?'':'letter'}" style="--delay:${delay+n*.106}s">${esc(v)}</tspan>`).join('')}</text>`;
+ delay+=txt.length*.106+.28
+ }
+ }
+ });
+ overlay.innerHTML=ink;
+ const note=$('#noteline');note.hidden=k<0;
+ if(k>=0)note.innerHTML=icon('pen')+'<span>'+[...lesson.steps[k].note].map((s,n)=>`<span class="${fast?'':'letter'}" style="--delay:${.06*n}s">${esc(s)}</span>`).join('')+'</span>'
+}
+const dur=k=>DATA.lengths[index*3+k],curDuration=()=>dur(0)+dur(1)+dur(2),seconds=v=>Math.floor(v/60)+':'+fmt(Math.floor(v%60));
+function progress(){
+ $('#time').value=pos;$('#timer').textContent=seconds(lesson.steps.reduce((v,a,i)=>v+dur(i)*Math.max(0,Math.min(1,pos-i)),0))+' / '+seconds(curDuration())
+}
+function sound(){audio.muted=muted;$('#sound').innerHTML=icon(muted?'off':'on');$('#sound').title=muted?'소리 켜기':'음소거';$('#sound').setAttribute('aria-label',$('#sound').title)}
+function controls(){
+ $('#play').innerHTML=playing?icon('pause')+'멈춤':ended?icon('rotate')+'다시 보기':icon('play')+(pos?'계속':'강의 시작');
+ $('#sheet').classList.toggle('paused',!playing&&!ended);sound();progress()
+}
+function render(t){
+ if(mode!=='lab')return;
+ if(lab)lab.frame(t);
+ else{const i=Math.min(2,Math.floor(t)),id=lesson.id+'-'+i;if($('#model img')?.dataset.key!==id)$('#model').innerHTML=`<img alt="${lesson.steps[i].tag} 관찰 모형" src="${DATA.still[id]}" data-key="${id}">`}
+}
+function openLab(){$('#full').textContent='전체 풀이';$('#lab').classList.remove('finished');
+ $('#topic').textContent=lesson.title;
+ $('#steps').innerHTML=lesson.steps.map((s,i)=>`<button data-step="${i}">${i+1} ${s.tag}</button>`).join('');
+ $('#caption').textContent=lesson.steps[0].caption;$('#result').hidden=true;
+ $('#model').setAttribute('aria-label',lesson.title+' · 화면을 끌어 방향 바꾸기');
+ try{if(lab===undefined)lab=createLab($('#model'));if(lab)lab.load(lesson.scene)}catch(e){console.warn(e.message);lab=null}
+ $('#viewReset').hidden=!lab;$('.stage-tag').textContent=lab?'3D · 끌어서 회전':'단계별 관찰 그림';$('#viewReset').onclick=()=>lab?.reset();
+ render(.03);controls()
+}
+function jump(t,fast=true){
+ pos=Math.max(0,Math.min(t,3));ended=pos===3;
+ const k=Math.min(Math.floor(pos),2);step=k;elapsed=(pos-k)*dur(k);
+ $('#caption').textContent=lesson.steps[k].caption;$('#result').hidden=!ended;$('#full').textContent=ended?'처음으로':'전체 풀이';$('#lab').classList.toggle('finished',ended);
+ if(ended)$('#result').innerHTML=`<strong>${index<10?'교재 정답':'예시 답안'}</strong>${lesson.answer}`;
+ $$('#steps button').forEach((el,i)=>el.classList.toggle('active',i===k));
+ annotate(k,fast);render(pos);controls()
+}
+function stop(){hush();playing=false;audio.onended=null;audio.pause();token++;cancelAnimationFrame(frameID)}
+function moveOn(){
+ stop();if(step===2){jump(3);return}
+ pos=step+1;play()
+}
+function play(){
+ stop();if(ended||pos>=3)pos=0;playing=true;const my=token;
+ jump(pos,pos%1>.25);const k=step,offset=elapsed;
+ silent=false;clock=performance.now();audio.src=DATA.mp3[lesson.id+'-'+k];audio.currentTime=offset;
+ audio.onended=()=>{if(playing&&token===my)moveOn()};
+ audio.play().catch(()=>{if(my===token){silent=true;clock=performance.now()}});
+ function tick(now){
+ if(!playing||token!==my)return;
+ if(silent)elapsed=offset+(now-clock)/1000;else elapsed=audio.currentTime;
+ if(elapsed>=dur(k)){moveOn();return}
+ pos=k+Math.min(.9999,elapsed/dur(k));if(now-lastFrame>=33){render(pos);progress();lastFrame=now}
+ frameID=requestAnimationFrame(tick)
+ }
+ frameID=requestAnimationFrame(tick)
+}
+$('#steps').onclick=e=>{if(e.target.dataset.step===undefined)return;pos=Number(e.target.dataset.step);ended=false;play()};
+$('#play').onclick=()=>{if(playing){stop();controls()}else play()};
+$('#full').onclick=()=>{stop();if(!ended){jump(3);return}pos=elapsed=0;step=-1;ended=false;annotate(-1,true);$('#result').hidden=true;$('#lab').classList.remove('finished');$('#full').textContent='전체 풀이';$('#caption').textContent=lesson.steps[0].caption;$$('#steps button').forEach(b=>b.classList.remove('active'));render(.02);controls()};
+$('#sound').onclick=()=>{muted=!muted;sound();save()};
+let resume=false;
+$('#time').oninput=e=>{resume=resume||playing;stop();jump(+e.target.value)};
+$('#time').onchange=()=>{if(resume&&!ended)play();resume=false};
+function zoom(title,content){hush();pauseGuide?.();
+ if(playing){stop();controls()}
+ let dlg=$('#zoom');$('#widen').hidden=false;$('#zoomTitle').textContent=title;$('#zoom main').innerHTML=`<div class="photo">${content}</div>`;$('#widen').textContent='더 크게';dlg.showModal();$('#zoom main').scrollTo(0,0);
+ if(title==='16쪽 · 읽기 자료'||title==='16쪽 전체'){
+ const spot=document.createElement('button');spot.className='qrHot';spot.title='교재 QR 영상 열기';spot.setAttribute('aria-label',spot.title);
+ spot.style.cssText=title.includes('전체')?'left:78%;top:39.8%;width:9.2%;height:7.3%':'left:74.6%;top:55.5%;width:14.7%;height:15%';
+ spot.onclick=()=>{dlg.close();switchTo(index,'video')};$('#zoom .photo').append(spot)
+ }
+}
+$('#crop').onclick=()=>zoom(name(lesson),board.innerHTML);$('#read').onclick=()=>zoom('16쪽 · 읽기 자료',`<img class="paperimg" alt="환경을 보호하는 자석 낚시" src="${images.reading}">`);
+$('#page').onclick=()=>zoom(lesson.page+'쪽 전체',`<img class="paperimg" alt="${lesson.page}쪽 원문" src="${images['page'+lesson.page]}">`);
+$('#close').onclick=()=>$('#zoom').close();$('#widen').onclick=()=>{$('#widen').textContent=$('#zoom .photo').classList.toggle('wide')?'폭 맞춤':'더 크게'};
+$('#zoom').onclick=e=>{if(e.target.id==='zoom')e.target.close()};
+document.addEventListener('visibilitychange',()=>{if(document.hidden)hush();if(document.hidden&&playing){stop();controls()}});
+function teacherFace(){
+ const n=1;
+ const pos=[[[119,130,51,23,1],[286,132,61,24,3]],[[118,122,52,25,-1],[286,124,61,25,3]],[[127,131,56,25,-5],[296,120,59,25,-7]]][n];
+ const [x,y,w,h,deg]=[[211,245,63,36,-2],[220,232,54,69,-7],[227,229,61,70,-10]][n];
+ return `<g class="inkFace" transform="translate(310 205)">
+ <defs><linearGradient id="skinLid" x1="0" x2=".25" y2="1"><stop stop-color="#efad87"/><stop offset=".68" stop-color="#ffd2b4"/><stop offset="1" stop-color="#efac89"/></linearGradient>
+ <radialGradient id="chin" cx=".42" cy=".3" r=".73"><stop stop-color="#ffd3b7"/><stop offset=".7" stop-color="#fdc7a5"/><stop offset=".84" stop-color="#f9bf9c"/><stop offset="1" stop-color="#f8bc99" stop-opacity="0"/></radialGradient>
+ <linearGradient id="jawShade" x1="0" y1=".2" x2=".75" y2=".68"><stop stop-color="#ffc9ab"/><stop offset=".5" stop-color="#ffceaf"/><stop offset="1" stop-color="#fdc4a1"/></linearGradient>\n <linearGradient id="lips" x1="0" x2="0" y2="1"><stop stop-color="#510e10"/><stop offset=".62" stop-color="#892025"/><stop offset="1" stop-color="#bf3938"/></linearGradient>
+ <clipPath id="mouthWindow"><path class="opening"/></clipPath></defs>
+ ${pos.map(([ex,ey,rx,ry,angle])=>`<g class="eyelid" transform="translate(${ex} ${ey}) rotate(${angle}) scale(${rx/50} ${ry/24})"><path class="lid" fill="url(#skinLid)"/><path class="lash" fill="none" stroke="#351b15" stroke-linecap="round" stroke-width="4.5"/></g>`).join('')}
+ <g class="movingJaw" transform="translate(${x} ${y}) rotate(${deg})">
+ <path d="M${-w-13} -12 Q0 -15 ${w+14} -11 Q${w+8} ${h+14} 0 ${h+18} Q${-w-10} ${h+8} ${-w-13} -12Z" fill="url(#chin)"/>
+ <path d="M${-w-7} -6 Q0 -7 ${w+6} -5 Q${w-3} ${h+23} 0 ${h+6} Q${-w+13} ${h+1} ${-w-7} -6Z" fill="url(#jawShade)"/>
+ <path d="M${-w-6} -5 L${w+4} -5 Q${w-12} ${h+4} 0 ${h+6} Q${-w/2} ${h+9} ${-w-6} -5" fill="url(#jawShade)"/>
+ <path class="smileShadow" stroke="#d68864" fill="none" stroke-width="3.4" stroke-linecap="round"/>
+ <path class="lips" fill="url(#lips)" stroke="#67251b" stroke-linejoin="round" stroke-width="4.4"/>
+ <g clip-path="url(#mouthWindow)"><ellipse class="tongue" fill="#c34447" cx="0" cy="26" rx="32" ry="10"/><path fill="#fffdf8" class="teeth"/></g>
+ </g></g>`
+}
+function driveFace(root,peaks){
+ const face=root.querySelector('.inkFace');
+ const lids=[...face.querySelectorAll('.eyelid')],lip=face.querySelector('.lips'),windowPath=face.querySelector('.opening'),teeth=face.querySelector('.teeth'),tongue=face.querySelector('.tongue'),chin=face.querySelector('.smileShadow');
+ const draw=(op,cl,round)=>{
+  for(const eye of lids){
+   eye.style.display=cl<.015?'none':'';
+   if(cl<.015)continue;
+   const y=-3+12*cl;
+   const edge=`M-51 ${y} Q-47 ${-28+41*cl} 0 ${-26+40*cl} Q39 ${-26+40*cl} 51 ${y}`;
+   eye.querySelector('.lid').setAttribute('d',edge+' L52 -4 Q39 -31 0 -30 Q-42 -30 -52 -3 Z');
+   eye.querySelector('.lash').setAttribute('d',edge);
+   if(cl>.65){
+    eye.querySelector('.lid').setAttribute('d','M-57 0 Q-47 -38 0 -33 Q50 -33 57 0 Q48 34 0 31 Q-54 31 -57 0Z');
+    eye.querySelector('.lash').setAttribute('d','M-49 3 Q-12 20 48 4')
+   }
+  }
+  const w=51+4*op-14*round,base=7+2*round,mid=base+5-8*op,H=base+8+37*op;
+  const l=op<.09?`M-48 4 Q0 19 48 3 Q0 23 -48 4Z`:`M${-w} ${base-2} Q0 ${mid+6} ${w} ${base-3} C${w*.66} ${H+4} ${-w*.6} ${H+4} ${-w} ${base-2}Z`;
+  lip.setAttribute('d',l);windowPath.setAttribute('d',l);tongue.setAttribute('cy',H+1);
+  tongue.parentNode.style.display=op<.09?'none':'';
+  chin.style.visibility=op<.12?'hidden':'';
+  teeth.setAttribute('d',`M${-w+7} -7H${w-8}V${base-2}Q0 ${base+12+5*op} ${-w+7} ${base-2}Z`);
+  chin.setAttribute('d',`M-19 ${H+7}Q0 ${H+15} 20 ${H+7}`)
+ };
+
+ return (sec,talking,quiet)=>{
+  let u=(sec+1.84)%3.08;
+  const cl=!quiet&&talking&&u<.22?Math.sin(Math.PI*u/.22):0;
+  const j=Math.floor(sec*24),mix=sec*24-j;
+  let op=talking&&!quiet?((+peaks[j]||0)*(1-mix)+(+peaks[j+1]||0)*mix)/9:0;
+  draw(op,cl,op*(.5+.5*Math.sin(sec*14)))
+ }
+}
+
+// 4-1 · 안쌤의 개념 수업
+const guideTitles=[
+ '자석에 붙는 물체의 공통점','겉모습과 속 재료','물건을 부분별로 살펴보면',
+ '자석과 클립 사이의 거리','판의 재료를 바꾼다면','자석의 힘을 비교하는 방법',
+ '색을 가리고 극 찾기','자석의 모양과 극','나침반 바늘의 움직임','자유롭게 도는 자석',
+ '물체를 나누는 기준','막대의 끝과 가운데','자석을 보관할 때','클립을 떼는 힘',
+ '물속에서 작용하는 힘','고철을 들어 올리는 힘','캔을 나누는 방법'
+];
+const emph=['철','재료','부분','거리','판의 재료','같은 클립','극','모양','바늘','방향','성질','끝','극','힘','물속','힘','재료'];
+let coachModel, pauseGuide;
+function openConcept(){
+ const pane=$('#concept'),model=$('#conceptModel'),voice=$('#conceptVoice'),line=DATA.coach.lessons[lesson.id];
+ const toggle=$('#cPlay'),volume=$('#cVoice'),slider=$('#cSeek'),reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ let active=true,virtual=false,blocked=false,waiting=false,running=false,saved=0,base=0,chapter=-1,raf=0,delay=0,stamp=-1,epoch=0,moveAfter=false;
+ const total=line.times[3],id=lesson.id,which=index;
+ $('#study').hidden=true;pane.hidden=false;document.body.classList.add('watchConcept');
+ $('#cTitle').textContent=guideTitles[index];$('#cRef').textContent=name(lesson);
+ $('#cTeacher').innerHTML=`<svg viewBox="155 0 718 728" role="img" aria-label="설명하는 안쌤"><image href="${DATA.coach.portrait}" width="1055" height="1491"/>${teacherFace()}</svg>`;
+ const face=driveFace(pane,line.peaks);
+ model.setAttribute('aria-label',guideTitles[index]+' 관찰 모형');
+ slider.max=total; slider.value=0;
+ const current=()=>Math.max(0,Math.min(total,virtual?saved+(running?(performance.now()-base)/1000:0):voice.currentTime||0));
+ function controls(){
+  toggle.innerHTML=icon(running?'pause':'play');toggle.title=running?'일시 정지':'이어서 듣기';toggle.setAttribute('aria-label',toggle.title);
+  volume.innerHTML=icon(blocked||muted||virtual?'off':'on')+(blocked?'소리 켜기':virtual?'음성 다시 연결':'');
+  volume.title=blocked||virtual?'소리 켜고 다시 듣기':muted?'소리 켜기':'음소거';volume.setAttribute('aria-label',volume.title)
+ }
+ function draw(t){
+  const k=t>=line.times[2]?2:t>=line.times[1]?1:0;
+  const u=(t-line.times[k])/(line.times[k+1]-line.times[k]);
+  if(k!==chapter){
+   chapter=k;
+   $('#cSentence').innerHTML=esc(line.text[k]).replace(emph[which],`<mark>${emph[which]}</mark>`);
+   $$('#cStep i').forEach((el,n)=>el.classList.toggle('lit',n===k));
+   if(coachModel===null)model.innerHTML=`<img alt="${guideTitles[which]} 관찰 장면" src="${DATA.still[id+'-'+k]}">`;
+  }
+  if(coachModel){
+   const cues=({sort:[0,.28,1.82,2.2],classify:[0,.54,1.82,2.4],definition:[-.08,.06,.14,1.61],distance:[0,.86,2.01,2.83],poles:[0,.1,.98,2.28],staple:[0,.11,.25,1.9],fish:[0,.9,2,2.7]})[lesson.scene]||[0,1,2,2.98];
+   coachModel.frame(cues[k]+(cues[k+1]-cues[k])*(reduced?.68:u))
+  }
+  face(t,running&&!waiting,reduced);
+  slider.value=t;slider.style.setProperty('--portion',(100*t/total)+'%');
+  $('#cTime').textContent='0:'+fmt(Math.floor(t))+' / 0:'+fmt(Math.ceil(total));
+ }
+ function close(){
+  if(!active)return;
+  active=false;epoch++;cancelAnimationFrame(raf);clearTimeout(delay);
+  voice.onerror=voice.onended=voice.onplaying=voice.onwaiting=null;voice.pause();voice.removeAttribute('src');voice.load();
+  pane.hidden=true;$('#study').hidden=false;document.body.classList.remove('watchConcept');
+  pauseGuide=null;deact=null;
+ }
+ function finish(){
+  if(!active)return;
+  const focus=pane.contains(document.activeElement);
+  close();if(focus)$('#question').focus({preventScroll:true});
+  if(scrollY>30)window.scrollTo(0,0)
+ }
+ function done(){
+  if(!active||!running)return;
+  running=false;cancelAnimationFrame(raf);draw(total);controls();
+  delay=setTimeout(finish,520)
+ }
+ function tick(now){
+  if(!active||!running)return;
+  const t=current();
+  if(virtual&&t>=total){done();return}
+  if(now-stamp>=35||stamp<0){stamp=now;draw(t)}
+  raf=requestAnimationFrame(tick)
+ }
+ function pause(){
+  clearTimeout(delay);epoch++;cancelAnimationFrame(raf);
+  saved=current();running=false;voice.pause();draw(saved);controls()
+ }
+ function silentTrack(kind){
+  if(!active||virtual||!running)return;
+  saved=current();base=performance.now();virtual=true;blocked=kind==='NotAllowedError';waiting=false;voice.pause();controls()
+ }
+ function playGuide(at,reconnect=false){
+  clearTimeout(delay);cancelAnimationFrame(raf);
+  if(reconnect){virtual=false;blocked=false;voice.src=line.src}
+  if(at>=total-.025)at=0;
+  running=true;saved=at;base=performance.now();stamp=-1;const mine=++epoch;
+  if(!virtual){
+   waiting=true;voice.muted=muted;voice.currentTime=at;
+   voice.play().catch(e=>{if(active&&running&&mine===epoch)silentTrack(e.name)})
+  }
+  controls();raf=requestAnimationFrame(tick);
+ }
+ voice.onwaiting=()=>{waiting=true};voice.onplaying=()=>{waiting=false};
+ voice.onended=()=>{if(!virtual)done()};voice.onerror=()=>silentTrack('network');
+ toggle.onclick=()=>running?pause():playGuide(current(),virtual);
+ $('#cRestart').onclick=()=>playGuide(0,virtual);
+ volume.onclick=()=>{
+  if(virtual){muted=false;playGuide(0,true)}
+  else {muted=!muted;voice.muted=muted;controls()}
+  sound();save()
+ };
+ slider.oninput=()=>{const to=Number(slider.value);moveAfter=moveAfter||running;pause();saved=to;if(!virtual)voice.currentTime=to;draw(to)};
+ slider.onchange=()=>{if(moveAfter)playGuide(saved);moveAfter=false};
+ $('#cSkip').onclick=finish;
+ deact=close;pauseGuide=pause;
+ voice.src=line.src;playGuide(0);
+ try{if(coachModel===undefined)coachModel=createLab(model,true);coachModel?.load(lesson.scene)}catch{coachModel=null}
+ draw(0);if(document.hidden)pause();
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseGuide?.()});
+
+// Lives inside the lesson controller. Keep original grades and drills read-only.
+const mountBank=(()=>{
+  const root=document.getElementById('bank'), KEY='julgi41-bank-v1';
+  const find=s=>root.querySelector(s), list=s=>[...root.querySelectorAll(s)];
+  const book=new Map(LESSONS.map(l=>[l.id,l])), pool=new Map();
+  const byId=id=>book.get(id), base=k=>k.split(':')[0], source=k=>byId(base(k));
+  const label=k=>name(source(k)), neat=v=>[...new Set(v)], keys=ids=>neat(ids.filter(id=>book.has(id)));
+  const btn=(a,t,attrs='')=>`<button type="button" data-bact="${a}" ${attrs}>${t}</button>`;
+  const circ=i=>String.fromCharCode(9312+i);
+  const choice=(q,r)=>q.opts?r.pick.length>0:!!r.draft.trim();
+  const match=(q,r)=>q.key.length===r.pick.length&&q.key.every(j=>r.pick.includes(j));
+  const sequence=n=>Array.from({length:n},(_,i)=>i);
+  const fresh=k=>({k,pick:[],draft:'',checks:[],reviewed:false});
+  const incorrect=l=>db[l.id]?.done&&!db[l.id].ok;
+  const valid=q=>q&&q.q&&q.svg&&q.why&&(q.opts?q.key?.length&&q.key.every(i=>Number.isInteger(i)&&q.opts[i]):q.model&&q.rubric?.length);
+  const mix=a=>{
+    a=[...a];
+    for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}
+    return a;
+  };
+  for(const l of LESSONS)(window.practiceSet(l.id)||[]).forEach((q,i)=>{if(valid(q))pool.set(l.id+':'+i,q)});
+  let data={ids:[],exclude:false,history:[],active:-1}, restored=false, warning='',filter='',printing=false;
+  const sheet=()=>data.history[data.active];
+  function restore(){
+    if(restored)return;
+    restored=true;
+    try{
+      const s=JSON.parse(localStorage.getItem(KEY)||'null');
+      if(!s)return;
+      const ids=keys(s.ids),history=s.history.map(p=>{
+        const rows=p.rows.map(r=>{
+          const q=pool.get(r.k);
+          if(!q)throw Error('unknown question');
+          const bounds=(arr,n)=>neat(arr.filter(i=>Number.isInteger(i)&&i>=0&&i<n));
+          const pick=bounds(r.pick,q.opts?.length||0);
+          if(q.key?.length===1)pick.splice(1);
+          return {k:r.k,pick,draft:String(r.draft||'').slice(0,2000),checks:bounds(r.checks,q.rubric?.length||0),reviewed:!!r.reviewed};
+        });
+        if(!rows.length||neat(rows.map(r=>r.k)).length!==rows.length)throw Error('invalid worksheet');
+        return {rows,ids:keys(p.ids),exclude:!!p.exclude,graded:!!p.graded};
+      });
+      data={ids,exclude:!!s.exclude,history,active:Number.isInteger(s.active)&&history[s.active]?s.active:-1};
+    }catch{warning='이전 시험지를 불러오지 못했습니다. 이번 기록은 이 창에서만 유지됩니다.'}
+  }
+  function saveBank(){
+    if(!warning)try{localStorage.setItem(KEY,JSON.stringify(data))}catch{warning='이 기기에는 저장하지 못했습니다. 이번 기록은 이 창에서만 유지됩니다.'}
+    if(warning&&find('.bkWarn'))find('.bkWarn').textContent=warning;
+  }
+  function completed(){
+    const set=new Set();
+    for(const p of data.history)if(p.graded)for(const r of p.rows)if(choice(pool.get(r.k),r))set.add(r.k);
+    try{
+      const practice=JSON.parse(localStorage.getItem('julgi41practice_v1')||'{}');
+      for(const [id] of book)practice[id]?.responses?.forEach((r,i)=>{if(r?.solved||r?.done)set.add(id+':'+i)});
+    }catch{return null}
+    return set;
+  }
+  function available(ids,exclude,omit=[]){
+    const done=exclude?completed():new Set();
+    if(!done)return [];
+    return [...pool.keys()].filter(k=>ids.includes(base(k))&&!done.has(k)&&!omit.includes(k));
+  }
+  function draw(ids,exclude,n,old=[]){
+    const slots=available(ids,exclude);
+    if(!Number.isInteger(n)||n<1||n>slots.length)return [];
+    // Prefer new variants in each book number, taking one per number in each pass.
+    const bins=mix(ids).map(id=>mix(slots.filter(k=>base(k)===id)).sort((a,b)=>Number(old.includes(a))-Number(old.includes(b))));
+    bins.sort((a,b)=>Number(old.includes(a[0]))-Number(old.includes(b[0])));
+    const selected=[];
+    while(selected.length<n)for(const bin of bins)if(bin.length&&selected.length<n)selected.push(bin.shift());
+    const order=LESSONS.map(l=>l.id);
+    return selected.sort((a,b)=>order.indexOf(base(a))-order.indexOf(base(b)));
+  }
+  function start(rows,ids,exclude){
+    data.active=data.history.push({rows,ids:[...ids],exclude,graded:false})-1;
+    saveBank(); render(); window.scrollTo(0,0);find('.bkTitle').focus({preventScroll:true});
+  }
+  function generate(n,prior){
+    const {ids,exclude}=prior||data;
+    const old=prior?.rows.map(r=>r.k)||[];
+    const picks=draw(ids,exclude,n,old);
+    if(!picks.length){
+      if(!prior)sync();
+      find('.bkStatus').textContent='지금 만들 수 있는 문항 수를 확인해 주세요. 번호를 더 선택하거나 제외 조건을 바꿔 보세요.';
+      return;
+    }
+    start(picks.map(fresh),ids,exclude);
+  }
+  function groups(){
+    return Object.entries(levels).map(([code,title])=>{
+      const ls=LESSONS.filter(l=>l.id[0]===code);
+      return `<section class="bkGroup"><h3>${title}<small>${ls[0].page}~${ls.at(-1).page}쪽</small></h3><div class="bkNums">${ls.map(l=>
+        `<label class="bkNum"><input type="checkbox" data-bid="${l.id}" aria-label="${name(l)}" ${data.ids.includes(l.id)?'checked':''}><b>${Number(l.id.slice(1))}</b>${incorrect(l)?'<small>오답</small>':''}</label>`
+      ).join('')}</div></section>`;
+    }).join('');
+  }
+  function historyMenu(){
+    if(!data.history.length)return '';
+    return `<label class="bkHistory">시험지 기록<select id="bkHistory"><option value="-1">번호 선택</option>${data.history.map((p,i)=>
+      `<option value="${i}" ${i===data.active?'selected':''}>${i+1}회 · ${p.rows.length}문항 · ${p.graded?'해설 보기':'이어 풀기'}</option>`).reverse().join('')}</select></label>`;
+  }
+  function setup(){
+    const wrong=LESSONS.filter(incorrect);
+    return `<div class="bkHead"><div><small>줄기과학 4-1　/　01 자석과 물체</small><h1 class="bkTitle" tabindex="-1">문제은행</h1></div>${historyMenu()}</div>
+      <div class="bkLayout"><section class="bkPick">
+      <h2><i>01</i> 교재에서 틀린 번호를 고르세요</h2>
+      <div class="bkTools"><label><input type="checkbox" data-bact="all"> <span id="bkAll">전체 선택</span></label>${btn('wrong',`채점 오답 ${wrong.length}개${wrong.length?'만 선택':''}`,wrong.length?'':'disabled')}${btn('reset','선택 초기화')}
+      <input type="search" id="bkSearch" aria-label="교재 번호나 개념 찾기" placeholder="번호·개념 찾기"></div>
+      <div class="bkLists">${groups()}<p id="bkEmpty" hidden>해당하는 교재 번호가 없습니다.</p></div>
+      <div class="bkPeek"><span id="bkPeekText">번호를 고르면 교재 문제를 볼 수 있습니다.</span>${btn('peek','교재 문제 보기','hidden')}</div>
+      </section><aside class="bkBuild">
+      <h2><i>02</i> 시험지 문항 수를 고르세요</h2>
+      <div id="bkCount" aria-live="polite"></div><div id="bkTags"></div>
+      <label class="bkCheck"><input type="checkbox" id="bkExclude" ${data.exclude?'checked':''}> 이미 푼 유사문제 제외</label>
+      <p class="bkNote">유사문제와 문제은행의 채점 기록을 함께 반영합니다.</p>
+      <div id="bkCounts"></div>
+      <form id="bkMake"><input id="bkCustom" type="number" step="1" min="1" inputmode="numeric" required aria-label="직접 입력할 총 문항 수" placeholder="직접 입력"><span>문항</span><button type="submit" data-bact="make" class="bkPrimary">시험지 만들기</button></form>
+      <p class="bkNote" id="bkHint"></p><p role="status" class="bkStatus"></p>
+      </aside></div>`;
+  }
+  function sync(){
+    const ids=data.ids, slots=available(ids,data.exclude), n=slots.length;
+    const norm=s=>s.toLowerCase().replace(/\s/g,'');
+    const visible=[];
+    for(const box of list('[data-bid]')){
+      const id=box.dataset.bid,l=byId(id);
+      const show=/^\d{1,2}번?$/.test(filter.trim())?Number.parseInt(filter,10)===Number(id.slice(1)):norm(name(l)+' '+l.title+' '+l.page+'쪽 '+id).includes(norm(filter));
+      box.closest('label').hidden=!show;box.checked=ids.includes(id);
+      if(show)visible.push(id);
+    }
+    for(const g of list('.bkGroup'))g.hidden=!g.querySelector('.bkNum:not([hidden])');
+    find('#bkEmpty').hidden=!!visible.length;
+    const all=find('[data-bact="all"]'), checked=visible.filter(id=>ids.includes(id)).length;
+    all.checked=!!visible.length&&checked===visible.length;all.indeterminate=checked>0&&!all.checked;all.disabled=!visible.length;
+    find('#bkAll').textContent=filter?`검색 결과 ${visible.length}개 선택`:'전체 선택';
+    find('[data-bact="reset"]').disabled=!ids.length&&!filter;
+    const last=byId(ids.at(-1));
+    find('#bkPeekText').textContent=last?name(last)+' · '+last.title:'번호를 고르면 교재 문제를 볼 수 있습니다.';
+    find('[data-bact="peek"]').hidden=!last;
+    find('#bkCount').innerHTML=`<span>번호 <b>${ids.length}</b>개 선택${ids.length>checked?` (검색 밖 ${ids.length-checked}개)`:''}</span><span>최대 <strong>${n}</strong>문항</span>`;
+    find('#bkTags').innerHTML=ids.map(id=>btn('remove',label(id)+' ×',`data-ref="${id}" aria-label="${label(id)} 해제"`)).join('');
+    find('#bkCounts').innerHTML=neat([1,2,3,4,5,10,15,n]).filter(i=>i>0).sort((a,b)=>a-b).map(i=>
+      `<button type="button" data-bcount="${i}" ${i>n?'disabled':''}>${i===n?'전체 ':''}${i}문항</button>`).join('');
+    find('#bkCustom').max=n;find('#bkCustom').disabled=!n;find('[data-bact="make"]').disabled=!n;
+    const unavailable=ids.filter(id=>!slots.some(k=>base(k)===id));
+    find('#bkHint').textContent=!ids.length?'교재 번호를 먼저 선택해 주세요.':data.exclude&&!completed()?'풀이 기록을 읽지 못했습니다. 제외 옵션을 해제해 주세요.':unavailable.length?
+      unavailable.map(label).join(', ')+'에는 남은 문제가 없습니다.' : '문항 수를 누르면 시험지가 열립니다. 선택한 번호보다 문항 수가 적으면 일부 번호에서만 출제됩니다.';
+    find('.bkStatus').textContent='';saveBank();
+  }
+  function figure(q,scope){
+    const svg=q.svg.replace(/\bid="([^"]+)"/g,`id="${scope}$1"`).replace(/url\(#/g,`url(#${scope}`).replace(/href="#/g,`href="#${scope}`);
+    return `<div class="bkFig" role="img" aria-label="${esc(q.alt||'문제 그림').replaceAll('"','&quot;')}">${svg}</div>`;
+  }
+  function prompt(q,i){
+    return `<div class="bkPrompt"><b>${fmt(i+1)}</b><span>${esc(q.q)}</span></div>`;
+  }
+  function solution(q){
+    return `<h4>${q.opts?'정답　'+q.key.map(circ).join(' · '):'예시 답안'}</h4>${q.opts?'':`<p>${esc(q.model)}</p>`}<p><b>풀이　</b>${esc(q.why)}</p>`;
+  }
+  function response(q,r,i,graded){
+    const field=q.opts?`<fieldset><legend>${q.key.length>1?`보기 ${q.key.length}개를 고르세요`:'보기 하나를 고르세요'}</legend>${q.opts.map((s,j)=>
+      `<label><input type="${q.key.length>1?'checkbox':'radio'}" name="bkPick${i}" data-pick="${j}" ${r.pick.includes(j)?'checked':''} ${graded?'disabled':''}><span>${circ(j)} ${esc(s)}</span></label>`
+    ).join('')}</fieldset>`:`<label class="bkWrite">내 답안<textarea rows="5" maxlength="2000" data-draft placeholder="생각한 까닭도 함께 써 보세요." ${graded?'readonly':''}>${esc(r.draft)}</textarea></label>`;
+    if(!graded)return field;
+    const good=q.opts&&match(q,r);
+    return field+`<div class="bkExplain ${q.opts&&!good?'bkMiss':''}"><strong>${!choice(q,r)?'미응답':q.opts?good?'정답입니다':'다시 살펴보세요':'서술형 자기 점검'}</strong>${solution(q)}
+      ${q.opts||!choice(q,r)?'':`<fieldset><legend>내 답안에 담은 내용을 체크하세요</legend>${q.rubric.map((s,j)=>
+        `<label><input type="checkbox" data-check="${j}" ${r.checks.includes(j)?'checked':''}><span>${esc(s)}</span></label>`
+      ).join('')}</fieldset>${btn('review',r.reviewed?'점검 완료 ✓':'점검 완료',`data-bi="${i}" aria-pressed="${r.reviewed}"`)}`}
+    </div>`;
+  }
+  function article(p,r,i){
+    const q=pool.get(r.k);
+    const swap=available([base(r.k)],p.exclude,p.rows.map(row=>row.k)).length;
+    return `<article data-bkey="${r.k}" data-row="${i}"><div class="bkLine"><span>교재 ${source(r.k).page}쪽　·　${label(r.k)}</span>${p.graded?'':btn('swap','새 문제로 바꾸기',`data-bi="${i}" ${swap?'':'disabled title="같은 번호에 남은 문제가 없습니다"'}`)}</div>
+      ${prompt(q,i)}<div class="bkBody"><div><button type="button" class="bkEnlarge" data-bact="enlarge" data-bi="${i}" aria-label="${i+1}번 그림 확대">${figure(q,'bs'+i+'_')}<span>${icon('plus')} 그림 확대</span></button></div>
+      <div>${response(q,r,i,p.graded)}</div></div></article>`;
+  }
+  function summary(p){
+    const attempted=p.rows.filter(r=>choice(pool.get(r.k),r));
+    if(!p.graded)return `답안 작성　<b>${attempted.length} / ${p.rows.length}</b>`;
+    const obj=attempted.filter(r=>pool.get(r.k).opts),written=attempted.filter(r=>!pool.get(r.k).opts);
+    return [obj.length?`객관식 정답 ${obj.filter(r=>match(pool.get(r.k),r)).length} / ${obj.length}`:'',
+      written.length?`서술형 점검 ${written.filter(r=>r.reviewed).length} / ${written.length}`:'',
+      attempted.length<p.rows.length?`미응답 ${p.rows.length-attempted.length}`:''].filter(Boolean).join('　·　');
+  }
+  function worksheet(p){
+    return `<div class="bkHead"><div><small>문제은행　/　제${data.active+1}회　·　${p.rows.length}문항</small><h1 class="bkTitle" tabindex="-1">자석과 물체</h1></div>${historyMenu()}</div>
+      <div class="bkBar">${btn('setup','번호 다시 선택')}${btn('again','같은 범위로 다시 만들기')}${btn('paper','시험지 인쇄')}${p.graded?btn('answers','정답·해설 인쇄'):''}</div>
+      <p class="bkStatus" role="status"></p>
+      <div class="bkProgress"><span aria-live="polite">${summary(p)}</span>${p.graded?btn('retry','같은 시험지 다시 풀기'):btn('grade','일괄 채점','class="bkPrimary"')} </div>
+      <div class="bkPaper">${p.rows.map((r,i)=>article(p,r,i)).join('')}</div>
+      <div class="bkEnd">${btn('top','맨 위로')}${p.graded?btn('setup','다른 시험지 만들기','class="bkPrimary"'):btn('submit','일괄 채점','class="bkPrimary"')}</div>`;
+  }
+  function printRow(r,i,answers){
+    const q=pool.get(r.k);
+    const body=answers?solution(q)+(q.opts?'':`<ul>${q.rubric.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`):
+      q.opts?`<ol>${q.opts.map((s,j)=>`<li><b>${circ(j)}</b><span>${esc(s)}</span></li>`).join('')}</ol>`:
+      `<div class="bkLines">내 답안${'<i></i>'.repeat(6)}</div>`;
+    return `<div class="bkPrintRow"><div class="bkRowLabel"><small>${label(r.k)}　·　교재 ${source(r.k).page}쪽</small>${!answers&&q.opts?'<span>나의 답　(　　　　　　　)</span>':''}</div>${prompt(q,i)}
+      <div class="bkPrintBody">${figure(q,'bp'+i+'_')}<div>${body}</div></div></div>`;
+  }
+  function paginate(answers=false){
+    const p=sheet(),out=find('.bkPrint');
+    if(!p||!out)return;
+    out.classList.toggle('bkSolutions',answers);
+    out.innerHTML=p.rows.map((r,i)=>printRow(r,i,answers)).join('');
+    const rows=[...out.children],pages=[];
+    // Measure the same physical widths used in print so a longer item can take its own sheet.
+    const heights=rows.map(row=>row.getBoundingClientRect().height);
+    const room=out.getBoundingClientRect().width*(235/186);
+    for(let i=0;i<rows.length;){
+      const page=document.createElement('div');
+      page.className='bkPage';
+      page.innerHTML=`<header><div><b>안쌤의 줄기과학 4-1 Advisor　 ·　문제은행</b><h2>자석과 물체${answers?'　정답과 해설':''}</h2></div><div><strong>제${data.active+1}회</strong>　총 ${rows.length}문항${answers?'':'<br>이름　__________________'}</div></header>`;
+      const two=i+1<rows.length&&heights[i]+heights[i+1]+4<room;
+      page.append(rows[i++]);if(two)page.append(rows[i++]);
+      page.insertAdjacentHTML('beforeend','<footer><span>안쌤의 줄기과학 Advisor</span><b></b></footer>');
+      pages.push(page);
+    }
+    pages.forEach((page,i)=>page.querySelector('footer b').textContent=`${i+1} / ${pages.length}`);
+    out.replaceChildren(...pages);
+  }
+  async function printBank(answers){
+    const p=sheet();if(printing||!p||(answers&&!p.graded))return;
+    printing=true;
+    const notes=find('.bkStatus');
+    try{
+      notes.textContent='인쇄할 그림을 준비하고 있습니다.';
+      const urls=neat(list('.bkPaper .bkFig image').map(el=>el.href.baseVal));
+      await Promise.all([document.fonts.ready,...urls.map(src=>{const img=new Image();img.src=src;return img.decode()})]);
+      if(!root.hidden&&sheet()===p){paginate(answers);notes.textContent='';window.print()}
+    }catch{notes.textContent='그림을 불러오지 못했습니다. 잠시 후 다시 인쇄해 주세요.'}
+    finally{printing=false}
+  }
+  window.addEventListener('beforeprint',()=>{
+    if(!root.hidden&&sheet()&&!find('.bkPrint')?.childElementCount)paginate();
+  });
+  window.addEventListener('afterprint',()=>{
+    const out=find('.bkPrint');if(out){out.replaceChildren();out.classList.remove('bkSolutions')}
+  });
+  function render(){
+    root.style.setProperty('--folio',['#1b56b7','#00756f','#6740ab','#15476e'][Math.max(0,data.active)%4]);
+    root.innerHTML=`<div class="bkScreen"><div class="bkWarn" role="alert">${warning}</div>${sheet()?worksheet(sheet()):setup()}
+      <dialog class="bkDialog" aria-label="그림 보기"><div class="bkLine"><b></b>${btn('close','닫기','autofocus')}</div><div class="bkPreview"></div></dialog></div><div class="bkPrint" aria-hidden="true"></div>`;
+    if(!sheet()){filter='';sync()}
+  }
+  function update(){
+    saveBank();if(sheet())find('.bkProgress span').innerHTML=summary(sheet());
+  }
+  function show(number){
+    const box=find('dialog'),r=sheet()?.rows[number],l=r?source(r.k):byId(data.ids.at(-1));
+    if(!l)return;
+    find('dialog b').textContent=r?`${number+1}번 그림`:`${name(l)} · ${l.page}쪽`;
+    find('.bkPreview').innerHTML=r?figure(pool.get(r.k),'bd_'):`<img src="${images[l.id]}" alt="${name(l)} 교재 문제">`;
+    box.showModal();
+  }
+  root.addEventListener('input',e=>{
+    const el=e.target;
+    if(el.id==='bkSearch'){filter=el.value;sync()}
+    if(el.hasAttribute('data-draft')){sheet().rows[Number(el.closest('article').dataset.row)].draft=el.value;update()}
+  });
+  root.addEventListener('change',e=>{
+    const el=e.target,attr=el.dataset;
+    if(el.id==='bkHistory'){data.active=Number(el.value);saveBank();render();window.scrollTo(0,0)}
+    else if(attr.bid){data.ids=el.checked?keys([...data.ids,attr.bid]):data.ids.filter(id=>id!==attr.bid);sync()}
+    else if(attr.bact==='all'){
+      const visible=list('.bkNum:not([hidden]) input').map(box=>box.dataset.bid);
+      data.ids=el.checked?keys([...data.ids,...visible]):data.ids.filter(id=>!visible.includes(id));sync()
+    }else if(el.id==='bkExclude'){data.exclude=el.checked;sync()}
+    else if(attr.pick!=null||attr.check!=null){
+      const article=el.closest('article'),r=sheet().rows[Number(article.dataset.row)];
+      if(attr.pick!=null)r.pick=[...article.querySelectorAll('[data-pick]:checked')].map(b=>Number(b.dataset.pick));
+      else{
+        r.checks=[...article.querySelectorAll('[data-check]:checked')].map(b=>Number(b.dataset.check));r.reviewed=false;
+        const b=article.querySelector('[data-bact="review"]');b.textContent='점검 완료';b.setAttribute('aria-pressed','false');
+      }
+      update()
+    }
+  });
+  root.addEventListener('submit',e=>{e.preventDefault();generate(find('#bkCustom').valueAsNumber)});
+  root.addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b||b.disabled)return;
+    const {bact:a,bcount,bi,ref}=b.dataset,p=sheet(),i=Number(bi);
+    if(bcount){generate(Number(bcount));return}
+    switch(a){
+      case 'reset':filter=find('#bkSearch').value='';data.ids=[];sync();break;
+      case 'wrong':filter=find('#bkSearch').value='';data.ids=LESSONS.filter(incorrect).map(l=>l.id);sync();break;
+      case 'remove':data.ids=data.ids.filter(id=>id!==ref);sync();find(`[data-bid="${ref}"]`)?.focus();break;
+      case 'peek':case 'enlarge':show(i);break;
+      case 'close':find('dialog').close();break;
+      case 'setup':data.ids=[...p.ids];data.exclude=p.exclude;data.active=-1;saveBank();render();window.scrollTo(0,0);break;
+      case 'again':generate(p.rows.length,p);break;
+      case 'retry':start(p.rows.map(r=>fresh(r.k)),p.ids,p.exclude);break;
+      case 'top':window.scrollTo(0,0);break;
+      case 'paper':case 'answers':printBank(a==='answers');break;
+      case 'swap':{
+        const r=p.rows[i],k=mix(available([base(r.k)],p.exclude,p.rows.map(r=>r.k)))[0];
+        if(!k||p.graded)return;
+        if(choice(pool.get(r.k),r)){
+          if(!confirm('작성한 답은 이전 시험지에 남겨 두고, 이 번호만 바꾼 새 시험지를 만들까요?'))return;
+          const rows=JSON.parse(JSON.stringify(p.rows));rows[i]=fresh(k);start(rows,p.ids,p.exclude);
+        }else{
+          p.rows[i]=fresh(k);
+          find(`[data-row="${i}"]`).outerHTML=article(p,p.rows[i],i);update()
+        }
+        const target=find(`[data-row="${i}"]`);
+        target.scrollIntoView({block:'start'});target.querySelector('[data-bact="swap"]').focus({preventScroll:true});break
+      }
+      case 'grade':case 'submit':{
+        if(p.graded)return;
+        const missing=p.rows.filter(r=>!choice(pool.get(r.k),r)).length;
+        if(missing&&!confirm(`답을 쓰지 않은 ${missing}문항은 미응답으로 남습니다. 채점하고 해설을 볼까요?`))return;
+        p.graded=true;saveBank();render();window.scrollTo(0,0);break
+      }
+      case 'review':{
+        const r=p.rows[i];r.reviewed=!r.reviewed;b.setAttribute('aria-pressed',String(r.reviewed));
+        b.textContent=r.reviewed?'점검 완료 ✓':'점검 완료';update();break
+      }
+    }
+  });
+  return function openBank(){restore();render()};
+})();
+
+
+// Runs inside the lesson controller, sharing its records and audio lifecycle.
+const home=$('#home'),film=$('#introFilm'),media=$('#homeMedia'),soft=matchMedia('(prefers-reduced-motion: reduce)');
+let homeIndex=0,anim=0,flipping=0,graphic=null,raised=false,halt=soft.matches,inSky=false;
+const ray=$('#ray'),ctx=ray.getContext('2d');
+function flare(x,y,k,color){
+ const aura=(w,h,c)=>{ctx.save();ctx.translate(x,y);ctx.scale(w*k,h*k);let g=ctx.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,c);g.addColorStop(1,'transparent');ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2);ctx.restore()};
+ aura(110,96,color+'72');aura(35,35,color);aura(270,4,color);aura(160,1.7,'#ffffff');aura(3,43,'#ffffff');aura(8,8,'white')
+}
+function sparkle(time){
+ const t=time*.001;
+ ctx.clearRect(0,0,1430,934);ctx.globalCompositeOperation='lighter';
+ for(let i=1;i<56;i++){
+  let x=90+Math.abs(Math.sin(i*13.2))*1260,y=55+(31*i%803),r=(i%3)*.6+1;ctx.fillStyle='rgba(119,213,255,'+(.27+.24*Math.sin(i*32+t*1.4))+')';
+  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill()
+ }
+ const arc=(x1,y1,x2,y2,x3,y3,u,col)=>{
+  let at=a=>[x1*(1-a)**2+2*x2*a*(1-a)+x3*a*a,y1*(1-a)**2+2*y2*a*(1-a)+y3*a*a];
+  let [x,y]=at(u),[ax,ay]=at(Math.max(0,u-.55));let g=ctx.createLinearGradient(ax,ay,x,y);
+  g.addColorStop(0,'transparent');g.addColorStop(.68,col+'8c');g.addColorStop(.98,'#c8fdff');g.addColorStop(1,'white');
+  ctx.save();ctx.globalAlpha=Math.min(1,u*6,(1-u)*5);ctx.beginPath();
+  for(let i=0;i<=55;i++)ctx.lineTo(...at(Math.max(0,u-.55+i*.01)));
+  ctx.strokeStyle=g;ctx.shadowColor=col;ctx.shadowBlur=14;ctx.lineWidth=3;ctx.stroke();ctx.lineWidth=1;ctx.stroke();
+  flare(x,y,.71+.26*Math.sin(u*6),col);ctx.restore()
+ };
+ arc(524,721,958,878,1211,401,(t*.203+.31)%1,'#00cdff');
+ arc(796,193,417,207,337,438,(t*.189+.67)%1,'#538dff');
+ flare(566,368,.5+.31*Math.sin(2.45*t),'#00eaff');flare(645,675,.34+.25*Math.sin(t*2.75+1),'#c991ff');
+ if(!halt&&inSky&&!document.hidden&&!media.open&&!home.hidden)anim=requestAnimationFrame(sparkle)
+}
+ray.width=1430;ray.height=934;
+function startLight(){
+ cancelAnimationFrame(anim);
+ if(home.hidden||!inSky||media.open||document.hidden||halt)return;
+ anim=requestAnimationFrame(sparkle)
+}
+function lightBtn(){
+ const b=$('#fxPause');b.innerHTML=icon(halt?'play':'pause');b.title=halt?'빛 효과 재생':'빛 효과 멈추기';b.setAttribute('aria-label',b.title)
+}
+$('#fxPause').onclick=()=>{halt=!halt;lightBtn();startLight()};lightBtn();
+soft.addEventListener?.('change',()=>{halt=soft.matches;lightBtn();startLight()});
+new IntersectionObserver(e=>{inSky=e[0].isIntersecting;startLight()}).observe($('#intro'));
+document.addEventListener('visibilitychange',()=>{if(document.hidden){film.pause();if(flipping)finishFlip()}startLight()});
+function renderHome(){
+ let complete=LESSONS.filter(l=>db[l.id]?.done).length;
+ let last=Number.isInteger(db.last)&&LESSONS[db.last]?db.last:0;
+ homeIndex=last;
+ const prev=db[LESSONS[last].id];
+ let started=complete>0||last!==0||prev?.draft||prev?.picks?.length;
+ $('#hProgress').textContent=complete;$('#home progress').value=complete;
+ $('#hWhere').textContent=started?name(LESSONS[last])+' · '+LESSONS[last].title:'어떤 물체가 자석에 붙을까요?';
+ $('#continue').textContent=started?'이어서 공부하기':'첫 개념부터 시작하기';
+ $('#hTopics').innerHTML=['개념 확인하기','실력 향상하기','융합 사고력 기르기'].map((k,i)=>{
+ const group=LESSONS.filter(l=>l.id[0]==='CPF'[i]),count=group.filter(l=>db[l.id]?.done).length;
+ const target=group.map(l=>{let n=Number(l.id.slice(1)),v=db[l.id],note=v?.done?(v.ok?'완료':'다시 풀기'):'풀기 전';
+ return `<button data-lesson="${l.id}/solo" data-status="${v?.done?(v.ok?'ok':'again'):''}" title="${esc(l.title)} · ${note}" aria-label="${name(l)} · ${esc(l.title)} · ${note}">${n}</button>`}).join('');
+ return `<details><summary><span class="hPic">${icon(['book','pen','plus'][i])}</span>${k}<b>${count?count+' / ':''}${group.length}문항</b></summary><article>${['자석의 성질을 묻는 보기를 고르고 바로 채점합니다.','답의 근거를 쓰고 예시 답안과 비교합니다.','자석 낚시 지문을 읽고 생활 속 문제에 도전합니다.'][i]}<div>${target}</div></article></details>`
+ }).join('')
+}
+function homeMenu(on){$('.hTop').classList.toggle('menu',on);$('#ham').setAttribute('aria-expanded',on)}
+$('#ham').onclick=()=>homeMenu(!$('.hTop').classList.contains('menu'));
+$('#homeLog').onclick=()=>{$('#tally').click()};
+$('#brand').title='메인으로 돌아가기';$('#brand').setAttribute('role','link');$('#brand').tabIndex=0;$('#brand').setAttribute('aria-label','줄기과학 Advisor 홈');
+$('#brand').onclick=()=>showHome('#home',true);$('#brand').onkeydown=e=>{if(e.key==='Enter')$('#brand').click()};
+home.addEventListener('click',e=>{
+ if(!e.target.closest('#ham'))homeMenu(false);
+ const a=e.target.closest('a[href^="#"]'),b=e.target.closest('[data-lesson]'),v=e.target.closest('[data-tab]');
+ if(a){e.preventDefault();if(a.hash==='#bank')openBank(true);else showHome(a.hash,true);return}
+ if(b){const [q,m]=b.dataset.lesson.split('/');switchTo(LESSONS.findIndex(l=>l.id===q),m);return}
+ if(e.target.closest('[data-open-study]'))switchTo(homeIndex,'solo');
+ if(v){
+  const i=+v.dataset.tab;$$('.hTabs button').forEach(el=>el.setAttribute('aria-pressed',el===v));
+  $$('.hExImg img').forEach((el,n)=>el.hidden=i!==n);
+  $('#exLink').dataset.lesson='C08/'+['solo','lab','practice'][i];$('#exLink').textContent=['개념 확인 8번 풀기','판서와 3D 보기','유사문제 풀기'][i]
+ }
+ if(e.target.closest('[data-film]'))openMedia(true)
+});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')homeMenu(false)});
+function bigPage(on){
+ $('.bookLook').classList.toggle('magnify',on);
+ $('#enlarge').textContent=on?'축소':'확대';$('#enlarge').setAttribute('aria-pressed',on);$('.bookLook').scrollTo(0,0)
+}
+$('#enlarge').onclick=()=>bigPage(!$('.bookLook').classList.contains('magnify'));
+function preview(i){
+ bigPage(false);
+ $$('.bookLook img').forEach((el,n)=>el.hidden=i!==n);$$('.pagin button:not(#enlarge)').forEach((el,n)=>el.setAttribute('aria-pressed',i===n))
+}
+function openMedia(isFilm){
+ film.hidden=!isFilm;$('.bookLook').hidden=$('.pagin').hidden=isFilm;
+ if(!isFilm)preview(0);
+ media.showModal();startLight();
+ if(isFilm){if(!film.src)film.src=film.dataset.src;film.currentTime=0;film.play().catch(()=>{})}
+}
+$('#dismiss').onclick=()=>media.close();media.addEventListener('click',e=>{if(e.target===media)media.close()});
+media.onclose=()=>{film.pause();startLight()};
+$('#hPreview').onclick=()=>openMedia(false);$$('.pagin button:not(#enlarge)').forEach((el,i)=>el.onclick=()=>preview(i));
+function finishFlip(){
+ cancelAnimationFrame(flipping);flipping=0;
+ $('#flip').disabled=$('#modelFlip').disabled=false;$('#flip span').textContent=raised?'고리 되돌리기':'위쪽 고리 뒤집기';
+ $('#finding').textContent=raised?'N극과 N극이 서로 밀어내어 위쪽 고리가 뜹니다.':'N극과 S극이 서로 끌어당겨 두 고리가 붙습니다.';
+ if(graphic&&!graphic.cv.hidden&&!graphic.cv.getContext('webgl2').isContextLost())graphic.draw(raised?1:0,.03);
+ else {if(graphic)graphic.cv.hidden=true;$$('#modelFlip img').forEach((el,i)=>el.hidden=Number(raised)!==i)}
+}
+$('#flip').onclick=$('#modelFlip').onclick=()=>{
+ raised=!raised;
+ if(!graphic&&!soft.matches){
+  try{graphic=createRings(946,914)}catch{}
+  if(graphic){$$('#modelFlip img').forEach(el=>el.hidden=true);$('#modelFlip').append(graphic.cv);graphic.cv.addEventListener('webglcontextlost',()=>{finishFlip()})}
+ }
+ if(!graphic||soft.matches||graphic.cv.hidden){finishFlip();return}
+ $('#flip').disabled=$('#modelFlip').disabled=true;$('#finding').textContent='마주 보는 두 면의 색을 관찰하세요.';
+ const began=performance.now();
+ function tick(now){const u=(now-began)/1850;
+  if(u>=(raised?1.33:1)){finishFlip();return}
+  graphic.draw(raised?u:1-u,.03);flipping=requestAnimationFrame(tick)
+ }flipping=requestAnimationFrame(tick)
+};
+function exitHome(){
+ if(home.hidden){$('#mast').hidden=$('#classroom').hidden=false;return;}
+ if(media.open)media.close();film.pause();cancelAnimationFrame(anim);if(flipping)finishFlip();
+ home.hidden=true;$('#mast').hidden=$('#classroom').hidden=false;homeMenu(false)
+}
+function leaveBank(){
+ $('#bank').hidden=true;$('#toSolo').hidden=true;$('#showQR').hidden=false;document.body.classList.remove('inBank')
+}
+function openBank(push=false){
+ if(push&&location.hash!=='#bank')history.pushState(null,'','#bank');
+ exitHome();stop();deact?.();deact=null;$('#video').replaceChildren();$('#practice').replaceChildren();
+ mode='bank';document.body.classList.remove('labMode','doing','inPractice');document.body.classList.add('inBank');
+ $('#classroom').hidden=$('#showQR').hidden=true;$('#mast').hidden=$('#bank').hidden=$('#toSolo').hidden=false;
+ mountBank();window.scrollTo(0,0);
+}
+$('#bankLink').onclick=()=>openBank(true);
+$('#toSolo').onclick=()=>{history.pushState(null,'','#'+LESSONS[index].id+'/solo');switchTo(index,'solo')};
+function showHome(tag,change=false){
+ leaveBank();
+ const enter=home.hidden;
+ if(change)history.pushState(null,'',tag);
+ if(enter){
+ stop();deact?.();deact=null;$('#video').replaceChildren();$('#practice').replaceChildren();
+ document.body.classList.remove('labMode','doing','inPractice');$('#mast').hidden=$('#classroom').hidden=true;
+ home.hidden=false;renderHome();startLight()
+ }
+ const el=['#start','#advisor','#try','#bookInfo'].includes(tag)?$(tag):home;
+ if(el===home)window.scrollTo(0,0);else el.scrollIntoView({behavior:enter||soft.matches?'instant':'smooth',block:'start'});
+}
+let restoreRoute=false;
+function visit(){
+ const [id,m]=location.hash.slice(1).split('/'),i=LESSONS.findIndex(l=>l.id===id);
+ restoreRoute=true;
+ if($('#zoom').open)$('#zoom').close();
+ if(id==='bank')openBank();else if(i>=0)switchTo(i,['solo','lab','practice','video','explore','clip'].includes(m)?m:'solo');
+ else showHome(location.hash);
+ restoreRoute=false
+}
+window.addEventListener('popstate',visit);visit();
+document.fonts.ready.then(()=>{if(mode==='lab'&&lab){lab.load(lesson.scene);render(pos)}})
+})();
