@@ -4,7 +4,7 @@
 
 ## 강의와 문제은행
 
-교재 125문항과 유사문제 828문항을 강별로 공부할 수 있습니다.
+교재 144문항과 유사문제 954문항을 강별로 공부할 수 있습니다.
 
 | 수업 | 교재 문제 | 유사문제 | 직접 실험 |
 | --- | ---: | ---: | --- |
@@ -15,6 +15,7 @@
 | [5강 흐르는 물의 작용](https://docssam1.github.io/anssaem-julgi-science-advisor/#5/start) | 19 | [126문항](https://docssam1.github.io/anssaem-julgi-science-advisor/#5/bank) | [하나씩 바꾸는 비교 실험](https://docssam1.github.io/anssaem-julgi-science-advisor/#5/C03/explore) |
 | [6강 화산과 지진](https://docssam1.github.io/anssaem-julgi-science-advisor/#6/start) | 18 | [119문항](https://docssam1.github.io/anssaem-julgi-science-advisor/#6/bank) | [화산재와 마을의 변화](https://docssam1.github.io/anssaem-julgi-science-advisor/#6/C09/explore) |
 | [7강 균류와 원생생물](https://docssam1.github.io/anssaem-julgi-science-advisor/#7/start) | 18 | [119문항](https://docssam1.github.io/anssaem-julgi-science-advisor/#7/bank) | [버섯과 곰팡이의 겉모습](https://docssam1.github.io/anssaem-julgi-science-advisor/#7/C03/explore) |
+| [8강 세균, 생물과 우리 생활](https://docssam1.github.io/anssaem-julgi-science-advisor/#8/start) | 19 | [126문항](https://docssam1.github.io/anssaem-julgi-science-advisor/#8/bank) | [보이는 것과 추측한 것 구별하기](https://docssam1.github.io/anssaem-julgi-science-advisor/#8/C02/explore) |
 
 [2강 개념 수업](https://docssam1.github.io/anssaem-julgi-science-advisor/#2/concept/K01)에서 안쌤의 설명을 듣고 마주 보는 극, 고리 자석 탑, 나침반, 지구, 자기화, 생활용품과 캡슐 내시경의 원리를 살펴봅니다. 짧은 확인 문제를 풀고 연결된 교재 문제로 이동할 수 있습니다. [개념 노트 8쪽](https://docssam1.github.io/anssaem-julgi-science-advisor/handouts/concepts-2.pdf)의 QR로 수업을 다시 열 수 있습니다.
 
@@ -73,6 +74,18 @@
 교재 94쪽의 [유글레나 관찰](https://m.site.naver.com/1BNDm)과 [활용 사례](https://m.site.naver.com/1BxnS), 95쪽의 [생물 연료](https://m.site.naver.com/1BQrd)를 연결했습니다. 융합 1번은 지문을 읽고 생물의 다른 이름을 입력하면 바로 채점됩니다.
 
 해캄이나 미역의 분류는 교재에서 사용한 초등 과학 기준을 따릅니다. 생물 연료의 장점을 비교할 때는 원료를 얻는 과정까지 포함해 배출량이 달라진다는 [미국 에너지정보청의 설명](https://www.eia.gov/Energyexplained/biofuels/biofuels-and-the-environment.php)을 반영했습니다.
+
+### 8강 세균, 생물과 우리 생활
+
+[개념 수업](https://docssam1.github.io/anssaem-julgi-science-advisor/#8/concept/K01) · [개념 노트 PDF](https://docssam1.github.io/anssaem-julgi-science-advisor/handouts/concepts-8.pdf) · [교재 문제](https://docssam1.github.io/anssaem-julgi-science-advisor/#8/C01/solo) · [판서와 3D](https://docssam1.github.io/anssaem-julgi-science-advisor/#8/C01/lab)
+
+세균을 확대한 모습에서 모양을 구별하고 우리 주변 어디에서 세균을 찾을 수 있는지 알아봅니다. 생물의 특징과 의약품이나 생활용품의 쓰임을 짝짓고, 한 가지 예로 전체를 판단해도 될지 생각합니다.
+
+[세균의 생김새](https://docssam1.github.io/anssaem-julgi-science-advisor/#8/concept/K01)에서 개념 확인을 누르고 7강과 8강의 그림을 세 무리로 구분합니다. [생명과학과 생활용품](https://docssam1.github.io/anssaem-julgi-science-advisor/#8/concept/K07)에서는 빨대나 가방처럼 우리 주변에서 쓰는 물건과 관련된 생물을 찾습니다. 두 활동에서 틀린 그림만 골라 다시 풀 수 있습니다.
+
+[교재 101쪽 9번](https://docssam1.github.io/anssaem-julgi-science-advisor/#8/C09/solo)은 97~98쪽에 나온 발효 식품을 기준으로 채점합니다. 초콜릿 원료인 카카오콩도 발효를 거칠 수 있어 [국제코코아기구의 설명](https://www.icco.org/faq/)을 반영했습니다. 식품을 보관하는 이유와 손 씻기 설명은 [식품 안전 안내](https://www.foodsafety.gov/keep-food-safe/4-steps-to-food-safety)와 [미국 질병통제예방센터의 손 씻기 자료](https://www.cdc.gov/clean-hands/about/index.html)를 참고했습니다.
+
+[104쪽 지문](https://docssam1.github.io/anssaem-julgi-science-advisor/#8/F02/solo)의 QR을 누르면 교재에서 소개한 과학사 영상이 열립니다. 교재의 생물량 비교에는 [지구 생물량 연구](https://pmc.ncbi.nlm.nih.gov/articles/PMC6016768/)를 바탕으로 읽기 도움말을 덧붙였습니다. 생물이 지닌 탄소량으로는 식물의 비중이 가장 큽니다.
 
 ## 공부하는 방법
 

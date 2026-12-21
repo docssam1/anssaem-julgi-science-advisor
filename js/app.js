@@ -457,7 +457,13 @@ function zoom(title,content){hush();pauseGuide?.();
   zone.querySelectorAll('.qrHot').forEach(i=>i.remove());
   if(zone.querySelector('img.paperimg')){
    const id=title.includes('읽기 자료')?'reading':title.includes('쪽 전체')?'page'+lesson.page:lesson.id;
-   mountPageQR(zone,id,dlg)
+   mountPageQR(zone,id,dlg);
+   if(unitNo===8&&(id==='reading'||id==='page104')){
+    const note=document.createElement('aside');
+    note.className='massNote';
+    note.innerHTML=`<b>104쪽을 읽을 때</b> 세균은 수가 많아도 전체 양이 가장 큰 것은 아닙니다. 생물의 몸에 들어 있는 탄소의 양으로 비교하면 지구에서는 식물이 가장 큰 비중을 차지합니다. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC6016768/" target="_blank" rel="noopener noreferrer">연구 자료 ↗</a>`;
+    zone.before(note)
+   }
   }
  }else if(hasQR()&&(title===readAt()+'쪽 · 읽기 자료'||title===readAt()+'쪽 전체')){
  const spot=document.createElement('button');spot.className='qrHot';spot.title='교재 QR 영상 열기';spot.setAttribute('aria-label',spot.title);
@@ -568,7 +574,7 @@ function openConcept(book=null){
    if(sequence){
     const [m,pick]=sequence[k],scene='u'+unitNo+'-'+m;
     try{if(priorModel!==scene)coachModel?.load(scene);priorModel=scene}catch{coachModel=null}
-    if(coachModel===null)model.innerHTML=`<img alt="${esc(book?book.notes[k]:topic)}" src="${DATA.observations[m+'-'+pick]}">`;
+    if(coachModel===null)model.innerHTML=`<img alt="${esc(book?book.notes[k]:topic)}" src="${pick==null?DATA.still[m+'-0']:DATA.observations[m+'-'+pick]}">`;
    }
    if(book){
     $('#cNotes').innerHTML=icon('pen')+'<span>'+[...book.notes[k]].map((a,j)=>`<span class="letter" style="--delay:${j*.07}s">${esc(a)}</span>`).join('')+'</span>';
@@ -1633,7 +1639,106 @@ function openBench7(){
  reflectVoice()
 }
 
-const benches=[null,openBench,openBench2,openBench3,openBench4,openBench5,openBench6,openBench7];
+function openBench8(){
+ const host=$('#model'), panel=$('#workbench'), id=lesson.id;
+ const [title,options,reports]=DATA.field2[id], reduced=matchMedia('(prefers-reduced-motion: reduce)');
+ const renderText=s=>s;
+ const key=i=>'do-'+id+'-'+i;
+ const initial='무엇이 보일까요? 관찰하고 싶은 모습을 골라 보세요.';
+ let raf=0,pick=-1,closed=false,seen=new Set();
+ $('#lab').classList.remove('finished');
+ panel.innerHTML=`<div class="benchHead row between"><h2>${esc(title)}</h2><button class="small" data-reset>처음부터</button></div>
+ <div class="choose" role="group" aria-label="관찰 장면">${options.map((opt,i)=>`<button data-pick="${i}" aria-pressed="false">${esc(opt)}</button>`).join('')}</div>
+ <div class="u8Time" hidden>
+   <label for="u8TimeControl">장면 살펴보기</label><span>처음</span>
+   <input type="range" id="u8TimeControl" min="0" max="3" step=".03" value="0" aria-valuetext="처음"><span>끝</span>
+ </div>
+ <div class="discovery"><p aria-live="polite" aria-atomic="true">${initial}</p><button class="listen" data-label="다시 듣기" hidden>다시 듣기</button></div>
+ <div class="benchTail"><button data-back>문제로 돌아가기</button><button data-more>유사문제 풀기 ›</button></div>`;
+ const find=q=>panel.querySelector(q), buttons=panel.querySelectorAll('[data-pick]'), listen=find('.listen'), report=find('.discovery p');
+ const slider=find('#u8TimeControl'),strip=find('.u8Time');
+ function movable(){return true}
+ function progress(t){
+  slider.value=t;
+  slider.style.setProperty('--stage',t*100/3+'%');
+  slider.setAttribute('aria-valuetext',t<.045?'처음':t>2.955?'끝':Math.round(100*t/3)+'%')
+ }
+ slider.oninput=()=>{
+  if(!lab||pick<0||closed)return;
+  cancelAnimationFrame(raf);
+  const t=slider.valueAsNumber;
+  try{lab.frame(t,pick)}catch(e){console.warn(e.message);loseContext();return}
+  progress(t);
+  if(!listen.dataset.listen)result()
+ };
+ function updateTag(){
+  $('.stage-tag').textContent=lab?'직접 관찰 · 3D':'직접 관찰 · 관찰 그림';
+  $('#viewReset').hidden=!lab;
+  strip.hidden=!lab||pick<0||!movable(pick);
+  host.setAttribute('aria-label',title+' · '+(pick<0?'관찰 모형':options[pick]));
+ }
+ function still(){
+  const img=new Image();
+  img.alt=title+' · '+(pick<0?'시작':options[pick]);
+  img.dataset.still=id+'-'+(pick<0?'initial':pick);
+  img.src=(pick<0?DATA.still?.[id+'-0']:DATA.observations?.[id+'-'+pick])||DATA.observations[id+'-0'];
+  host.replaceChildren(img)
+ }
+ function result(){
+  report.innerHTML='<b>관찰</b> '+esc(renderText(reports[pick]));
+  listen.hidden=!DATA.voice?.[key(pick)];listen.dataset.listen=key(pick);reflectVoice();
+  seen.add(pick);
+  buttons.forEach((b,i)=>{if(seen.has(i))b.title=renderText(reports[i])})
+ }
+ function loseContext(e){
+  e?.preventDefault();cancelAnimationFrame(raf);
+  lab=null;updateTag();still();if(pick>=0)result()
+ }
+ try{if(lab===undefined)lab=createLab(host);lab?.load('u8-'+id)}catch(e){console.warn(e.message);lab=null}
+ const canvas=host.querySelector('canvas');
+ canvas?.addEventListener('webglcontextlost',loseContext);
+ if(!lab)still();updateTag();
+ function choose(i){
+  cancelAnimationFrame(raf);pick=i;updateTag();
+  buttons.forEach((b,k)=>b.setAttribute('aria-pressed',k===i?'true':'false'));
+  listen.hidden=true;delete listen.dataset.listen;
+  report.innerHTML='<b>관찰 중</b> '+esc(options[i]);
+  talk(key(i),true);
+  if(!lab){still();result();return}
+  const begin=performance.now();
+  function tick(now){
+   if(closed)return;
+   const t=reduced.matches||!movable(i)?3:Math.max(0,Math.min(3,(now-begin)/935));
+   try{lab.frame(t,i);progress(t)}catch(e){console.warn(e.message);loseContext();return}
+   if(t<3)raf=requestAnimationFrame(tick);else result()
+  }
+  tick(begin)
+ }
+ buttons.forEach((b,i)=>b.onclick=()=>choose(i));
+ listen.onclick=()=>{if(pick>=0)talk(key(pick))};
+ $('#benchMute').onclick=()=>{
+  hush();muted=!muted;sound();save();reflectVoice();
+  if(!muted&&pick>=0)talk(key(pick))
+ };
+ $('#viewReset').onclick=()=>lab?.reset();
+ find('[data-reset]').onclick=()=>{
+  cancelAnimationFrame(raf);hush();pick=-1;seen.clear();updateTag();
+  progress(0);
+  buttons.forEach(b=>{b.setAttribute('aria-pressed','false');b.removeAttribute('title')});
+  listen.hidden=true;delete listen.dataset.listen;report.textContent=initial;
+  if(lab){lab.reset();lab.frame(0,null)}else still()
+ };
+ find('[data-back]').onclick=()=>switchTo(index,'solo');
+ find('[data-more]').onclick=()=>switchTo(index,'practice');
+ deact=()=>{
+  closed=true;cancelAnimationFrame(raf);hush();
+  canvas?.removeEventListener('webglcontextlost',loseContext);
+  panel.replaceChildren()
+ };
+ reflectVoice()
+}
+
+const benches=[null,openBench,openBench2,openBench3,openBench4,openBench5,openBench6,openBench7,openBench8];
 
 // The 4-1 Science Lab recording sheet provides the vessel geometry and initial marks.
 function compareWater(){
@@ -1799,6 +1904,75 @@ function compareRice(){
  }
  lens.hidden=false;select(0)
 }
+// Sort illustrations from both lessons. Results belong to this activity, not the workbook.
+function prepareFamilies(topic){
+ const el=$('#familyGuide');
+ if(!el)return;
+ const {plates,sets}=unit.info.families,[title,task,items]=sets[topic];
+ const $f=s=>el.querySelector(s);
+ el.innerHTML=`<div class="familyHead"><span></span><b></b></div>
+ <figure><img alt=""><figcaption></figcaption></figure>
+ <div class="familyTrays">${plates.map(([name,art],i)=>`<button type="button" data-family="${i}" aria-label="${name}"><span aria-hidden="true">${art}</span></button>`).join('')}</div>
+ <output aria-live="polite" aria-atomic="true"></output>
+ <div class="familySend"><button type="button" class="small" data-advance hidden></button></div>`;
+ const slots=Array.from(el.querySelectorAll('[data-family]')),image=$f('img'),out=$f('output'),advance=$f('[data-advance]');
+ let deck=[],pending=[],index,first,chosen,done=[],retry;
+ function row(){
+  first=true;chosen=false;
+  const [name,,nr,id]=items[deck[index]];
+  $f('.familyHead b').textContent=(retry?'다시 풀기 · ':'')+(index+1)+' / '+deck.length;
+  $f('.familyHead span').textContent=task;
+  image.src=VOLUMES[nr].data.observations[id];
+  image.alt=name+' 모형';image.className=nr===8?(topic==='K01'?'leftSpecimen':'materials'):'whole';
+  $f('figcaption').textContent=name;
+  advance.hidden=true;
+  slots.forEach(b=>{b.disabled=false;delete b.dataset.judge});
+  out.textContent='그림에 맞는 무리를 누르세요.';out.dataset.correct='';
+ }
+ function round(repeat){
+  retry=repeat;
+  deck=repeat?pending.slice():items.map((_,i)=>i);
+  if(!repeat){
+   done=[];
+   for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]]}
+  }else done=done.filter(i=>!pending.includes(i));
+  pending=[];index=0;render();row()
+ }
+ function render(){
+  slots.forEach((b,n)=>{
+   const placed=done.map(i=>items[i]).filter(x=>x[1]===n).map(x=>x[0]);
+   b.querySelectorAll('[data-slot]').forEach((t,j)=>{t.textContent=placed[j]||'·';t.setAttribute('font-size',placed[j]?.length>6?23:26)});
+   b.setAttribute('aria-label',[plates[n][0],...placed].join(' · '))
+  })
+ }
+ slots.forEach((b,j)=>{b.onclick=()=>{
+  if(chosen)return;
+  const i=deck[index],[name,answer,,,why]=items[i];
+  if(j!==answer){
+   if(first)pending.push(i);
+   first=false;b.dataset.judge='retry';out.dataset.correct='no';
+   out.textContent=plates[j][0]+'에 놓기 전에 다시 생각해 볼까요? '+why;
+   return
+  }
+  chosen=true;done.push(i);render();b.dataset.judge='yes';
+  slots.forEach(s=>s.disabled=true);out.dataset.correct='yes';
+  out.textContent='맞습니다. '+why;
+  const end=index===deck.length-1;
+  if(end){
+   $f('.familyHead b').textContent='완성';
+   $f('.familyHead span').textContent=pending.length?'한 번 더 연습할 그림 '+pending.length+'개':'세 무리를 모두 찾았습니다!';
+  }
+  advance.hidden=false;
+  advance.textContent=!end?'다음 그림 →':pending.length?'틀린 그림만 다시 풀기':'섞어서 다시 풀기';
+  advance.focus({preventScroll:true})
+ }});
+ advance.onclick=()=>{
+  if(index+1===deck.length)round(!!pending.length);
+  else{index++;row()}
+  slots[0].focus({preventScroll:true})
+ };
+ round(false)
+}
 // Read or play the chapter first. Its three demonstrations share the same model and timeline as the direct experiments.
 let courseAt=0, quizChoice=-1;
 function leaveCourse(){
@@ -1861,6 +2035,7 @@ function openRecap(ch){
    <h2>${ch.title}</h2><div class="kDiary">${ch.notes.map((s,i)=>`<button data-part="${i}" title="이 장면 다시 보기"><img alt="" src="${DATA.observations[ch.models[i].join('-')]}"><span>${s}</span></button>`).join('')}</div>
    <p class="kDef"><b>${ch.term}</b> ${ch.definition}</p>
    ${unitNo===5&&ch.art?`<details class="kMore kIllustration"><summary>${ch.art[2]}</summary><figure id="riverGuide"><div class="riverMap">${ch.art[0]}${ch.art[1].map(t=>`<button type="button" aria-pressed="false">${t}</button>`).join('')}</div><figcaption><output aria-live="polite"></output></figcaption></figure></details>`:ch.art?`<details class="kMore kIllustration"><summary>${ch.art[2]||['그림으로 힘의 방향 비교하기','탑의 높이와 간격 재기','나침반 바늘의 두 끝 구분하기','주변에 자석이 있다면?'][courseAt]}</summary><figure>${ch.art[0]}<figcaption>${ch.art[1]}</figcaption></figure></details>`:''}
+   ${unit.info?.families?.sets?.[ch.id]?`<details class="kMore familyMore"><summary>${unit.info.families.sets[ch.id][0]}</summary><div id="familyGuide"></div></details>`:''}
    ${unit.info?.rice&&ch.id==='K02'?`<details class="kMore"><summary>사진 돋보기로 쌀알 관찰하기</summary>
     <div id="riceGuide">
      <p>사진에서 궁금한 부분을 누르거나 방향키로 돋보기를 움직이세요.</p>
@@ -1903,7 +2078,7 @@ function openRecap(ch){
     <div class="kLinks"><small>이 개념으로 풀 수 있는 교재 문제</small>
     ${related.map(l=>`<button data-related="${l.id}"><span>${name(l)}</span><small>${l.page}쪽　›</small></button>`).join('')}</div>
    </div></section>`;
- compareWater();compareCover();exploreRiver();compareCrystals();compareRice();
+ compareWater();compareCover();exploreRiver();compareCrystals();compareRice();prepareFamilies(ch.id);
  quiz.onclick=e=>{
    const el=e.target.closest('button');if(!el)return;
    const {part,try:k,related:id}=el.dataset;

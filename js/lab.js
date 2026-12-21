@@ -3006,6 +3006,783 @@ if(id.startsWith('u7-')){
  }
 } else
 
+if(id.startsWith('u8-')){
+ root.children.forEach(c=>c.visible=false);
+ const q=id.slice(3),min=Math.min,max=Math.max,abs=Math.abs,exp=Math.exp,round=Math.round,sqrt=Math.sqrt,
+   N=(n,f)=>Array.from({length:n},(_,j)=>f(j)),cl=x=>min(1,max(0,x)),lerp=(a,b,t)=>a+(b-a)*t,
+   frac=x=>x-Math.floor(x),rnd=x=>frac(sin(123.41*x+963.44)*17331.412),
+   V=(x,y,z)=>new T.Vector3(x,y,z),tau=2*pi,ink5=0x194662,orange=0xf69c2b,cream=0xffedc3,snow=0xf4ffff,
+   blue5=0x167aa4,emerald=0x007e65,dark='#183e55',jade='#006859',rust='#974522',indigo='#19568e';
+ const palette=new Map, col=c=>{if(!palette.has(c))palette.set(c,new T.Color(c));return palette.get(c)};
+ const cyl=(p,x,y,z,r,len,c,n=28)=>cylinder(p,x,y,z,r,r,len,c,n);
+ const globe=(p,x,y,z,a,b,d,m)=>{const o=mesh(p,new T.SphereGeometry(1,18,12),m,x,y,z);o.scale.set(a,b,d);return o};
+ const hoop=(p,x,y,z,r,d,m)=>{const o=ring(p,x,y,z,r,d,m);o.rotation.x=h;return o};
+ const top=(p,x,y,z,w,l,m)=>{const o=mesh(p,new T.PlaneGeometry(w,l),m,x,y,z);o.rotation.x=-h;return o};
+ const matWater=(c=0x259ac2,a=1)=>new T.MeshPhysicalMaterial({color:c,roughness:.19,metalness:.08,clearcoat:.74,clearcoatRoughness:.14,side:T.DoubleSide,...(a<1?{transparent:true,depthWrite:false,opacity:a}:{})});
+ const dry=plain(0xc08a51,0,.86),steel5=plain(0x95b8c4,.45,.28),chalk=plain(0xe8f0ed,.02,.48),beam5=plain(0x38566a,.23,.34);
+ // One draw per material for all the small details, stable for every view.
+ function batch(p,type,count,mat=plain(white,.02,.79)){
+  const o=add(p,new T.InstancedMesh(type,mat,count)),d=new T.Object3D();
+  o.frustumCulled=false;o.count=0;o.instanceMatrix.setUsage(T.DynamicDrawUsage);
+  o.begin=()=>o.count=0;
+  o.put=(x,y,z,a,b,c,color,rot=0,roll=0)=>{
+    if(o.count>=count)return;
+    d.position.set(x,y,z);d.scale.set(a,b,c);d.rotation.set(0,rot,roll,'YXZ');d.updateMatrix();
+    o.setMatrixAt(o.count,d.matrix);o.setColorAt(o.count,col(color));o.count++
+  };
+  o.end=()=>{o.instanceMatrix.needsUpdate=true;if(o.instanceColor)o.instanceColor.needsUpdate=true};
+  return o
+ }
+ const grains=(p,n,detail=0,m)=>batch(p,new T.IcosahedronGeometry(1,detail),n,m);
+ const plainDots=(p,n)=>grains(p,n,0,new T.MeshBasicMaterial({color:0xffffff}));
+ function arrow(p,a,b,c=0xffaa22,r=.05){
+  const A=V(...a),D=V(...b).sub(A),l=D.length(),g=group(...a,p),s=min(.32,l*.37);
+  g.quaternion.setFromUnitVectors(V(0,1,0),D.normalize());
+  cyl(g,0,(l-s)/2,0,r,l-s,c,12);cylinder(g,0,l-s/2,0,.002,r*2.88,s,c,18);return g
+ }
+ let pitch=.66,cy=.98;angle=0;
+ function lens(a,y){pitch=a;cy=y;camera(a,y)}
+ const hud=group();
+ function card(rows,x=0,y=2.42,c=dark,size=.51){
+  const a=rows.map((s,i)=>label(s,x,cy+y*cos(pitch),-y*sin(pitch),hud,size,Array.isArray(c)?c[i]:c));
+  return i=>a.forEach((v,j)=>v.visible=j===i)
+ }
+ function pin(p,s,x,y,z,c=dark,off=.58,sz=.5){
+  const g=group(x,y,z,p);
+  line(g,[0,0,0],[0,off,0],cream,.024);globe(g,0,0,0,.076,.076,.076,orange);label(s,0,off+.177,0,g,sz,c);return g
+ }
+ lens(.14,2.17);
+ const ink7=plain(0x122f44,.31,.24), aqua=0x169789, deep7=0x094465, lensBlue=matWater(0x178fb0),
+ wood=plain(0x8c4d29,0,.75),kelp=0x467b36, gold7=0xf7a937, milk=0xfcf3db;
+ const center=(p=root,x=0,y=2.15,z=0)=>group(x,y,z,p);
+ const isolate=(arr,k)=>arr.forEach((a,i)=>a.visible=k===i);
+ const glow=(c,a=.4)=>plain(c,.06,.24,{transparent:true,opacity:a,depthWrite:false,side:T.DoubleSide});
+ function plinth(p,x=0,y=.055,z=0,w=3.74,d=2.32){
+  const g=group(x,y,z,p);
+  box(g,0,0,0,w,.21,d,chalk,.09);box(g,0,-.111,0,w-.13,.157,d-.12,steel5,.064);
+  shadow(0,0,w*1.25,d*1.28,-.204,g);shadow(0,0,w*.89,d*.86,.109,g);return g
+ }
+ // Field aperture and curved fibers, adapted from docssam1/lete-on science-lab/scenes/specimens-mold.js
+ // lines 98-116, blob 96aa6213d370c30cbf678dc5c33069ac447c0d22. Each model is a fixed illustration.
+ function disc(p,x=0,y=2.14,z=0,r=1.94,shade=0xf2efd7){
+  const g=group(x,y,z,p);g.rotation.x=-pitch;
+  mesh(g,new T.CircleGeometry(r,72),plain(shade,0,.94,{side:T.DoubleSide}),0,0,-.033);
+  ring(g,0,0,0,r+.033,.083,ink7);ring(g,0,0,.07,r+.042,.026,steel5);return g
+ }
+ const tube=(p,pts,r,c,n=24)=>mesh(p,new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(v=>V(...v))),n,r,7),c,0,0,0);
+ const lobe=(p,x,y,z,r,mat)=>globe(p,x,y,z,r,r,r,mat);
+ function branch(p,x,y,z,a=1,c=0x927536,count=14,d=1){
+   for(let i=0;i<count;i++){
+    let u=(2*i/(count-1)-1),j=7.26*i,k=.6+.4*rnd(j+3),pts=N(7,n=>{
+      const t=n/6,v=a*u*t*k;
+      return [x+v+.044*sin(18*t+j),y-d*t*(.64+rnd(j+2)*.39)*(1-.45*abs(u)),z+.22*cos(3*t+j)]
+    });tube(p,pts,.022,c,13);if(i%2)tube(p,[pts[3],pts[4].map((u,m)=>u+(m===0?.104:0)),pts[5].map((u,m)=>u+(m===0?.284:0))],.012,c,8);
+   }
+ }
+ function point(p,x,y,z,s,x1,y1,c=indigo){
+  const g=group(0,0,0,p);
+  line(g,[x,y,z],[x1,y1,.85],c===rust?0xdd652e:0x2373a8,.026);
+  lobe(g,x,y,z,.102,gold7);label(s,x1,y1,.85,g,.49,c);return g
+ }
+ // Enlarged cap, stalk and ring based on docssam1/anssaem-science-advisor lab3d.js
+ // micro, lines 429-444, blob 04f39b080c7befc1e23b2c1081eae0a44bad672d.
+ function mushroom(p,x=0,y=2,z=0,s=1){
+  const g=group(x,y,z,p);g.scale.setScalar(s);
+  const coat=texture(448,192,c=>{
+   let a=c.createLinearGradient(0,0,0,192);a.addColorStop(0,'#64311e');a.addColorStop(.65,'#a5572d');a.addColorStop(1,'#c48c56');c.fillStyle=a;c.fillRect(0,0,448,192);
+   for(let i=0;i<2600;i++){c.fillStyle=i%2?'#ffd09168':'#6f341d66';c.fillRect(448*rnd(i),192*rnd(i+8),.6+1.2*rnd(i+3),1+2.3*rnd(i+7))}
+  });
+  const cap=mesh(g,new T.SphereGeometry(1.478,58,23,0,tau,0,h+.04),plain(white,0,.51,{map:coat,side:T.DoubleSide}),0,.53,0);cap.scale.y=.69;
+  const body=mesh(g,new T.LatheGeometry([[.008,-1.61],[.316,-1.59],[.351,-1.4],[.26,-.92],[.243,.24],[.301,.482],[.51,.546]].map(v=>new T.Vector2(...v)),36),plain(0xf1d7ae,0,.59,{side:T.DoubleSide}),0,0,0);
+  globe(g,0,.495,0,1.456,.102,1.456,plain(0xc9885f,0,.64));
+  const ribs=batch(g,new T.SphereGeometry(1,10,8),88);
+  N(88,i=>{let a=i*tau/88,r=i%2?.915:.829;
+    ribs.put(r*sin(a),.411+.032*(i%2),r*cos(a),.024,i%2?.074:.13,i%2?.492:.595,i%2?0xf1bf89:0xffdeb2,a)
+  });ribs.end();
+  hoop(g,0,.49,0,1.441,.043,0xb4774a);
+  const flecks=grains(g,94,0);
+  N(94,i=>{let a=tau*rnd(i+11),b=1.37*sqrt(rnd(i+57)),r=1.48*sin(b),w=.018+.04*rnd(i+77);
+    flecks.put(r*cos(a),.533+1.024*cos(b),r*sin(a),w,.021,w,0xe3ae6e,a)
+  });flecks.end();return g
+ }
+ function mold(p,x=0,y=2,z=0,s=1){
+  const g=group(x,y,z,p);g.scale.setScalar(s);
+  const fiber=plain(0xa5855b,0,.65),cap=plain(0x372d43,.02,.51);
+  N(14,i=>{
+    const y=-.93+.414*rnd(i+41),w=sqrt(3.3-y*y);
+    tube(g,N(7,j=>[-w+.326*w*j,y+.14*sin(j*1.1+i),.15+.084*sin(j+1.71*i)]),.021,i%2?0xc6a365:0xa17250,22)
+  });
+  const dots=grains(g,430,0);
+  N(5,i=>{
+   const x=(i-2)*.586,y=[.73,1.26,.568,1.13,.44][i],z=.27+.118*sin(2*i),r=.205+.082*rnd(i+9);
+   tube(g,[[x*.856,-.63,z],[x-.166+.17*sin(i),-.121,z-.05],[x,y-.04,z]],.041,fiber);
+   lobe(g,x,y,z,r,cap);
+   N(81,j=>{const a=j*2.4,b=Math.acos(1-2*(j+.5)/81),R=.984*r;
+    dots.put(x+R*sin(b)*cos(a),y+R*cos(b),z+R*sin(b)*sin(a),.038,.038,.038,j%3?0x382a33:0x775553)
+   });if(i%2)branch(g,x*.856,-.73,z,.55,0x986b4a,8,.69)
+  });dots.end();return g
+ }
+
+ // Adapt the Advisor micro group and its radial hairs. Use elliptical bodies, visible contents and moving silhouettes.
+ function creature(p,kind,x=0,y=2.14,z=.668,size=1){
+   const g=group(x,y,z,p),ciliate=kind==='shoe',ameba=kind==='amoeba',euglena=kind==='eye';
+   g.scale.setScalar(size);const skin=glow(euglena?0x98c548:ameba?0xa99bd1:0x65c9d0,euglena?.341:.271);
+   const outer=new T.SphereGeometry(1,80,26),src=outer.attributes.position.array.slice(),pos=outer.attributes.position;
+   const dims=(x,y,z,u)=>{
+     if(ameba){const a=Math.atan2(y,x),r=1.24+.234*sin(5*a+u*4)+.202*cos(7*a-u*6)+.103*sin(9*a+u*7);return [x*r+.144*sin(5*u),y*r,.51*z]}
+     if(euglena)return [1.896*x,.605*y*(1+.563*x)+.244*x*x,.49*z*(1+.495*x)];
+     return [x*1.959,y*(.817+.121*x)-.156*x*x+.147*exp(-((x-.267)**2)*19)*Math.max(0,-y),z*.643]
+   };
+   const shell=mesh(g,outer,skin,0,0,0);
+   function shape(u){for(let i=0;i<pos.count;i++)pos.setXYZ(i,...dims(...src.subarray(i*3,i*3+3),u));pos.needsUpdate=true;outer.computeVertexNormals()}
+   shape(0);
+   const starlight=grains(g,175,1),veins=[0x946d88,0xdfb26e,0x359080,0x397091];
+   N(175,i=>{
+     const x=rnd(6+i)*1.82-.91,y=(rnd(i+13)*1.72-.86)*sqrt(1-x*x),z=sin(32*i)*.43, r=.014+.03*rnd(i+48);
+     const pt=dims(x*(ameba?.57:.932),y*(ameba?.57:.932),z,.4);
+     starlight.put(...pt,r,r,r,euglena?0x5da331:veins[i%4])
+   });starlight.end();
+   globe(g,-.203,-.031,0,.323,.212,.247,plain(euglena?0x798d43:0x5a6987,.069,.293)).rotation.z=-.446;
+   if(euglena){
+    N(31,i=>{let x=(i*.721%1)*1.625-.73,side=i%2?1:-1;
+      const y=(.417+.344*rnd(i+14))*side*sqrt(1-x*x),pt=dims(x,y,.31*cos(2*i),0);
+      globe(g,...pt,.154,.079,.075,i%2?0x56a426:0x89c131).rotation.z=.94*sin(6*i+3.1)
+    });
+    lobe(g,1.174,.336,.441,.129,0xd04918)
+   }else{
+    N(5,i=>{let a=i*2.41,k=ameba?.577:1;
+      const [x,y,z]=dims(.679*cos(a)*k,.563*sin(a)*k,.3,0);
+      lobe(g,x,y,z,.127+.041*sin(i),glow(0xe6fff5,.691));ring(g,x,y,z,.117+.041*sin(i),.012,0x5697ab)
+    })
+   }
+   let flag=null,hairs=null;
+   if(ciliate)hairs=batch(g,new T.CylinderGeometry(.005,.012,1,5),120);
+   if(euglena)flag=tube(g,[[1.876,.227,0],[2.11,.293,0],[2.721,.121,0],[3.04,.685,0]],.023,0x748d24);
+   const tick=u=>{
+     if(ameba)shape(u);
+     if(hairs){
+       hairs.begin();N(120,i=>{
+         const a=i*tau/120,r=.158+.039*sin(33*a+9*u),phi=Math.atan2(1.8*sin(a),cos(a))+.306*cos(39*u+i*.431);
+         const [x,y,z]=dims(cos(a),sin(a),0,u);
+         hairs.put(x+.48*r*cos(phi),y+.48*r*sin(phi),z,1,r,1,0x1b6475,0,phi-h)
+       });hairs.end()
+     }
+     if(flag){const b=flag.geometry.parameters.path.points;
+       b[1].y=.25+.28*sin(19*u);b[2].y=.218-.35*sin(19*u);b[3].y=.243+.347*cos(19*u);
+       const src=new T.TubeGeometry(new T.CatmullRomCurve3(b),24,.023,7);
+       for(let k of ['position','normal']){flag.geometry.attributes[k].copyArray(src.attributes[k].array);flag.geometry.attributes[k].needsUpdate=true}
+       src.dispose()
+     }
+   };
+   return {g,tick}
+ }
+
+ function botanical(p,x=-2.13,y=0){
+  const g=group(x,y,0,p);
+  tube(g,[[0,.87,0],[.059,1.611,0],[-.08,2.533,0],[.123,3.501,0]],.072,0x62932f);
+  N(7,i=>{
+    let u=(i%2?1:-1),v=.791+.226*sin(i*4),a=1.244+.276*i;
+    const tendril=group(.045*sin(i),a,0,g);tendril.rotation.z=-u*1.088;
+    line(tendril,[0,0,0],[0,v*1.4,0],0x56841d,.031);
+    const leaf=globe(tendril,0,v*.97,0,.305,.69*v,.084,[0x367b38,0x80a931,0x489842][i%3]);
+    line(tendril,[0,v*.435,.085],[0,v*1.56,.089],0xb9d060,.014);
+    if(i===3||i===4){
+     const t=group(.91*u,a+.227,.271,g);
+     tube(g,[[u*.612,a+.349,.02],[u*.81,a+.412,.134],[u*.91,a+.346,.24]],.031,0x406e22);
+     lobe(t,0,-.135,0,.294,0xe34222);
+     N(5,j=>globe(t,.14*cos(j*tau/5),.117,.146*sin(j*tau/5),.128,.041,.091,0x517d31))
+    }
+  });
+  const bud=group(.122,3.505,.097,g);
+  N(7,i=>{let a=tau*i/7;const petal=globe(bud,.284*cos(a),.284*sin(a),0,.229,.149,.083,0xffeca6);petal.rotation.z=a});
+  lobe(bud,0,0,.037,.169,gold7);
+  branch(g,0,1.047,0,.986,0xa3733d,16,.967);
+  return g
+ }
+ function fronds(p,x=0,wide=false,s=1){
+   const g=group(x,.318,.156,p);g.scale.setScalar(s);
+   const r=globe(g,0,.011,0,.878,.281,.521,plain(0x957354,.01,.81));
+   N(7,j=>tube(g,[[0,.311,0],[.12*cos(tau*j/7),.284,.134*sin(tau*j/7)],[.41*cos(tau*j/7),.232,.31*sin(tau*j/7)]],.042,0x738234));
+   N(wide?5:3,i=>{
+    const v=group(0,.222,.011+i*.065,g);v.rotation.z=wide?(.351*(i-2)):.451*(i-1);
+    v.scale.y=wide?(i===2?1:.739):i===1?1:.761;
+    let pts=[],ind=[],cols=[];
+    for(let j=0;j<=62;j++)for(let n=0;n<=14;n++){
+      const t=j/62,b=(n-7)/7,k=t*3.49,a=abs(b),edge=cos(t*13*pi+b*1.34);
+      const w=(wide?.365+.147*sin(t*8):.501+.216*edge)*Math.pow(Math.max(0,sin(t*pi)),.54);
+      pts.push(w*b+.103*sin(6*t+i),k+.041*edge*a,.131*sin(t*14+i+.621*b)+a*a*.157*sin(t*24+2*i+b));
+      const c=col(wide?0x429e2b:0x667a26).clone();c.multiplyScalar(.66+.44*t+.231*(1-a)+.118*edge);cols.push(c.r,c.g,c.b);
+      const l=j*15+n;if(j&&n)ind.push(l-16,l-15,l,l-16,l,l-1)
+    }
+    const geo=new T.BufferGeometry();
+    geo.setAttribute('position',new T.Float32BufferAttribute(pts,3));geo.setAttribute('color',new T.Float32BufferAttribute(cols,3));geo.setIndex(ind);geo.computeVertexNormals();
+    mesh(v,geo,plain(0xffffff,.02,.347,{vertexColors:true,side:T.DoubleSide}),0,0,0);
+    if(!wide)tube(v,N(23,j=>[.103*sin(6*j/23+i),j*3.49/23,.054+.131*sin(14*j/23+i)]),.036,0x9d982f)
+   });return g
+ }
+ function dog(p,x=2.1){
+  const g=group(x,.181,.21,p),fur=plain(0xd88d3a,0,.71),tan=plain(0x9c5426,0,.66),pale=0xffebb7;
+  globe(g,.012,1.22,0,1.127,.556,.522,fur);globe(g,-.604,1.182,.087,.477,.451,.506,pale);
+  const neck=group(-.776,1.771,-.016,g);
+  globe(neck,0,-.029,0,.434,.694,.502,fur);hoop(neck,0,.077,0,.487,.081,aqua);
+  const head=group(-.866,2.261,0,g);head.rotation.y=-.392;
+  globe(head,0,0,0,.691,.677,.62,fur);
+  [-1,1].forEach(s=>{
+    globe(head,s*.594,-.057,-.091,.234,.589,.346,tan).rotation.z=.212*s;
+    lobe(head,.227*s,.064,.554,.092,ink7);lobe(head,.229*s-.022,.094,.634,.029,white)
+  });
+  globe(head,0,-.223,.531,.396,.246,.305,pale);
+  globe(head,0,-.104,.803,.138,.093,.127,ink7);globe(head,0,-.419,.564,.078,.115,.117,0xec8761);
+  const legs=N(4,i=>{const v=group((i<2?-.68:.705),1.123,.278*(i%2?1:-1),g);
+    cylinder(v,0,-.491,0,.194,.122,1.015,fur);globe(v,-.063,-1.019,0,.223,.136,.174,pale);return v});
+  const tail=group(.897,1.359,0,g);
+  tube(tail,[[0,0,0],[.461,.243,0],[.78,.844,.012],[.561,.964,0]],.105,fur);
+  return u=>{legs.forEach((v,j)=>v.rotation.z=.267*cos(tau*2.05*u+(j%3?0:pi)));tail.rotation.y=.66*sin(17*u);head.rotation.z=.114*cos(11*u)}
+ }
+ function fish(p,x,y,z,s=1){
+  const g=group(x,y,z,p);g.scale.setScalar(s);
+  globe(g,0,0,0,1.082,.514,.424,matWater(0xe59b26));
+  const fin=globe(g,0,.39,0,.384,.261,.088,0xe57129);
+  const tail=group(.875,0,0,g);
+  [-1,1].forEach(a=>globe(tail,.224,a*.143,0,.422,.186,.107,0xd55827).rotation.z=a*.636);
+  lobe(g,-.648,.137,.306,.129,white);lobe(g,-.693,.14,.41,.074,ink7);
+  globe(g,.226,-.078,.366,.339,.144,.119,0xf36227).rotation.z=-.382;return g
+ }
+
+ function cabinet(p,ice){
+  const g=group(0,.024,0,p);
+  box(g,0,2.088,-.672,4.292,4.018,.167,ice?0xcce4ea:0xd9b389,.078);
+  for(let x of [-2.026,2.026])box(g,x,2.088,0,.241,4.018,1.574,ice?steel5:wood,.099);
+  for(let y of [.214,4.014])box(g,0,y,0,4.285,.226,1.579,ice?steel5:wood,.104);
+  box(g,0,1.717,0,4,.116,1.55,ice?0x83b5cf:0x96683c,.051);
+  let doors=[];
+  for(let i of [-1,1]){
+   const door=group(i*2.094,2.113,.779,g);
+   box(door,-i,0,0,2.024,3.874,.229,ice?chalk:0xc98e55,.106);box(door,-i*1.804,0,.172,.099,.918,.144,ice?ink7:0x754730,.037);
+   doors.push(door)
+  }
+  if(ice){
+   [1.058,2.64].forEach((y,i)=>{
+     const a=group(i?-.676:.567,y,0,g),w=i?1.838:2.186;
+     box(a,0,-.059,0,w,1.007,1.054,glow(0xe4faff,.307),.14);
+     N(17,j=>{const x=(rnd(j+2)-.5)*(w-.557),z=(rnd(j+11)-.5)*.679;
+       lobe(a,x,-.306+.424*rnd(j+8),z,.202,[0xdd4834,0x599936,0xf79719][j%3])});
+     box(a,0,.437,0,w+.083,.167,1.109,aqua,.077);
+     for(let t of [-1,1])box(a,t*w*.379,.352,.565,.239,.229,.087,0x144d61,.029)
+   });
+   const milk7=group(1.115,2.422,0,g);box(milk7,0,0,0,.789,1.237,.734,chalk);box(milk7,0,.136,0,.813,.35,.768,0x62b9d3);
+   cylinder(milk7,0,.727,0,.18,.395,.229,chalk);cyl(milk7,0,.876,0,.195,.121,blue5);
+   print('우유',0,.14,.39,milk7,.373,'#164863')
+  }
+  return {g,show:u=>doors.forEach((d,i)=>d.rotation.y=(i?1:-1)*2.117*ease(u,0,.741))}
+ }
+
+ // Static examples, not a growth or culture model. The seeded dispersion and fixed
+ // count come from docssam1/anssaem-science-advisor, lab3d.js 445–451.
+ function specimen(p,kind='rod'){
+  const sphere=kind==='round',coil=kind==='coil',mixed=kind==='mix',single=['rod','round','coil'].includes(kind);
+  const scope=disc(p,0,.08,0,1.774,coil?0xf4ddd2:sphere?0xf4e6ff:0xfff1ce);
+  const a=group(0,0,.395,scope);
+  const seed=i=>rnd(i+9.1),dots=grains(a,2200,0),tone=sphere?0x783fa2:coil?0x8eba25:0xd8841c;
+  // Convex, rounded ends. The added surface stipple is representative only.
+  function rod8(p,x,y,z,c,s,r){
+   const v=group(x,y,z,p);v.scale.setScalar(s);v.rotation.z=r;
+   const coat=plain(c,.054,.285);
+   cylinder(v,0,0,0,.421,.421,1.451,coat,36).rotation.z=h;
+   for(const j of [-1,1])lobe(v,j*.725,0,0,.421,coat);
+   const k=grains(v,97,0);
+   N(97,i=>{const u=i*2.41,b=1.44*(seed(i+2)-.5),rad=.423;
+    k.put(b,rad*sin(u),rad*cos(u),.025,.022,.022,i%4?0xffb043:0xb7681f)
+   });k.end();return v
+  }
+  let hairs=[];
+  if(kind==='chain'){
+   for(let j=0;j<3;j++)for(let i=0;i<6;i++){
+    let t=(i-2.5)*.484,b=(j-1)*.846;
+    lobe(a,t,b+.286*sin(2*t)+.086*cos(2*i),.217*cos(i*1.62),.263,matWater(0x349593))
+   }
+  }else if(kind==='rod'){
+   rod8(a,0,0,.084,tone,1.22,.411);
+   rod8(a,-.738,.988,0,0xc9782b,.518,-.39);
+   rod8(a,.89,-.862,0,0xe6a33b,.595,.666)
+  }else if(sphere){
+   [[0,0],[-.7,-.244],[-.54,.522],[.194,.731],[.771,.151],[.442,-.591],[-.286,-.654],[-1.173,.291],[.736,.972],[-.443,1.216],[-1.137,-.838],[.199,-1.237],[1.156,-.459]].forEach(([x,y],i)=>{
+    let z=.302*cos(i*2.283),r=.378+seed(i)*.038;z=i?.5*z:.472;
+    lobe(a,x,y,z,r,plain(i%3?tone:0x9950aa,.04,.282));
+    N(52,j=>{const t=j*2.4,b=Math.acos(1-2*(j+.5)/52);
+     dots.put(x+r*cos(t)*sin(b),y+r*cos(b),z+r*sin(t)*sin(b),.016,.016,.016,0xd896e1)
+    })
+   })
+  }else if(coil){
+   const v=group(-.366,.177,.023,a);v.rotation.z=-.522;
+   const pt=t=>[2.114*t-1.043,.213*sin(2.54*pi*t),.211*cos(2.54*pi*t)];
+   const skin=matWater(0x8dbb31);tube(v,N(40,i=>pt(i/39)),.318,skin,65);
+   for(const t of [0,1])lobe(v,...pt(t),.318,skin);
+   v.scale.setScalar(.912);hairs=N(5,i=>{
+     const pts=N(26,j=>{const [x,y,z]=pt(1),t=j/25;return [x+.193+.799*t,y+.14*sin(9*t+i)+.98*t*(i-2)*.277,z+.237*t*sin(5*t+i*2)]});
+     return tube(v,pts,.025,0x6a9d30,27)
+   })
+  }else{
+   for(let i=0;i<22;i++){
+    const b=seed(i)*tau,r=1.45*sqrt((i+.24)/22),x=r*cos(b),y=r*sin(b),z=.293*seed(i+40);
+    const g=group(x,y,z,a);g.rotation.z=seed(i+70)*tau;
+    if(mixed&&i%3===0)lobe(g,0,0,0,.152,0x8d4496);
+    else if(mixed&&i%3===1)tube(g,N(9,i=>[.412*(i/8-.5),.079*sin(i*.804),.063*cos(i*.804)]),.063,0x74a029);
+    else {const c=kind==='lacto'?0xb63664:0x229a9a;
+      globe(g,0,0,0,.262,.113,.113,c)}
+   }
+  }
+  dots.end();
+  return u=>{a.rotation.z=.115*sin(u*5.44);a.rotation.y=.189*sin(u*6.02);a.scale.setScalar(.733+.27*ease(u));
+     hairs.forEach((o,j)=>{o.rotation.x=.242*sin(14*u+j)})}
+ }
+ const peach=0xe79565,shell=0xffefce,teal8=0x087d85;
+ function speck(p,x,y,z,r,c,seed=2){
+  const d=grains(p,184,0);
+  N(184,i=>{const a=i*2.4,b=sqrt(rnd(i+seed))*r,w=.018+r*.026*rnd(i+5);
+   d.put(x+b*cos(a),y+b*sin(a),z+.042*rnd(i+11),w*1.2,w,w,c[i%c.length])
+  });d.end()
+ }
+ function sporePatch(p,x,y,z,r){
+  const g=group(x,y,z,p);
+  globe(g,0,0,0,r,.926*r,.079,0x8b996f);
+  speck(g,0,0,.061,r*1.102,[0x375855,0x7e944a,0x3e654e,0x64744c,0xd8d4a2])
+ }
+ function blueMold(p){
+  const g=disc(p,0,.085,0,1.735,0xfce5ba);
+  if(q==='P03'||q==='C09'){
+   const green=q==='P03',stem=green?0x467d6c:0x90742d;
+   N(4,i=>{
+    let x=(i-1.5)*.635,y=.543+.286*sin(i*2);
+    tube(g,[[x*.921,-1.11,.083],[x+.11,-.28,.272],[x,y,.212]],.044,stem,24);
+    if(green){
+     for(let j=-2;j<=2;j++){
+      tube(g,[[x,y-.43,.212],[x+.102*j,y-.1,.215],[x+.111*j,y+.102,.236]],.032,stem,9);
+      N(5,k=>lobe(g,x+.111*j+.026*cos(k),y+.17+.099*k-.119*abs(j),.229,.061,0x426f63))
+     }
+    }else{
+     lobe(g,x,y,.198,.241,0xc69f4c);
+     N(16,j=>N(2,k=>{let a=j*tau/16,r=.267+k*.106;lobe(g,x+r*cos(a),y+r*sin(a),.228,.074,0xb4943c)}))
+    }
+   });N(7,j=>tube(g,N(9,i=>[(i-4)*.317,-.91+.127*sin(j+i*.88)+.054*j,.221]),.019,stem,14))
+  }else mold(g,0,-.062,.159,.923);
+  return u=>g.rotation.y=.38*sin(5.7*u)
+ }
+
+ function lathe(p,pts,c){
+  return mesh(p,new T.LatheGeometry(pts.map(v=>new T.Vector2(...v)),54),c,0,0,0)
+ }
+ function vessel(p,c=0x72a3ad){
+  const bowl=lathe(p,[[.001,-1],[.787,-1],[.83,-.912],[1.295,-.642],[1.537,-.29],[1.594,.114],[1.614,.222],[1.582,.244],[1.494,.204],[1.441,-.1],[1.071,-.513],[0,-.713]],plain(c,.03,.231,{side:T.DoubleSide}));
+  hoop(p,0,.164,0,1.58,.059,0xf9e3a7);
+  return bowl
+ }
+ function food(p,kind){
+  const g=group(0,-.043,0,p);
+  if(kind==='cheese'||kind==='bluecheese'){
+   const blue=kind==='bluecheese';g.rotation.x=.341;
+   const shape=new T.Shape();shape.moveTo(-1.476,.613);shape.lineTo(.786,-1.014);shape.quadraticCurveTo(1.688,-.38,1.14,.772);shape.closePath();
+   const geo=new T.ExtrudeGeometry(shape,{depth:1.25,bevelThickness:.074,bevelSize:.04,bevelSegments:5});geo.rotateX(-h);
+   mesh(g,geo,plain(blue?0xead69f:0xf6ad2c,0,.573),0,-.782,0);
+   const dots=grains(g,blue?175:51,1);
+   N(blue?175:51,i=>{
+     const x=-1.229+2.284*rnd(i),y=-.712+1.11*rnd(i+9),z=-.683-.063*(x+1.47);
+     if(i%2)dots.put(x,y,z,.041,.039,.056,blue?0x59725e:0xc4691e);
+     else dots.put(x,.541,-.574+(x+1.328)*.63*rnd(i+2),.069,.042,.062,blue?0x617f68:0xfdcd47)
+   });dots.end();
+   if(blue){
+    N(7,i=>{const x=1.092-i*.331;
+     tube(g,N(7,j=>[x+.049*sin(j+i),.546,-.589+(x+1.347)*(.278+.362*rnd(i+1))*j/6]),.036,0x527063)})
+   }
+  }else if(kind==='kimchi'||kind==='paste'||kind==='soup'){
+   g.rotation.x=.462;vessel(g,kind==='paste'?0x643924:kind==='kimchi'?0xe5e7de:0x4f8f99);
+   const paste=kind==='paste',soup=kind==='soup';
+   cyl(g,0,-.033,0,1.487,.391,matWater(paste?0x915027:soup?0x80532e:0xb32416));
+   if(paste){
+    globe(g,.02,.123,0,1.414,.391,1.344,plain(0x995323,0,.832));
+    const grains8=grains(g,646,0);N(646,i=>{
+     let r=sqrt(rnd(i)),a=2.341*i,y=.128+.389*sqrt(1-r*r);
+     grains8.put(1.363*r*cos(a),y,1.318*r*sin(a),.033+.059*rnd(i+42),.052,.055,[0x8d441b,0x6b3719,0xb07139,0xcd8443][i%4],a)
+    });grains8.end()
+   }else{
+    N(27,i=>{
+     let r=1.184*sqrt(i/27),a=i*2.418,leaf=group(r*cos(a),.267+.285*(1-r),r*sin(a),g);leaf.rotation.y=rnd(i+1)*2;leaf.rotation.z=.251*sin(i*1.4);
+     if(soup){const veg=globe(leaf,0,-.17,0,.334,.099,.24,i%5?0x375629:0xa78d6b);veg.rotation.z=.692*sin(i)}
+     else {
+      box(leaf,0,0,0,.669,.109,.351,[0xec6329,0xcd3218,0xf99338,0xdd3512][i%4],.046);
+      for(const dx of [-.083,.072])pipe(leaf,dx,i);
+      if(i%4===0)box(leaf,.117,.102,0,.523,.051,.095,0x5b8725,.016)
+     }
+    })
+    function pipe(p,z,i){tube(p,[[-.304,.057,z],[-.035,.074,z+.015],[.269,.059,z+.017]],i%3?.022:.036,0xffb056,7)}
+   }
+  }else if(kind==='yogurt'){
+   g.rotation.x=.207;
+   cylinder(g,0,-.211,0,1.219,.856,1.998,0xe3ebdc);
+   cylinder(g,0,-.347,0,1.162,.951,.963,0x208eb4);
+   hoop(g,0,.787,0,1.2,.09,0x3295a6);cyl(g,0,.786,0,1.183,.053,milk);
+   tube(g,N(63,i=>{const t=i/62,a=t*tau*3,r=.929*(1-t);return [r*cos(a),.787+.412*t,r*sin(a)]}),.155,snow,82);
+   print('요구르트',0,-.313,1.115,g,.522,'#fff')
+  }else if(kind==='roll'){
+   g.rotation.x=.317;
+   N(3,i=>{
+    const t=group(i===0?-.704:i===1?.704:0,i===2?.499:-.512,i===2?.023:.137,g);t.rotation.x=h-.277;
+    cyl(t,0,0,0,.736,.755,0x1d3026);cyl(t,0,.386,0,.661,.026,milk);
+    const dots=grains(t,101,1);
+    N(101,j=>{const a=j*2.411,r=.343+.271*rnd(j);dots.put(r*cos(a),.416,r*sin(a),.071,.044,.04,0xfff0cd,a)});dots.end();
+    N(4,j=>box(t,.154*cos(j*h),.446,.154*sin(j*h),.215,.094,.221,[0xe84327,0xe69a36,0x2f7536,0xffdc21][j],.039).rotation.y=.882)
+   })
+  }else if(kind==='apple'){
+   for(const x of [-1,1])globe(g,.413*x,-.017,0,.973,1.131,1.079,plain(0xa74221,.04,.55));
+   tube(g,[[.01,.791,0],[.036,1.164,0],[.238,1.442,0]],.076,0x5c3920);
+   globe(g,.49,1.205,0,.469,.206,.068,0x678128).rotation.z=.388;
+   sporePatch(g,-.422,.098,1.044,.486);sporePatch(g,.202,-.462,.96,.241)
+  }else{
+   const spoiled=kind==='badbread',crust=0x97441b;
+   if(spoiled){
+    box(g,0,-.02,0,2.44,2.357,.623,crust,.241);box(g,0,-.02,.194,2.226,2.153,.338,0xf3c97c,.143);
+    globe(g,0,.951,.017,1.356,.456,.344,crust);globe(g,0,.91,.201,1.242,.389,.18,0xf6ce85);
+    for(const [x,y,w] of [[-.543,-.166,.422],[.114,.471,.236],[.508,-.519,.391],[-.361,.712,.144]])sporePatch(g,x,y,.382,w)
+   }else{
+    g.rotation.x=.371;
+    globe(g,0,0,0,1.67,1.042,.991,plain(0xda8129,.01,.631));
+    for(let i=-1;i<2;i++)tube(g,N(19,j=>{let x=.703*i+.174*j/18,a=.614+1.59*j/18,w=sqrt(1-(x/1.67)**2);return [x,1.035*w*sin(a),.99*w*cos(a)]}),.096,0xffcc75)
+   }
+  }
+  shadow(0,.214,3.974,3.146,-1.284,p)
+ }
+
+ function nature(p,kind){
+  const g=group(0,0,0,p);
+  if(kind==='kelp'||kind==='oxygen'||kind==='redalgae'){
+   const rock=fronds(g,0,kind==='redalgae',.895);g.position.y=-1.953;
+   if(kind==='redalgae')rock.traverse(c=>{if(c.material?.vertexColors){c.material.vertexColors=false;c.material.color.set(0x942d43)}});
+   const bubbles=N(kind==='oxygen'?13:0,i=>lobe(g,1.34*cos(3.145*i+.531),0,.24,.07+.071*rnd(i),matWater(0x36adcb,.722)));
+   return u=>{rock.rotation.z=.057*cos(u*7);bubbles.forEach((o,j)=>o.position.y=.771+2.802*frac(j*.27+u*.85))}
+  }
+  if(kind==='plankton'){
+   const d=disc(g,0,.139,0,1.743,0xe7f5e8),f=group(0,0,.34,d);
+   for(let i=0;i<5;i++){
+    const t=group(i?1.01*cos(i*h):0,i?1.093*sin(i*h):0,0,f);
+    t.rotation.z=i*.715;globe(t,0,0,0,.611,.284,.237,0xa78830);
+    N(11,j=>line(t,[(j-5)*.094,.171,.213],[(j-5)*.094,-.171,.211],0xeac463,.016));
+    globe(t,0,0,.176,.171,.134,.116,0x68742c)
+   }
+   return u=>f.rotation.z=.719*u
+  }
+  if(kind==='fish'){
+   const a=fish(g,0,.146,.19,1.099);
+   return u=>{a.position.x=.11-.608*u;a.position.y=.073+.147*sin(6*u);a.rotation.y=.193*sin(9*u)}
+  }
+  if(kind==='protist'||kind==='green'){
+   const d=disc(g,0,.112,0,1.793,0xd5f0e6);
+   const a=creature(d,kind==='protist'?'shoe':'eye',-.057,0,.488,kind==='green'?.599:.731);
+   return u=>{a.tick(u);a.g.position.x=(kind==='green'?-.274:.173)-.197*u;a.g.rotation.z=.342+.121*sin(u*6)}
+  }
+  if(kind==='tuft'){
+   const caps=N(5,i=>{
+    const x=(i-2)*.544,s=[.522,.617,.883,.643,.563][i];
+    const a=mushroom(g,x,-1.194+1.488*s,.36*cos(i*3.08),s);
+    a.rotation.z=-.215*(i-2);a.scale.x*=.664;
+    a.children[0].material.map=null;a.children[0].material.color.set(0x8b8071);
+    a.children[0].scale.y=.351;
+    a.children[0].scale.x=1.247;a.children[2].scale.x*=1.182;
+    a.children.at(-1).visible=false;
+    a.children[1].material.color.set(0xf5e9dd);a.children[2].material.color.set(0xe3d3ae);return a
+   });return u=>caps.forEach((a,j)=>a.rotation.x=-.377*ease(u))
+  }
+  if(kind==='leaf'){
+   const main=group(0,0,.093,g);main.rotation.z=-.48;
+   globe(main,0,.04,0,.989,1.673,.089,0x62942a);
+   tube(main,[[0,-1.804,.035],[0,.06,.138],[0,1.62,.071]],.032,0xa0b944);
+   for(const s of [-1,1])for(let j=0;j<5;j++){
+    const y=-1.286+.493*j;
+    line(main,[0,y,.112],[.803*sqrt(1-((y+.471)/1.82)**2)*s,y+.472,.103],0xb7cd5d,.017)
+   }
+   N(11,i=>{
+    const x=.648*(rnd(6+i)*1.96-1),y=2.144*(rnd(i+14)-.5),r=.092+.092*rnd(i);
+    globe(main,x,y,.093,r,r*.887,.022,0xe1b53c);globe(main,x,y,.114,r*.789,r*.672,.024,0x733318)
+   });return
+  }
+  if(kind==='flower'){g.position.y=-1.818;g.scale.setScalar(.879);botanical(g,0);return}
+  if(kind==='dog'){g.position.y=-1.655;g.scale.setScalar(1.031);return dog(g,0)}
+  if(['red','greenlake','clear'].includes(kind)){
+   const lake=group(0,-.276,0,g);lake.rotation.x=.388;
+   box(lake,0,-.279,0,3.541,.915,3.247,matWater(0x258ab0),.117);
+   const map=texture(512,448,c=>{
+    c.fillStyle='#318db4';c.fillRect(0,0,512,448);
+    for(let i=0;i<3900;i++){
+     const x=528*rnd(i+41),y=458*rnd(i),v=i%2;
+     c.fillStyle=kind==='clear'||(sin(x*.019+y*.011)+cos(y*.04)*.541+rnd(i+73)*.47<-.451)?v?'#2faddf88':'#236a9388':kind==='red'?v?'#af322be6':'#832423c9':v?'#8eba18ed':'#48701cde';
+     c.beginPath();c.ellipse(x,y,14+19*rnd(i+7),4+4*rnd(i+8),.154,0,tau);c.fill();
+     if(i%13===0){c.fillStyle='#ffffff77';c.fillRect(x,y,rnd(i+3)*28,1.7)}
+    }
+   });const water=top(lake,0,.203,0,3.457,3.097,plain(white,.05,.211,{map}));
+   const stone=grains(lake,36,1);N(36,i=>{const x=3.076*(rnd(i+5)-.5),z=-1.238-.145*rnd(i+7);stone.put(x,.234,z,.184,.106+.426*rnd(i),.228,i%2?0x506945:0x807257)});stone.end();
+   return u=>lake.rotation.x=.232+.521*ease(u)
+  }
+  const fallen=kind==='piled',forest=kind==='forest'||fallen;
+  const base=box(g,0,-.711,0,3.313,1.021,2.43,plain(0x7e482d,0,.88),.072);
+  const soil=grains(g,366,0);N(366,i=>{const x=(rnd(i)-.5)*3.121,z=(rnd(i+2)-.5)*2.151,y=i%3?-.223: -.357-.672*rnd(i+9);
+    soil.put(x,y,i%3?z:1.194,.094,.071,.082,[0x734830,0x974e22,0x9c6b47][i%3],3*i)});soil.end();
+  const sprout=group(-.545,-.191,-.49,g);
+  if(!fallen){
+   tube(sprout,[[0,-.198,0],[.081,.942,0],[-.029,1.527,0]],.057,0x4f7423);
+   for(const s of [-1,1])globe(sprout,.433*s,1.36+s*.182,0,.623,.256,.091,s===1?0x629323:0x3c8333).rotation.z=.568*s;
+  }
+  if(forest){
+   const leaves=group(0,0,0,g);
+   N(fallen?42:7,j=>{
+    const x=(rnd(j+7)-.5)*2.436,z=(rnd(j+88)-.5)*1.697;
+    const a=group(x,-.129+(fallen?j*.029:0),z,leaves);a.rotation.y=j*2.46;a.rotation.x=.217+.177*sin(j);a.rotation.z=.262*sin(j*1.1);
+    globe(a,0,0,0,.613,.059,.316,[0xbd681c,0xc0a225,0xa55c29][j%3]);
+    line(a,[-.688,.062,0],[.492,.063,0],0xecc26d,.016)
+   });
+   if(!fallen)mushroom(g,.957,.396,.17,.411);
+   const leaf=leaves.children.at(-1);
+   return u=>{leaf.position.y=lerp(1.39,fallen?1.068:.005,ease(u));leaf.rotation.x=.4+.814*sin(u*8);g.rotation.x=.274+.14*u}
+  }
+  g.rotation.x=.298
+ }
+
+ function body(p,kind){
+  const g=group(0,0,0,p),skin=plain(0xe7a179,.02,.529);
+  if(kind==='tooth'){
+   g.rotation.x=.338;
+   globe(g,0,.438,0,1.197,.827,1.018,milk);
+   for(const x of [-1,1])for(const z of [-1,1])globe(g,x*.549,.827,z*.464,.68,.527,.63,0xffefd6);
+   for(const x of [-1,1]){
+    cylinder(g,x*.556,-.546,0,.632,.181,1.704,milk).rotation.z=.202*x;
+    globe(g,x*.723,-1.373,0,.19,.195,.188,milk)
+   }
+   globe(g,.426,.993,.954,.374,.361,.165,0x764822);
+   globe(g,.398,1.014,.984,.291,.256,.216,0x472d20)
+  }else if(kind==='gut'){
+   tube(g,[[-.989,-.774,0],[-1.177,-.094,0],[-1.163,1.14,0],[.029,1.164,0],[1.174,1.139,0],[1.228,.191,0],[1.091,-.889,0],[.169,-1.033,0],[.113,-1.48,0]],.249,0xc76d54,54);
+   tube(g,[[-.784,.51,0],[.679,.497,0],[.626,.031,0],[-.669,-.04,0],[-.483,-.464,0],[.692,-.513,0]],.213,0xed9d84,64);
+   N(16,i=>{const t=i/15,x=t<.35?-1.136:t<.7?(t-.35)*6.825-1.13:1.199,y=t<.35?-.73+5.43*t:t<.7?1.171:1.139-5.662*(t-.7);
+    globe(g,x,y,.082,.271,.267,.231,0xd27862)})
+  }else if(kind==='foot'){
+   g.rotation.z=-.317;
+   globe(g,0,-.121,0,.769,1.361,.452,skin);globe(g,-.133,-.879,0,.649,.762,.437,skin);
+   for(let j=0;j<5;j++)globe(g,-.686+j*.389,1.137-j*.107,0,.268-j*.021,.467-.049*j,.232,skin);
+   ring(g,.565,.773,.606,.421,.054,red)
+  }else{
+   g.rotation.z=-.183;
+   globe(g,.012,-.584,0,.932,.982,.487,skin);box(g,0,-1.266,0,1.224,.58,.771,skin,.24);
+   for(let j=0;j<4;j++){
+    const x=-.69+.47*j,y=[.771,.83,.707,.487][j],r=.223-j*.0082;
+    cyl(g,x,y-.48,0,r,1.219+.524*y,skin);lobe(g,x,1.132*y+.226,0,r,skin)
+   }
+   globe(g,-.943,-.399,.011,.293,.772,.344,skin).rotation.z=.73;
+   if(kind==='wash'){
+    const bubbles=N(24,i=>lobe(g,1.17*(rnd(i)*2-1),0,.544,.075+.131*rnd(i+6),matWater(i%2?0xd1f2ff:0xb6e9f1,.681)));
+    return u=>bubbles.forEach((a,j)=>a.position.y=-.77+2.148*frac(.38*j+.581*u))
+   }
+  }
+ }
+
+ function item(p,kind){
+  const g=group(0,.034,0,p);
+  if(kind==='wall'){
+   const wall=group(0,.083,0,g);
+   box(wall,.147,0,0,2.779,2.99,.216,plain(0xb2d0ce,0,.913),.045);
+   box(wall,-1.173,0,.764,.192,2.99,1.582,plain(0xd8ddcc,0,.913),.041);
+   box(wall,.165,-1.352,.096,2.75,.305,.283,0x805036,.031);
+   box(wall,-1.098,-1.352,.779,.268,.301,1.58,0x815638,.036);
+   N(11,j=>{const x=-.84+1.27*rnd(j*3),y=-.839+1.931*rnd(j+11),r=.142+.203*rnd(j);
+    const f=group(x,y,.089+.036*rnd(j+8),wall);sporePatch(f,0,0,.019,r);
+    f.scale.z=.21;f.scale.y=.629+rnd(j+7)});
+   wall.rotation.y=-.407;return
+  }
+  if(kind==='fridge'){
+   const cabinet8=cabinet(g,true);g.scale.setScalar(.793);g.position.y=-1.604;
+   return u=>cabinet8.show(u)
+  }
+  if(kind==='phone'){
+   const f=group(0,0,0,g);f.rotation.x=h-.309;f.rotation.y=.2;
+   box(f,0,0,0,2.053,.236,3.666,steel5,.108);box(f,0,.101,0,1.986,.117,3.588,ink7,.051);
+   box(f,0,.154,.024,1.843,.06,3.336,0x2087a3,.022);
+   box(f,0,.198,-1.531,.531,.042,.114,ink7,.015);
+   N(15,j=>box(f,.57*(j%3-1),.201,-1.011+.537*Math.floor(j/3),.391,.086,.384,[0xe0efdb,0x55c376,0xffae52,0xe96661,0x75bcfa][j%5],.034))
+  }else if(kind==='keys'){
+   g.rotation.x=.907;g.position.y=-.536;const nob=group(0,1.171,-.326,p);box(nob,0,0,-.407,2.623,1.286,.197,0xa8643c,.091);cyl(nob,-.571,0,-.206,.433,.211,steel5).rotation.x=h;cyl(nob,-.571,0,.009,.176,.583,steel5).rotation.x=h;box(nob,.15,0,.299,1.683,.282,.289,steel5,.122);box(g,0,0,0,3.58,.337,2.16,steel5,.12);
+   N(20,i=>box(g,.54*(i%6-2.5),.262,.501*(Math.floor(i/6)-1.5),.47,.152,.423,i%4?chalk:blue5,.065));
+   box(g,.541,.262,.749,2.014,.163,.441,chalk,.073)
+  }else if(kind==='milk'||kind==='fuel'||kind==='med'){
+   const med=kind==='med',c=kind==='fuel'?0xdaa320:med?0x61a1b8:0xd8e9e7;
+   const z=med?.958:.803;
+   g.scale.y=med?.82:1;
+   cyl(g,0,-.297,0,z,2.337,plain(c,.116,.189));
+   cylinder(g,0,1.002,0,z*.481,z,.261,c);cyl(g,0,1.195,0,z*.495,.221,c);
+   cyl(g,0,1.464,0,z*.601,.338,med?steel5:kind==='fuel'?aqua:blue5);
+   cyl(g,0,-.227,0,z+.014,1.148,kind==='milk'?0x226895:0xf2efdf);
+   print(med?'인슐린':kind==='milk'?'우유':'연료',0,-.216,z+.047,g,.548,kind==='milk'?'#fff':'#213b48')
+  }else if(kind==='cup'||kind==='straw'){
+   g.rotation.x=.217;const straw=kind==='straw';
+   lathe(g,[[0,-1.382],[.813,-1.382],[1.006,.987],[.961,.994],[.724,-1.211],[0,-1.207]],straw?0x157c8d:glow(0x92c8d3,.51));
+   hoop(g,0,.988,0,.993,.055,straw?milk:0x6a9eb0);hoop(g,0,-1.344,0,.784,.071,straw?milk:0x7eb6bb);
+   cylinder(g,0,-.289,0,.899,.781,1.871,matWater(straw?0xe58b21:0x47b4d5,.731));
+   if(straw){
+    const t=group(.308,1.04,0,g);t.rotation.z=-.418;cyl(t,0,0,0,.104,1.697,0xe75357);
+    hoop(t,0,.85,0,.083,.027,0xffb1aa);cyl(t,0,.857,0,.073,.022,0x73302d)
+   }
+  }else if(kind==='bag'){
+   const c=plain(0x9f5428,.03,.514);
+   box(g,0,-.454,0,3.042,1.917,1.103,c,.253);
+   box(g,0,.13,.459,2.951,.89,.253,0xac6531,.111);
+   for(const z of [-.287,.287])tube(g,[[-.795,.379,z],[-.541,1.331,z],[.561,1.331,z],[.81,.379,z]],.124,c);
+   for(const x of [-.807,.807]){lobe(g,x,.344,.588,.103,steel5);box(g,x,-.614,.544,.154,1.364,.083,c,.037)}
+   N(24,i=>box(g,-1.276+i*.111,-.209,.594,.061,.028,.017,0xe0bb81,.005));
+   box(g,0,-.23,.649,.428,.42,.131,0xe8a93e,.057);lobe(g,0,-.241,.731,.084,0x934120)
+  }else if(kind==='plastic'){
+   g.rotation.x=.218;
+   box(g,0,-.316,0,3.087,1.522,2.281,0x16999a,.285);
+   box(g,0,.498,0,3.246,.267,2.41,0x51bbaa,.122);
+   box(g,0,.651,0,2.894,.091,2.089,0x97d8bc,.041);
+   box(g,0,.308,1.178,.802,.504,.142,chalk,.066)
+  }else if(kind==='soap'){
+   const soap=box(g,0,.097,0,3.059,1.631,1.344,plain(0x42b4c8,.011,.331),.524);g.rotation.x=.362;
+   print('비누',0,.042,.689,g,.76,'#fff')
+  }else if(kind==='alert'){
+   ring(g,0,0,0,1.44,.171,0xd55035);
+   box(g,0,.287,.028,.321,1.139,.373,0xc14c2e,.139);
+   lobe(g,0,-.664,0,.201,0xc14c2e)
+  }else if(kind==='snow'){
+   for(let j=0;j<6;j++){const f=group(0,0,0,g);f.rotation.z=j*pi/3;
+    line(f,[0,0,0],[0,1.561,0],0x2186bd,.086);
+    for(let s of [-1,1])line(f,[0,.81,0],[s*.486,1.206,0],0x2186bd,.069)
+   }
+  }else if(kind==='yeast'){
+   const d=disc(g,0,0,0,1.76,0xfcf1ce);
+   [[-.514,-.995],[.316,.973],[-.591,.478],[.59,-.377],[.971,.425],[-1.169,-.271],[.499,-1.293]].forEach(([x,y],i)=>{
+    const b=group(x,y,.249,d);b.rotation.z=i*3.8;b.scale.setScalar(i>3?.614:1);
+    globe(b,0,0,0,.472,.605,.366,matWater(0xcf9151));globe(b,.043,.115,.313,.18,.226,.104,0xf7c86c)
+   })
+  }else if(kind==='mycelium'){
+   const a=mushroom(g,0,.638,0,.698);
+   branch(g,0,-.437,0,1.686,0x875d3b,27,1.256);
+   return u=>a.rotation.x=-.434*ease(u)
+  }else throw Error(kind);
+  if(!['alert','snow','yeast'].includes(kind))shadow(0,.114,3.914,2.969,-1.58,g)
+ }
+
+ // Each row pairs two visual examples. Left and right are independent models,
+ // drawn at different scales. Colours and distributions in enlargements are illustrative.
+ const scenes={
+ C01:[
+  ['rod','대장균','mix','다양한 생김새','양 끝이 둥근 막대 모양'],
+  ['round','포도상구균','rod','대장균','작은 공이 모인 모습과 막대 모양 비교'],
+  ['coil','위나선균','round','포도상구균','나선 모양과 공 모양 비교']],
+ C02:[
+  ['soil','흙','clear','물','자연에서 찾을 수 있는 곳'],
+  ['hand','손의 피부','gut','몸속의 장','몸의 겉과 속'],
+  ['phone','스마트폰','keys','문손잡이와 키보드','손이 자주 닿는 표면']],
+ C03:[
+  ['mycelium','버섯과 균사','forest','숲의 낙엽','다른 생물이 이용할 수 있게 분해'],
+  ['mold','곰팡이의 한 예','foot','발의 피부','일부 곰팡이와 관련된 무좀']],
+ C04:[
+  ['tuft','느타리버섯','shiitake','표고버섯','음식의 재료로 이용'],
+  ['mold','곰팡이','badbread','상한 빵','음식을 상하게 함'],
+  ['mold','곰팡이','leaf','병든 잎','식물에 병을 일으키기도 함']],
+ C05:[
+  ['plankton','작은 원생생물','fish','바다 생물','다른 생물의 먹이'],
+  ['clear','평소의 바다','red','적조가 나타난 바다','일부 원생생물이 크게 늘어난 바다']],
+ C06:[
+  ['oxygen','미역','redalgae','김','빛을 받아 양분과 산소를 만듦'],
+  ['soup','미역국','roll','김밥','식탁에서 만나는 해조류']],
+ C07:[
+  ['kimchi','김치','yogurt','요구르트','젖산균을 이용한 발효 식품'],
+  ['chain','공 모양 세균의 예','tooth','충치가 생긴 이','일부 세균의 해로운 영향'],
+  ['mix','여러 세균의 예','gut','사람의 장','건강에 도움을 주는 세균도 있음']],
+ C08:[
+  ['yeast','효모','bread','부푼 빵','균류인 효모의 쓰임'],
+  ['lacto','젖산균의 한 예','yogurt','요구르트','세균의 이로운 영향'],
+  ['clear','평소의 호수','greenlake','녹조가 나타난 호수','일부 세균의 해로운 영향']],
+ C09:[
+  ['mold','곰팡이의 한 예','paste','된장','곰팡이나 세균이 관여하는 발효'],
+  ['lacto','젖산균의 한 예','cheese','치즈','젖산균이 관여하는 발효'],
+  ['paste','된장','cheese','치즈','교재에서 소개한 발효 식품']],
+ C10:[
+  ['mycelium','버섯과 균사','forest','분해가 일어나는 숲','양분을 다시 이용할 수 있음'],
+  ['forest','분해자가 있는 숲','piled','분해자가 사라진 숲','잘 분해되지 않고 쌓이는 낙엽']],
+ C11:[
+  ['dog','동물','flower','식물','생명 현상을 연구'],
+  ['protist','짚신벌레','mix','세균','작은 생물도 연구 대상'],
+  ['mycelium','버섯의 균사','bag','가방','생물의 기능을 생활에 이용']],
+ C12:[
+  ['clear','평소의 호수','greenlake','녹조가 나타난 호수','자연에서 일어나는 현상'],
+  ['green','원생생물의 예','fuel','생물 연료','기름 성분을 연료로 이용'],
+  ['mycelium','버섯의 균사','bag','가방','생활용품의 재료로 이용']],
+ P01:[
+  ['fridge','냉장고','milk','냉장 보관하는 우유','세균의 수가 더디게 늘어남'],
+  ['milk','밖에 오래 둔 우유','alert','변질 우려','세균의 작용으로 상하기 쉬움']],
+ P02:[
+  ['mix','세균의 여러 모습','alert','식중독 주의','식중독을 일으키는 세균도 있음'],
+  ['soap','비누','wash','손 씻기','음식을 먹기 전 손을 깨끗이'],
+  ['badbread','상한 빵','apple','썩은 과일','상한 음식은 먹지 않기']],
+ P03:[
+  ['mold','곰팡이의 한 예','bluecheese','곰팡이를 이용한 치즈','유용한 성분을 만드는 발효'],
+  ['apple','썩은 과일','alert','섭취 금지','먹을 수 없게 된 부패'],
+  ['bluecheese','발효의 예','apple','부패의 예','미생물의 작용으로 생긴 결과 비교'],
+  ['bluecheese','치즈','wall','벽의 곰팡이','서로 다른 영향']],
+ P04:[
+  ['mold','곰팡이','badbread','상한 음식','피해를 주는 경우'],
+  ['kimchi','김치','yogurt','요구르트','발효 식품을 만드는 데 도움'],
+  ['mold','곰팡이','forest','숲의 낙엽','자연에서 양분을 다시 쓰게 하는 역할']],
+ F01:[
+  ['phone','스마트폰','mix','세균 확대 모형','손이 자주 닿는 표면'],
+  ['hand','손','mix','세균 확대 모형','맨눈으로 보이지 않을 만큼 작음'],
+  ['cup','물잔','mix','세균 확대 모형','생활용품의 표면에도 살 수 있음']],
+ F02:[
+  ['soil','흙','clear','물','다양한 환경에 적응한 특징 연구'],
+  ['rod','세균의 한 예','med','의약품의 예','세균의 특징을 의학에 이용']],
+ F03:[
+  ['mycelium','버섯의 균사','bag','가방','균류를 이용한 생활용품'],
+  ['kelp','해조류','straw','빨대','해조류 성분을 빨대의 재료로 이용'],
+  ['mix','세균의 여러 모습','plastic','플라스틱 용기','일부 세균 속 물질을 원료로 이용']]
+ }[q];
+ const names={"C01":["대장균","포도상구균","위나선균"],"C02":["흙과 물","사람의 몸","생활용품"],"C03":["숲속 낙엽","피부 질환"],"C04":["식용 버섯","상한 음식","병든 잎"],"C05":["다른 생물의 먹이","적조 현상"],"C06":["바닷속 미역","식탁 위의 김"],"C07":["발효 식품","충치","장 속 세균"],"C08":["효모와 빵","세균과 요구르트","호수의 녹조"],"C09":["된장","치즈","한 쌍 고르기"],"C10":["분해자가 있는 숲","분해자가 사라진 숲"],"C11":["동물과 식물","작은 생물","생활 속 이용"],"C12":["호수의 녹조","생물 연료","생물 소재 제품"],"P01":["냉장고 안","냉장고 밖"],"P02":["식중독균","깨끗한 손","상한 음식"],"P03":["발효된 치즈","부패한 과일","두 결과 비교"],"P04":["상한 빵","김치와 요구르트","숲속의 분해자"],"F01":["스마트폰","손","물잔"],"F02":["다양한 환경","의약품"],"F03":["균류와 가방","원생생물과 빨대","세균과 플라스틱"]}[q];
+ const order=({C02:[0,1,2],C03:[0,1,0],C04:[1,2,0],C05:[0,1,0],C06:[0,0,1],C07:[0,2,1],C08:[2,0,1],C12:[2,1,0],P01:[1,0,1],P02:[2,0,1],P03:[3,0,2],F02:[1,0,1]})[q]||(names.length===2?[0,0,1]:[0,1,2]);
+ const flags=[0,1].map(i=>card(scenes.map(x=>x[2*i+1]),(i?1:-1)*2.301,-1.657,dark,.46));
+ const explain=card(scenes.map(x=>x[4]),0,-2.383,indigo,.508),header=card(names.map(s=>s+' · 모형'),0,2.414,jade,.506);
+ function build(p,kind){
+  if(['rod','round','coil','mix','lacto','chain'].includes(kind))return specimen(p,kind);
+  if(kind==='shiitake'){const a=mushroom(p,0,-.078,0,1);a.scale.y=.873;return u=>a.rotation.x=-.111-.352*sin(4.32*u)}
+  if(kind==='mold')return blueMold(p);
+  if(['kimchi','bread','badbread','apple','paste','cheese','bluecheese','soup','roll','yogurt'].includes(kind))return food(p,kind);
+  if(['forest','piled','soil','clear','red','greenlake','protist','green','leaf','tuft','fish','kelp','redalgae','oxygen','flower','dog','plankton'].includes(kind))return nature(p,kind);
+  if(['gut','tooth','wash','hand','foot'].includes(kind))return body(p,kind);
+  return item(p,kind)
+ }
+ const figs=[0,1].map(i=>{
+  const map=new Map();
+  scenes.forEach(row=>{
+   const kind=row[i*2];if(map.has(kind))return;
+   const f=group((i?1:-1)*2.272,2.514,0,hud),g=group(0,0,0,f),tick=build(g,kind);
+   map.set(kind,{f,g,tick})
+  });return map
+ });
+
+ animate=(t,p)=>{
+  hud.quaternion.setFromEuler(new T.Euler(tilt,angle,0,'YXZ')).invert();
+  const direct=Number.isInteger(p)&&p>=0&&p<scenes.length,i=min(2,Math.floor(max(0,t))),k=direct?p:order[i],u=cl(direct?t/3:t-i);
+  const v=ease(u,.04,.969),start=!direct&&i===0;
+  header(start?-1:k);explain(!direct&&i<2?-1:k);
+  flags.forEach(show=>show(start?-1:k));
+  figs.forEach((map,j)=>{
+   map.forEach(({f,tick},kind)=>{
+    f.visible=kind===scenes[k][2*j];if(!f.visible)return;
+    const s=j?1:-1;
+    const spin=['mold','rod','round','coil','mix','lacto','yeast','green','protist','plankton','chain','fridge'].includes(kind)?.721*Math.tanh(1.238*angle):angle;
+    f.rotation.set(.694*tilt-.082*sin(3.9*u),spin+s*(.501*(1-v)-.173),0,'YXZ');
+    f.scale.setScalar(.737+.176*ease(u,.052+.167*j,.843+.097*j));
+    if(tick)tick(u)
+   })
+  })
+ }
+} else
+
 if(id.startsWith('u2-')){
  const q=id.slice(3), navy=0x15324c, jade=0x057b75, mint=0x9be3d7, gold=0xf1af36;
  const paint=(c)=>plain(c,.23,.2),selected=i=>Number.isInteger(i)&&i>=0;
