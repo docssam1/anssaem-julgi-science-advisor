@@ -573,3 +573,11 @@ h1,h2,h3,p{margin:0}.wrap{width:min(1160px,calc(100% - 52px));margin:auto}.row{d
  #bank .bkScreen{display:none!important}
  #bank .bkPrint{visibility:visible;position:static}
 }
+
+#practice .pr-figure>svg.bankPhotos {aspect-ratio:auto}
+#practice .pr-topline [data-go=zoom] {white-space:nowrap;flex-shrink:0}
+#practice .pr-topline {flex-wrap:wrap;gap:6px}
+@media screen and (max-width:480px){#practice .pr-topline{font-size:12px}}
+.bkFig .bankPhotos text,#practice .bankPhotos text {font-family:Pretendard, 'Malgun Gothic',sans-serif;letter-spacing:-.03em}
+@media print {#practice .pr-print-body svg.bankPhotos,.bkPrintBody svg.bankPhotos {max-height:61mm}}
+@media screen and (max-width:540px){.bkPaper .bkLine{flex-wrap:wrap;gap:.4rem}.bkPaper .bkLine>span{line-height:1.6}}

@@ -1,3 +1,15 @@
+// Short answers are matched as a whole, never by substring.
+window.checkJulgiWord=(q,answer)=>{
+ const clean=t=>String(t||'').normalize('NFKC').toLowerCase().trim().replace(/\s+/g,'').replace(/[.!。]+$/,'').replace(/(?:입니다|이다)$/,'');
+ const given=clean(answer);
+ if(!given)return false;
+ if(q.pole){
+   const signs=given.replace(/엔/g,'n').replace(/에스/g,'s').replace(/극/g,'').replace(/[,·→、/]/g,'');
+   if(!/^(?:n|s)(?:극)?(?:[,·→、/]?(?:n|s)(?:극)?)?$/.test(given.replace(/엔/g,'n').replace(/에스/g,'s')))return false;
+   return signs===clean(q.model).replace(/[,극]/g,'');
+ }
+ return [q.model,...(q.accept||[])].some(t=>given===clean(t));
+};
 (()=>{
   'use strict';
   let key = 'julgi41practice_v1';
@@ -25,7 +37,7 @@
     if(q.key?.length===1)pick.splice(1);
     const draft=typeof r?.draft==='string'?r.draft.slice(0,2000):'';
     const revealed=!!(r?.revealed&&(q.opts?pick.length:draft.trim()));
-    const done=revealed&&!!(q.opts||r.done);
+    const done=revealed&&!!(q.opts||q.short||r.done);
     return {pick,draft,checks:indices(r?.checks,q.rubric?.length||0),revealed,done,solved:done||!!r?.solved};
   }
   function read(){
@@ -43,10 +55,11 @@
     if(note)note.hidden=localOK;
   }
   function match(q,r){
+    if(q.short)return window.checkJulgiWord(q,r.draft);
     return r.pick.length===q.key.length&&q.key.every(i=>r.pick.includes(i));
   }
   function status(q,r){
-    if(r.done)return q.opts?(match(q,r)?'정답':'다시 보기'):'점검 완료';
+    if(r.done)return (q.opts||q.short)?(match(q,r)?'정답':'다시 보기'):'점검 완료';
     if(r.revealed)return '점검 중';
     if(r.solved)return '재도전 중';
     return r.pick.length||r.draft?'푸는 중':'풀기 전';
@@ -68,7 +81,7 @@
     for(let k=0;k<set.length;k+=2){
       html+=`<div class="pr-page"><div class="pr-letterhead"><div>안쌤의 줄기과학 4-1 Advisor　·　${VOLUMES[document.documentElement.dataset.unit].title}<br><b>${esc(lesson.page)}쪽 유사문제　${esc(lesson.label || lesson.id)}</b></div><span>이름 __________________</span></div>`;
       set.slice(k,k+2).forEach((q,j)=>{
-        const answer=q.opts?`<ol>${q.opts.map((o,i)=>`<li><b>${circled(i)}</b>${esc(o)}</li>`).join('')}</ol>`:'<div class="pr-lines"><b>내 생각</b>'+'<i></i>'.repeat(6)+'</div>';
+        const answer=q.opts?`<ol>${q.opts.map((o,i)=>`<li><b>${circled(i)}</b>${esc(o)}</li>`).join('')}</ol>`:'<div class="pr-lines"><b>'+(q.short?'내 답':'내 생각')+'</b>'+'<i></i>'.repeat(q.short?2:6)+'</div>';
         html+=`<div class="pr-print-item"><div class="pr-prompt"><b>${k+j+1}</b><span>${esc(q.q)}</span></div><div class="pr-print-body">${artwork(q,'pjpaper_'+(k+j)+'_')}${answer}</div></div>`;
       });
       if(k===set.length-1)html+='<div class="pr-lines pr-memo"><b>그림과 글로 풀이를 정리해 보세요.</b>'+'<i></i>'.repeat(7)+'</div>';
@@ -78,7 +91,7 @@
   }
   function choices(q,r){
     const multiple=q.key.length>1;
-    return `<fieldset class="pr-choices"><legend>${multiple?`보기 ${q.key.length}개를 고르세요`:'보기 하나를 고르세요'}</legend>`+q.opts.map((s,i)=>{
+    return `<fieldset class="pr-choices"><legend>${multiple?'해당하는 보기를 모두 고르세요':'보기 하나를 고르세요'}</legend>`+q.opts.map((s,i)=>{
       const picked=r.pick.includes(i),hit=r.revealed&&q.key.includes(i);
       const result=hit?(picked?'정답':'빠뜨림'):r.revealed&&picked?'오답':'';
       return `<label class="pr-option${hit?' pr-right':result?' pr-wrong':''}">
@@ -94,6 +107,9 @@
       const extra=r.pick.filter(i=>!q.key.includes(i)),missed=q.key.filter(i=>!r.pick.includes(i));
       body=`<h4>${ok?'정답입니다!':'다시 짚어 볼 부분'}</h4><p class="pr-key">정답　${q.key.map(circled).join(' · ')}</p>`;
       if(!ok)body+=`<p>${extra.length?'잘못 고른 보기　'+extra.map(circled).join(' · '):''}${extra.length&&missed.length?'<br>':''}${missed.length?'빠뜨린 보기　'+missed.map(circled).join(' · '):''}</p>`;
+    }else if(q.short){
+      ok=match(q,r);
+      body=`<h4>${ok?'정답입니다!':'다시 짚어 볼 부분'}</h4><p class="pr-key">정답　${esc(q.model)}</p>`;
     }else{
       body=`<h4>예시 답안</h4><p>${esc(q.model)}</p><fieldset class="pr-rubric"><legend>내 답에 담은 내용을 체크하세요</legend>`+
         q.rubric.map((s,i)=>`<label><input type="checkbox" data-check="${i}" ${r.checks.includes(i)?'checked':''} ${r.done?'disabled':''}><span>${esc(s)}</span></label>`).join('')+
@@ -105,11 +121,11 @@
     const q=item(),r=entry(),count=state.responses.filter(t=>t.solved).length;
     const index=set.map((other,i)=>{
       const record=state.responses[i],result=status(other,record);
-      const style=!record.done?'':other.opts&&!match(other,record)?' pr-revisit':' pr-done';
+      const style=!record.done?'':(other.opts||other.short)&&!match(other,record)?' pr-revisit':' pr-done';
       return `<button type="button" data-num="${i+1}" aria-label="유사문제 ${i+1}번 ${result}" title="유사문제 ${i+1}번 · ${result}" class="pr-number${style}"${i===state.at?' aria-current="step"':''}>${i+1}</button>`;
     }).join('');
     const currentNew=fresh()===-1;
-    const response=q.opts?choices(q,r):`<label class="pr-writing">내 답안<textarea rows="6" maxlength="2000" placeholder="생각한 이유도 함께 써 보세요." ${r.revealed?'readonly':''}>${esc(r.draft)}</textarea></label>`;
+    const response=q.opts?choices(q,r):`<label class="pr-writing">내 답안<textarea rows="${q.short?2:6}" maxlength="2000" placeholder="${q.short?(q.pole&&q.model.includes(',')?'두 극을 순서대로 쓰세요.':'정답 낱말만 쓰세요.'):'생각한 이유도 함께 써 보세요.'}" ${r.revealed?'readonly':''}>${esc(r.draft)}</textarea></label>`;
     node('.pr-screen').innerHTML=`
       <div class="pr-toolbar">
         <div class="pr-index" role="group" aria-label="유사문제 번호">${index}</div>
@@ -118,12 +134,12 @@
       </div>
       <div class="pr-grid">
         <div class="pr-panel pr-left">
-          <div class="pr-topline"><span>${esc(lesson.label||'')} 연계 · 유사문제 ${state.at+1} / ${set.length}</span>${action('zoom','그림 확대')}</div>
+          <div class="pr-topline"><span>${esc(lesson.label||'')} 연계 · 유사문제 ${state.at+1} / ${set.length} · 난이도 ${q.level}</span>${action('zoom','그림 확대')}</div>
           <h3 class="pr-question" tabindex="-1">${esc(q.q)}</h3>
           ${artwork(q)}
         </div>
         <div class="pr-panel pr-right-panel">${response}
-          ${r.revealed?'':action('grade',q.opts?'채점하기':'예시와 비교하기','pr-primary',!ready())}
+          ${r.revealed?'':action('grade',(q.opts||q.short)?'채점하기':'예시와 비교하기','pr-primary',!ready())}
           ${feedback(q,r)}
           ${r.revealed?action('retry','다시 풀기','pr-retry'):''}
         </div>
@@ -169,7 +185,7 @@
       case 'grade':
         if(!ready()||r.revealed)return;
         r.revealed=true;
-        if(q.opts)r.done=r.solved=true;
+        if(q.opts||q.short)r.done=r.solved=true;
         save();render('.pr-feedback');return;
       case 'finish':
         if(!r.revealed||q.opts)return;
@@ -183,7 +199,13 @@
         dlg.showModal();return;
       }
       case 'close':return node('dialog').close();
-      case 'print':return window.print();
+      case 'print':{
+        const urls=[...new Set([...root.querySelectorAll('.pr-paper image')].map(el=>el.href.baseVal))];
+        Promise.all([document.fonts.ready,...urls.map(src=>{const img=new Image();img.src=src;return img.decode()})])
+          .then(()=>{if(root.contains(button)&&!root.hidden)window.print()})
+          .catch(()=>window.alert('그림을 불러오지 못했습니다. 연결을 확인한 뒤 다시 인쇄해 주세요.'));
+        return;
+      }
     }
   }
   window.showPractice=function(nextLesson){

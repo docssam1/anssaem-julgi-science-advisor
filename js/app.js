@@ -45,6 +45,44 @@ const groups2=['마주 보는 극, 나침반 바늘, 생활용품의 원리를 �
 const qr26=['Amil4n7lOiY','YTN','자석으로 움직이는 캡슐 내시경','몸속에서 사진을 찍는 부분과 방향을 바꾸는 부분은 각각 무엇일까요?',0,0,'교재 26쪽 QR'];
 const clipList2=['flat ring','flat ring','ring flat','ring','dial north','dial north','north dial','barrier materials','materials barrier','materials ring','clips pole','north hang','barrier ring','clips pole','capsule','capsule barrier','ring flat'];
 const numbers=Object.keys(VOLUMES).map(Number),latest=numbers.at(-1);
+// Keep the first edition untouched. Carry forward completed answers only where
+// the question and its answer contract are unchanged.
+for(const volume of Object.values(VOLUMES)){
+ const oldPractice=volume.practice, oldBank=volume.bankKey;
+ volume.practice+='_illustrated2';
+ volume.bankKey+='-illustrated2';
+ const prior=(old,next,adapt)=>{
+  try {
+   if(localStorage.getItem(next)!==null)return;
+   const saved=JSON.parse(localStorage.getItem(old)||'null');
+   if(saved)localStorage.setItem(next,JSON.stringify(adapt(saved)));
+  } catch { /* The regular storage warning is handled by the active view. */ }
+ };
+ prior(oldPractice,volume.practice,data=>{
+   for (const [id,log] of Object.entries(data)){
+     if(Array.isArray(log?.responses))log.responses=log.responses.map((r,i)=>volume.bank[id]?.[i]?.revised?null:r);
+   }
+   return data;
+ });
+ prior(oldBank,volume.bankKey,data=>{
+   for(const sheet of data.history){
+     const stale=sheet.rows.some(row=>{
+       const [id,i]=row.k.split(':');
+       return volume.bank[id]?.[i]?.revised;
+     });
+     if(stale){
+       sheet.rows=sheet.rows.map(row=>{
+        const [id,i]=row.k.split(':');
+        return volume.bank[id]?.[i]?.revised?{k:row.k,pick:[],draft:'',checks:[],reviewed:false}:row;
+       });
+       if(sheet.graded)sheet.retained=sheet.rows.filter(row=>row.pick?.length||row.draft?.trim()).map(row=>row.k);
+       sheet.graded=false;
+       sheet.updated=true;
+     }
+   }
+   return data;
+ });
+}
 const mcCount=()=>LESSONS.filter(l=>l.id.startsWith('C')).length;
 const readAt=()=>unit.info?.readingPage??(unitNo===2?26:16);
 const hasQR=()=>unitNo<3||unit.info?.qrs?.length>0||false;
@@ -317,7 +355,7 @@ function talk(key,auto=false){
  if(!src||auto&&muted)return;
  if(muted){muted=false;sound();save()}
  const seq=++speechSeq;
- speechID=key;audio.muted=false;audio.src=src;
+ speechID=key;audio.muted=false;audio.src=key.startsWith('pr-')?src+'?v=41-12b':src;
  audio.onended=()=>{if(seq===speechSeq)hush()};
  audio.onerror=()=>{if(seq===speechSeq)hush()};
  reflectVoice();audio.play().catch(()=>{if(seq===speechSeq)hush()})
@@ -705,7 +743,7 @@ const mountBank=(()=>{
           return {k:r.k,pick,draft:String(r.draft||'').slice(0,2000),checks:bounds(r.checks,q.rubric?.length||0),reviewed:!!r.reviewed};
         });
         if(!rows.length||neat(rows.map(r=>r.k)).length!==rows.length)throw Error('invalid worksheet');
-        return {rows,ids:keys(p.ids),exclude:!!p.exclude,graded:!!p.graded};
+        return {rows,ids:keys(p.ids),exclude:!!p.exclude,graded:!!p.graded,updated:!!p.updated,retained:Array.isArray(p.retained)?p.retained.filter(k=>pool.has(k)):[]};
       });
       data={ids,exclude:!!s.exclude,history,active:Number.isInteger(s.active)&&history[s.active]?s.active:-1};
     }catch{warning='이전 시험지를 불러오지 못했습니다. 이번 기록은 이 창에서만 유지됩니다.'}
@@ -716,7 +754,10 @@ const mountBank=(()=>{
   }
   function completed(){
     const set=new Set();
-    for(const p of data.history)if(p.graded)for(const r of p.rows)if(choice(pool.get(r.k),r))set.add(r.k);
+    for(const p of data.history){
+      for(const k of p.retained||[])set.add(k);
+      if(p.graded)for(const r of p.rows)if(choice(pool.get(r.k),r))set.add(r.k);
+    }
     try{
       const practice=JSON.parse(localStorage.getItem(unit.practice)||'{}');
       for(const [id] of book)practice[id]?.responses?.forEach((r,i)=>{if(r?.solved||r?.done)set.add(id+':'+i)});
@@ -823,16 +864,16 @@ const mountBank=(()=>{
     return `<div class="bkPrompt"><b>${fmt(i+1)}</b><span>${esc(q.q)}</span></div>`;
   }
   function solution(q){
-    return `<h4>${q.opts?'정답　'+q.key.map(circ).join(' · '):'예시 답안'}</h4>${q.opts?'':`<p>${esc(q.model)}</p>`}<p><b>풀이　</b>${esc(q.why)}</p>`;
+    return `<h4>${q.opts?'정답　'+q.key.map(circ).join(' · '):q.short?'정답':'예시 답안'}</h4>${q.opts?'':`<p>${esc(q.model)}</p>`}<p><b>풀이　</b>${esc(q.why)}</p>`;
   }
   function response(q,r,i,graded){
-    const field=q.opts?`<fieldset><legend>${q.key.length>1?`보기 ${q.key.length}개를 고르세요`:'보기 하나를 고르세요'}</legend>${q.opts.map((s,j)=>
+    const field=q.opts?`<fieldset><legend>${q.key.length>1?'해당하는 보기를 모두 고르세요':'보기 하나를 고르세요'}</legend>${q.opts.map((s,j)=>
       `<label><input type="${q.key.length>1?'checkbox':'radio'}" name="bkPick${i}" data-pick="${j}" ${r.pick.includes(j)?'checked':''} ${graded?'disabled':''}><span>${circ(j)} ${esc(s)}</span></label>`
-    ).join('')}</fieldset>`:`<label class="bkWrite">내 답안<textarea rows="5" maxlength="2000" data-draft placeholder="생각한 이유도 함께 써 보세요." ${graded?'readonly':''}>${esc(r.draft)}</textarea></label>`;
+    ).join('')}</fieldset>`:`<label class="bkWrite">내 답안<textarea rows="${q.short?2:5}" maxlength="2000" data-draft placeholder="${q.short?(q.pole&&q.model.includes(',')?'두 극을 순서대로 쓰세요.':'정답 낱말만 쓰세요.'):'생각한 이유도 함께 써 보세요.'}" ${graded?'readonly':''}>${esc(r.draft)}</textarea></label>`;
     if(!graded)return field;
-    const good=q.opts&&match(q,r);
-    return field+`<div class="bkExplain ${q.opts&&!good?'bkMiss':''}"><strong>${!choice(q,r)?'미응답':q.opts?good?'정답입니다':'다시 살펴보세요':'서술형 자기 점검'}</strong>${solution(q)}
-      ${q.opts||!choice(q,r)?'':`<fieldset><legend>내 답안에 담은 내용을 체크하세요</legend>${q.rubric.map((s,j)=>
+    const good=q.short?window.checkJulgiWord(q,r.draft):q.opts&&match(q,r);
+    return field+`<div class="bkExplain ${(q.opts||q.short)&&!good?'bkMiss':''}"><strong>${!choice(q,r)?'미응답':(q.opts||q.short)?good?'정답입니다':'다시 살펴보세요':'서술형 자기 점검'}</strong>${solution(q)}
+      ${q.opts||q.short||!choice(q,r)?'':`<fieldset><legend>내 답안에 담은 내용을 체크하세요</legend>${q.rubric.map((s,j)=>
         `<label><input type="checkbox" data-check="${j}" ${r.checks.includes(j)?'checked':''}><span>${esc(s)}</span></label>`
       ).join('')}</fieldset>${btn('review',r.reviewed?'점검 완료 ✓':'점검 완료',`data-bi="${i}" aria-pressed="${r.reviewed}"`)}`}
     </div>`;
@@ -840,32 +881,33 @@ const mountBank=(()=>{
   function article(p,r,i){
     const q=pool.get(r.k);
     const swap=available([base(r.k)],p.exclude,p.rows.map(row=>row.k)).length;
-    return `<article data-bkey="${r.k}" data-row="${i}"><div class="bkLine"><span>교재 ${source(r.k).page}쪽　·　${label(r.k)}</span>${p.graded?'':btn('swap','새 문제로 바꾸기',`data-bi="${i}" ${swap?'':'disabled title="같은 번호에 남은 문제가 없습니다"'}`)}</div>
+    return `<article data-bkey="${r.k}" data-row="${i}"><div class="bkLine"><span>교재 ${source(r.k).page}쪽　·　${label(r.k)}　·　난이도 ${q.level}</span>${p.graded?'':btn('swap','새 문제로 바꾸기',`data-bi="${i}" ${swap?'':'disabled title="같은 번호에 남은 문제가 없습니다"'}`)}</div>
       ${prompt(q,i)}<div class="bkBody"><div><button type="button" class="bkEnlarge" data-bact="enlarge" data-bi="${i}" aria-label="${i+1}번 그림 확대">${figure(q,'bs'+i+'_')}<span>${icon('plus')} 그림 확대</span></button></div>
       <div>${response(q,r,i,p.graded)}</div></div></article>`;
   }
   function summary(p){
     const attempted=p.rows.filter(r=>choice(pool.get(r.k),r));
     if(!p.graded)return `답안 작성　<b>${attempted.length} / ${p.rows.length}</b>`;
-    const obj=attempted.filter(r=>pool.get(r.k).opts),written=attempted.filter(r=>!pool.get(r.k).opts);
+    const obj=attempted.filter(r=>pool.get(r.k).opts),words=attempted.filter(r=>pool.get(r.k).short),written=attempted.filter(r=>!pool.get(r.k).opts&&!pool.get(r.k).short);
     return [obj.length?`객관식 정답 ${obj.filter(r=>match(pool.get(r.k),r)).length} / ${obj.length}`:'',
+      words.length?`단답형 정답 ${words.filter(r=>window.checkJulgiWord(pool.get(r.k),r.draft)).length} / ${words.length}`:'',
       written.length?`서술형 점검 ${written.filter(r=>r.reviewed).length} / ${written.length}`:'',
       attempted.length<p.rows.length?`미응답 ${p.rows.length-attempted.length}`:''].filter(Boolean).join('　·　');
   }
   function worksheet(p){
     return `<div class="bkHead"><div><small>문제은행　/　제${data.active+1}회　·　${p.rows.length}문항</small><h1 class="bkTitle" tabindex="-1">${unit.title}</h1></div>${historyMenu()}</div>
       <div class="bkBar">${btn('setup','번호 다시 선택')}${btn('again','같은 범위로 다시 만들기')}${btn('paper','시험지 인쇄')}${p.graded?btn('answers','정답·해설 인쇄'):''}</div>
-      <p class="bkStatus" role="status"></p>
+      ${p.updated&&!p.graded?`<p class="bkNote">개정된 문항만 답을 비웠습니다. 이전에 작성한 나머지 답은 그대로입니다.</p>`:""}<p class="bkStatus" role="status"></p>
       <div class="bkProgress"><span aria-live="polite">${summary(p)}</span>${p.graded?btn('retry','같은 시험지 다시 풀기'):btn('grade','일괄 채점','class="bkPrimary"')} </div>
       <div class="bkPaper">${p.rows.map((r,i)=>article(p,r,i)).join('')}</div>
       <div class="bkEnd">${btn('top','맨 위로')}${p.graded?btn('setup','다른 시험지 만들기','class="bkPrimary"'):btn('submit','일괄 채점','class="bkPrimary"')}</div>`;
   }
   function printRow(r,i,answers){
     const q=pool.get(r.k);
-    const body=answers?solution(q)+(q.opts?'':`<ul>${q.rubric.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`):
+    const body=answers?solution(q)+(q.opts||q.short?'':`<ul>${q.rubric.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>`):
       q.opts?`<ol>${q.opts.map((s,j)=>`<li><b>${circ(j)}</b><span>${esc(s)}</span></li>`).join('')}</ol>`:
-      `<div class="bkLines">내 답안${'<i></i>'.repeat(6)}</div>`;
-    return `<div class="bkPrintRow"><div class="bkRowLabel"><small>${label(r.k)}　·　교재 ${source(r.k).page}쪽</small>${!answers&&q.opts?'<span>나의 답　(　　　　　　　)</span>':''}</div>${prompt(q,i)}
+      `<div class="bkLines">${q.short?'내 답':'내 답안'}${'<i></i>'.repeat(q.short?2:6)}</div>`;
+    return `<div class="bkPrintRow"><div class="bkRowLabel"><small>${label(r.k)}　·　교재 ${source(r.k).page}쪽　·　난이도 ${q.level}</small>${!answers&&q.opts?'<span>나의 답　(　　　　　　　)</span>':''}</div>${prompt(q,i)}
       <div class="bkPrintBody">${figure(q,'bp'+i+'_')}<div>${body}</div></div></div>`;
   }
   function paginate(answers=false){
@@ -979,7 +1021,7 @@ const mountBank=(()=>{
         if(p.graded)return;
         const missing=p.rows.filter(r=>!choice(pool.get(r.k),r)).length;
         if(missing&&!confirm(`답을 쓰지 않은 ${missing}문항은 미응답으로 남습니다. 채점하고 해설을 볼까요?`))return;
-        p.graded=true;saveBank();render();window.scrollTo(0,0);break
+        p.graded=true;p.updated=false;saveBank();render();window.scrollTo(0,0);break
       }
       case 'review':{
         const r=p.rows[i];r.reviewed=!r.reviewed;b.setAttribute('aria-pressed',String(r.reviewed));
