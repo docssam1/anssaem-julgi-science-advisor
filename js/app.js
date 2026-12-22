@@ -111,7 +111,7 @@ const stampUnit=()=>{
  $('#selfNotes').href=$('#bookNotes').href;
  $('#classSite').title=unitNo+'강 '+unit.title+' · 안쌤 나의 강의실';
  $$('[data-test-link]').forEach(a=>a.href='#test/'+Math.ceil(unitNo/2));
- $('#heroBank').href=$('#start a[href$="bank"]').href=unitPath('bank');
+ $('#heroBank').href=unitPath('bank');
  $('#heroStudy').href=unitPath('start');
  $('#heroStudy').setAttribute('aria-label','스스로 공부하기 · 강의 선택');
 
@@ -2307,7 +2307,6 @@ function renderStart(){
  $('#teacherTitle').textContent=n+'강 '+unit.title;
  $('#myClass').setAttribute('aria-label',n+'강 '+unit.title+' · 안쌤 나의 강의실 열기 (새 창)');
  $('#problemLink').textContent='교재 문제 '+LESSONS.length+'문항';
- $('#homeLog').textContent='학습 기록';
 }
 $('#selfUnit').innerHTML=$('#classUnit').innerHTML;
 $('#selfUnit').onchange=e=>changeClass(Number(e.target.value));
@@ -2367,7 +2366,6 @@ function openBank(push=false){
  $('#classroom').hidden=$('#showQR').hidden=true;$('#mast').hidden=$('#bank').hidden=$('#toSolo').hidden=false;
  mountBank();window.scrollTo(0,0);
 }
-$('#bankLink').onclick=()=>openBank(true);
 $('#toSolo').onclick=()=>showHome('#start',true);
 function showHome(tag,change=false){
  leaveCourse();
@@ -2388,7 +2386,9 @@ function showHome(tag,change=false){
    window.scrollTo(0,0);$('#studyHeading').focus({preventScroll:true})
  }else{
    startLight();
-   const el=['#bookInfo','#introVideo','#advisorInfo'].includes(tag)?$(tag):home;
+   const tab=guideTabs.find(item=>'#'+item.id===tag);
+   if(tab||tag==='#modeInfo')selectGuide(tab||guideTabs[0]);
+   const el=tab?$('#modeInfo'):['#bookInfo','#introVideo','#modeInfo'].includes(tag)?$(tag):home;
    if(el===home)window.scrollTo(0,0);else el.scrollIntoView({block:'start',behavior:enter||soft.matches?'instant':'smooth'});
    if(tag==='#advisor')openAsk();
  }
@@ -2449,6 +2449,29 @@ $('#askClose').onclick=()=>askBox.close();
 askBox.onclick=e=>{if(e.target===askBox)askBox.close()};
 $$('[data-ask]').forEach(e=>e.onclick=()=>openAsk());
 $('#tryQuestion').onclick=()=>openAsk(6,'C03');
+// Previewing a mode never changes the selected lesson or opens a study session.
+const guideTabs=$$('#modeInfo [role=tab]');
+function selectGuide(current,interactive=false){
+ for(const tab of guideTabs){
+  const active=tab===current;
+  tab.setAttribute('aria-selected',String(active));
+  tab.tabIndex=active?0:-1;
+  document.getElementById(tab.getAttribute('aria-controls')).hidden=!active;
+ }
+ if(interactive){
+  current.focus({preventScroll:true});
+  history.replaceState(history.state,'',unitPath(current.id));
+ }
+}
+guideTabs.forEach((tab,index)=>{
+ tab.onclick=()=>selectGuide(tab,true);
+ tab.onkeydown=e=>{
+  const n=guideTabs.length;
+  const next={ArrowRight:(index+1)%n,ArrowLeft:(index+n-1)%n,Home:0,End:n-1}[e.key];
+  if(next===undefined)return;
+  e.preventDefault();selectGuide(guideTabs[next],true);
+ };
+});
 window.addEventListener('popstate',visit);visit();
 document.fonts.ready.then(()=>{if(mode==='lab'&&lab){lab.load(lesson.scene);render(pos)}})
 })();

@@ -99,13 +99,11 @@ body:has(#askBox[open]){overflow:hidden}
 #home #introVideo p{line-height:1.72;word-break:keep-all}
 #home #introVideo h2{margin:12px 0 0}
 #home .sPage{padding:36px 0 56px;max-width:1152px}
-#home .sHeading,#home .sTools,#home .sActions,#home .sBottom,#home .sMedia a{display:flex;align-items:center}
+#home .sHeading,#home .sActions,#home .sBottom,#home .sMedia a{display:flex;align-items:center}
 #home .sHeading{justify-content:space-between;margin:0 0 24px}
 #home .sHeading h1{font-size:31px;letter-spacing:-.045em;line-height:1.3;font-weight:840;outline:none;color:#112a46;margin:0}
-#home .sTools>*{font-size:16px;color:#284766;font-weight:690;background:none;padding:10px 16px;white-space:nowrap;line-height:24px;position:relative}
-#home .sTools>*:last-child{padding-right:0}
-#home .sTools>*+*:before{content:'';position:absolute;height:14px;border-left:1px solid #d1dfea;left:0;top:15px}
-#home .sTools>*:hover,#home .sBottom>*:hover{color:#145ac0;text-decoration:underline;text-underline-offset:4px}
+#home #homeLog{font-size:16px;color:#284766;font-weight:690;background:none;padding:10px 0 10px 10px;white-space:nowrap;line-height:24px}
+#home #homeLog:hover,#home .sBottom>*:hover{color:#145ac0;text-decoration:underline;text-underline-offset:4px}
 #home .sLayout{display:grid;grid-template-columns:minmax(222px,26%) 1fr;border-top:2px solid #153759;align-items:start;gap:clamp(22px,4.2vw,62px)}
 #home #unitChoice{display:block;padding:17px 0;margin:0}
 #home #unitChoice button{width:100%;display:grid;grid-template-columns:42px 1fr;align-items:center;gap:7px;min-height:62px;text-align:left;box-shadow:none;background:none;border:0;border-radius:9px;padding:11px 14px;margin:3px 0;font-size:17px;color:#234363;font-weight:650;line-height:1.38;word-break:keep-all}
@@ -157,7 +155,7 @@ body:has(#askBox[open]){overflow:hidden}
  #home .sPage{padding:18px 0 35px}
  #home .sHeading h1{font-size:23px}
  #home .sHeading{margin-bottom:11px}
- #home .sTools>*{padding:10px;font-size:14px}
+ #home #homeLog{font-size:14px}
  #home .sLayout{display:block;border:0}
  #home #unitChoice{display:none}
  #home #selfUnit{display:block;background:#f5f9ff;border:1px solid #acc3df;color:#0d427b;width:100%;height:50px;font-weight:760;font-size:17px;padding:0 11px;border-radius:8px}
@@ -178,9 +176,6 @@ body:has(#askBox[open]){overflow:hidden}
  #home .sBottom{margin-top:11px}
 }
 @media(max-width:600px){
- #home .sHeading{display:block;margin:0}
- #home .sTools{margin:0 0 6px;gap:3px}
- #home .sTools>*:first-child{padding-left:0}
  #home .sMedia{grid-template-columns:1fr}
  #home .sJump{gap:15px}#home .sJump a,#home .sReturn{font-size:14px}
  #home #introVideo{display:grid;grid-template-columns:1fr;padding:30px 0}
@@ -203,13 +198,27 @@ body:has(#askBox[open]){overflow:hidden}
 #home #intro #heroStudy{background:#62f6df;color:#071e38;border-color:#62f6df;box-shadow:0 6px 28px #01fae121}
 #home #intro #heroStudy .ico{color:inherit}
 #home #intro .modeChoice>*:focus-visible,#home #tryQuestion:focus-visible{outline:3px solid #ffc747;outline-offset:4px}
-#home #advisorInfo{background:#f0f7ff;scroll-margin-top:68px}
-#home .advisorStory{display:grid;grid-template-columns: .85fr 1.24fr;gap:6%;align-items:center;padding:78px 0}
-#home .advisorText h2{margin:12px 0 20px;font-size:clamp(29px,3vw,44px);font-weight:840;line-height:1.26;letter-spacing:-.055em;word-break:keep-all}
-#home .advisorText p{font-size:18px;color:#39536e;line-height:1.75;word-break:keep-all;margin:0 0 12px;max-width:26em}
-#home .advisorStory figure{margin:0;overflow:hidden;border-radius:15px;border:1px solid #c6dcec;background:white;box-shadow:0 14px 34px #102a4812}
-#home .advisorStory img{display:block;width:100%;height:auto;aspect-ratio:1.92;object-fit:contain}
-#home .advisorStory figcaption{border-top:1px solid #d6e7f5;display:flex;align-items:center;justify-content:space-between;color:#48637c;font-size:15px;font-weight:650;padding:6px 19px;gap:3px;flex-wrap:wrap}
+#home #modeInfo{background:#f0f7ff;scroll-margin-top:68px;padding-top:54px}
+#home .guideHead{display:flex;align-items:center;justify-content:space-between;gap:20px;border-bottom:1px solid #c4d7ea}
+#home #modeHeading{margin:0 0 14px;font-weight:830;font-size:clamp(25px,2.4vw,32px);letter-spacing:-.05em;line-height:1.3}
+#home .guideHead [role=tablist]{display:flex;align-self:stretch;gap:clamp(18px,2.8vw,38px)}
+#home .guideHead [role=tab]{background:none;color:#4d647b;font-size:clamp(16px,1.6vw,19px);letter-spacing:-.035em;font-weight:700;min-height:48px;padding:0 0 12px;white-space:nowrap;border:0 solid transparent;border-bottom-width:3px;border-radius:0;margin-bottom:-1px}
+#home .guideHead [role=tab]:hover{color:#1257af}
+#home .guideHead [aria-selected=true]{color:#115bcc;border-color:currentColor;font-weight:830}
+#home #modeInfo :focus-visible{outline:3px solid #1e65ca;outline-offset:3px}
+@media(max-width:760px){
+ #home #modeInfo{padding-top:34px}
+ #home .guideHead{display:block}
+ #home #modeHeading{margin-bottom:8px}
+ #home .guideHead [role=tablist]{justify-content:space-between;gap:0}
+ #home .guideHead [role=tab]{font-size:clamp(12px,3.85vw,17px);padding:0 0 3px}
+}
+#home .guidePanel{display:grid;grid-template-columns: .85fr 1.24fr;gap:5%;align-items:center;padding:40px 0 72px}
+#home .guideText h3{margin:12px 0 20px;font-size:clamp(27px,2.85vw,41px);font-weight:840;line-height:1.26;letter-spacing:-.055em;word-break:keep-all}
+#home .guideText p{font-size:18px;color:#39536e;line-height:1.75;word-break:keep-all;margin:0 0 12px;max-width:26em}
+#home .guidePanel figure{margin:0;overflow:hidden;border-radius:15px;border:1px solid #c6dcec;background:white;box-shadow:0 14px 34px #102a4812}
+#home .guidePanel img{display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:contain}
+#home .guidePanel figcaption{min-height:56px;border-top:1px solid #d6e7f5;display:flex;align-items:center;justify-content:space-between;color:#48637c;font-size:15px;font-weight:650;padding:6px 19px;gap:3px;flex-wrap:wrap}
 #home #tryQuestion{font-size:16px;color:#0f58b5;background:none;font-weight:780;min-height:44px;padding:0;text-align:left}
 #home #tryQuestion span{margin-left:4px}
 @media(hover:hover){
@@ -221,23 +230,23 @@ body:has(#askBox[open]){overflow:hidden}
  #home #intro .modeChoice{gap:10px;width:92%}
  #home #intro .modeChoice>*{padding:0 14px;gap:8px;height:54px;font-size:16px}
  #home #intro .modeChoice .ico{width:20px;height:20px}
- #home .advisorText p{font-size:16px}
- #home .advisorStory{padding:52px 0;gap:4%}
+ #home .guideText p{font-size:16px}
+ #home .guidePanel{padding:32px 0 52px;gap:4%}
 }
 @media(max-width:940px){
  #home #intro .modeChoice{margin-top:25px;width:93%}
  #home #intro .modeChoice>*{padding:0 10px;font-size:15px;gap:7px}
  #home #intro .modeChoice .ico{height:18px;width:18px}
- #home .advisorStory figcaption{font-size:13px;padding:5px 11px}
+ #home .guidePanel figcaption{font-size:13px;padding:5px 11px}
  #home #tryQuestion{font-size:14px}
 }
 @media(max-width:760px){
  #home #intro .modeChoice{order:4;margin:12px auto 7px;gap:9px;width:min(100%,445px)}
  #home #intro .modeChoice>*{height:51px;border-radius:10px;justify-content:center;font-size:clamp(14px,3.9vw,17px);padding:0 7px}
- #home .advisorStory{display:block;padding:36px 0}
- #home .advisorText h2{margin:8px 0 12px}
- #home .advisorText p{max-width:none;line-height:1.65}
- #home .advisorStory figure{margin-top:20px}
+ #home .guidePanel{display:block;padding:24px 0 36px}
+ #home .guideText h3{margin:8px 0 12px}
+ #home .guideText p{max-width:none;line-height:1.65}
+ #home .guidePanel figure{margin-top:20px}
 }
 @media(max-width:600px){
  #home .sJump a:first-child{display:none}
@@ -248,13 +257,13 @@ body:has(#askBox[open]){overflow:hidden}
  #home .sJump{gap:11px}
  #home .sJump a{font-size:12.5px}
  #home .hLogo{font-size:15px}
- #home .advisorStory figcaption{padding:9px 11px 4px}
+ #home .guidePanel figcaption{padding:6px 11px;min-height:44px}
 }
 @media(max-width:360px){
  #home .hLogo b{display:none}
  #home #intro .modeChoice>*{font-size:13.5px;gap:6px}
  #home #intro .modeChoice .ico{height:17px;width:17px}
- #home .advisorStory figcaption{display:block}
+ #home .guidePanel figcaption{display:block}
  #home #tryQuestion{display:block}
 }@media(min-width:761px) and (max-width:1160px){
  #home #sky{left:48%;width:54%}

@@ -8,13 +8,13 @@
 <meta property="og:url" content="https://docssam1.github.io/anssaem-julgi-science-advisor/">
 <meta property="og:image" content="https://docssam1.github.io/anssaem-julgi-science-advisor/design/atlas.webp">
 <meta name="theme-color" content="#020922"><link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css?v=41-12b"><link rel="stylesheet" href="chapter.css?v=41-09a"><link rel="stylesheet" href="test.css?v=41-11a"><link rel="stylesheet" href="showcase.css?v=41-15"></head>
+<link rel="stylesheet" href="style.css?v=41-16"><link rel="stylesheet" href="chapter.css?v=41-09a"><link rel="stylesheet" href="test.css?v=41-11a"><link rel="stylesheet" href="showcase.css?v=41-16"></head>
 <body>
 <div id="home" hidden>
 <header class="hTop">
  <div class="hWidth">
  <a class="hLogo" href="#home" aria-label="안쌤의 줄기과학 Advisor 홈"><span><img src="design/anssaem.png" alt=""></span>안쌤의 줄기과학 <b>Advisor</b></a>
- <div class="sJump"><a href="#introVideo">소개 영상</a><a href="#bookInfo">교재 소개</a><a href="#advisorInfo">Advisor 소개</a></div>
+ <div class="sJump"><a href="#introVideo">소개 영상</a><a href="#bookInfo">교재 소개</a><a href="#modeInfo">학습 모드 소개</a></div>
  <a class="sReturn" href="#home">← 메인으로</a>
 </div>
 </header>
@@ -22,11 +22,7 @@
 <section id="start" class="sPage hWidth" hidden aria-labelledby="studyHeading">
   <div class="sHeading">
     <h1 id="studyHeading" tabindex="-1">스스로 공부하기</h1>
-    <div class="sTools">
-      <button id="homeLog">학습 기록</button>
-      <a href="#bank">문제은행</a>
-      <a href="#test/1" data-test-link>단원테스트</a>
-    </div>
+    <button id="homeLog">학습 기록</button>
   </div>
   <div class="sLayout">
     <aside>
@@ -108,17 +104,62 @@
   </div>
   </div>
  </section>
- <section id="advisorInfo" aria-labelledby="advisorHeading">
-  <div class="hWidth advisorStory">
-   <div class="advisorText">
-    <span class="hOver">Advisor 소개</span>
-    <h2 id="advisorHeading">모르는 문제는<br>교재 번호로 질문하세요</h2>
-    <p>교재에서 막힌 문제를 고르고 궁금한 점을 선택하세요. 필요한 개념을 다시 듣거나, 문제 위에 쓰는 손글씨 풀이와 3D 실험을 함께 볼 수 있습니다.</p>
-    <p>풀이가 이해되면 그림과 조건이 다른 유사문제로 같은 원리를 적용해 보세요.</p>
+ <section id="modeInfo" aria-labelledby="modeHeading">
+  <div class="hWidth guideHead">
+   <h2 id="modeHeading">학습 모드 소개</h2>
+   <div role="tablist" aria-labelledby="modeHeading">
+    <button type="button" id="studyInfo" role="tab" aria-controls="studyGuide" aria-selected="true">스스로 공부하기</button>
+    <button type="button" id="advisorInfo" role="tab" aria-controls="advisorGuide" aria-selected="false" tabindex="-1">Advisor 모드</button>
+    <button type="button" id="bankInfo" role="tab" aria-controls="bankGuide" aria-selected="false" tabindex="-1">문제은행</button>
+    <button type="button" id="testInfo" role="tab" aria-controls="testGuide" aria-selected="false" tabindex="-1">단원테스트</button>
+   </div>
+  </div>
+  <div class="hWidth guidePanel" id="studyGuide" role="tabpanel" aria-labelledby="studyInfo" tabindex="0">
+   <div class="guideText">
+    <span class="hOver">새 단원을 시작할 때</span>
+    <h3>개념부터 익히고<br>교재 문제에 도전합니다</h3>
+    <p>원하는 강을 골라 안쌤의 개념 설명을 듣습니다. 3강에서는 얼음이 녹을 때 물이 어디에 고이는지 3D로 관찰합니다.</p>
+    <p>교재 QR 영상과 안쌤 강의를 따로 찾아볼 수 있고, 공부한 내용은 교재 문제로 확인합니다.</p>
+   </div>
+   <figure>
+    <img loading="lazy" src="design/mode-lesson.webp" alt="안쌤의 설명과 함께 얼음과 녹은 물을 관찰하는 3D 개념 수업">
+    <figcaption><span>3강 물과 얼음　·　안쌤의 개념 설명</span></figcaption>
+   </figure>
+  </div>
+  <div class="hWidth guidePanel" id="advisorGuide" role="tabpanel" aria-labelledby="advisorInfo" tabindex="0" hidden>
+   <div class="guideText">
+    <span class="hOver">풀이가 막혔을 때</span>
+    <h3>모르는 문제는<br>교재 번호로 질문하세요</h3>
+    <p>쪽수나 번호로 문제를 찾고 궁금한 점을 고르세요. 필요한 개념을 다시 듣거나, 문제 위에 쓰는 손글씨 풀이와 3D 실험을 함께 볼 수 있습니다.</p>
+    <p>풀이가 이해되면 그림과 조건이 다른 유사문제에 같은 원리를 적용해 보세요.</p>
    </div>
    <figure>
     <img loading="lazy" src="design/j-board.webp" alt="화산 분출물 문제에 손글씨로 답을 표시하고, 옆에서 3D 화산 모형으로 화산재와 암석 조각을 관찰하는 화면">
     <figcaption><span>6강 화산과 지진　·　개념 확인 3번</span><button type="button" id="tryQuestion" aria-haspopup="dialog">이 문제로 질문하기 <span aria-hidden="true">→</span></button></figcaption>
+   </figure>
+  </div>
+  <div class="hWidth guidePanel" id="bankGuide" role="tabpanel" aria-labelledby="bankInfo" tabindex="0" hidden>
+   <div class="guideText">
+    <span class="hOver">틀린 유형을 더 연습할 때</span>
+    <h3>교재 번호를 골라<br>내 시험지를 만듭니다</h3>
+    <p>교재에서 틀린 번호와 풀고 싶은 문항 수를 고르세요. 같은 개념을 다른 그림과 실험 조건으로 묻는 유사문제로 시험지를 만듭니다.</p>
+    <p>이미 푼 문제를 제외하고 새 문제만 연습할 수 있습니다. 시험지와 정답·해설은 따로 인쇄할 수 있습니다.</p>
+   </div>
+   <figure>
+    <img loading="lazy" src="design/mode-bank.webp" alt="교재 8번부터 10번까지 선택하고 유사문제 수를 정하는 문제은행 화면">
+    <figcaption><span>1강 자석과 물체　·　나만의 시험지 만들기</span></figcaption>
+   </figure>
+  </div>
+  <div class="hWidth guidePanel" id="testGuide" role="tabpanel" aria-labelledby="testInfo" tabindex="0" hidden>
+   <div class="guideText">
+    <span class="hOver">한 단원을 마쳤을 때</span>
+    <h3>진단지로 약점을 찾고<br>틀린 유형만 다시 풉니다</h3>
+    <p>객관식 15문항과 단답형·빈칸 5문항을 풀고 채점하면 점수와 난이도별 정답률이 나옵니다.</p>
+    <p>진단표에서 어떤 개념이 약한지, 자료 해석과 탐구 설계 중 어디에서 막혔는지 확인하세요. 틀린 문제와 같은 유형만 모아 다시 풀 수 있습니다.</p>
+   </div>
+   <figure>
+    <img loading="lazy" src="design/j-report.webp" alt="75점을 받은 예시 답안의 난이도별 정답률과 단원별 내용 및 사고 과정 분석표">
+    <figcaption><span>3단원 땅의 변화　·　채점 결과 예시</span></figcaption>
    </figure>
   </div>
  </section>
@@ -140,7 +181,7 @@
 <main id="bank" hidden></main>
 <main class="wrap" id="classroom" hidden>
 <div class="head row between"><div class="row"><h1 class="unitPicker"><select id="classUnit" aria-label="학습할 강 선택"><option value="1">1강　자석과 물체</option><option value="2">2강　자석 사이의 힘</option></select></h1><button id="tally" title="자습 결과 보기"></button></div>
-<div class="modes row" aria-label="공부 방법"><button data-mode="solo">스스로 공부하기</button><button data-mode="lab">판서와 3D</button><button data-mode="practice">유사문제<b id="variantCount"></b></button><button id="bankLink"><i data-icon="book"></i>문제은행</button></div></div>
+<div class="modes row" aria-label="공부 방법"><button data-mode="solo">스스로 공부하기</button><button data-mode="lab">판서와 3D</button><button data-mode="practice">유사문제<b id="variantCount"></b></button></div></div>
 <nav id="nav" aria-label="교재 문항"></nav>
 <div id="topicBar" hidden>
    <div class="topicHead"><button id="courseReturn">‹　2강 자석 사이의 힘</button><strong id="bookScore"></strong></div>
@@ -203,6 +244,6 @@
 <main id="unitTest" hidden></main>
 <script defer src="js/test-data.js?v=41-11a"></script>
 <script defer src="js/test.js?v=41-11a"></script>
-<script defer src="js/river.js?v=41-13"></script><script defer src="js/app.js?v=41-15"></script>
+<script defer src="js/river.js?v=41-13"></script><script defer src="js/app.js?v=41-16"></script>
 <link rel="license" href="NOTICE.txt">
 </body></html>

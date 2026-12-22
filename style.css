@@ -369,8 +369,6 @@ h1,h2,h3,p{margin:0}.wrap{width:min(1160px,calc(100% - 52px));margin:auto}.row{d
 #cSkip{padding-inline:22px;margin-left:6px;gap:12px}
 #cSkip span{font-size:1.2em}
 #solo .cAgain{display:inline-flex;gap:6px;align-items:center;color:#006d64;font-weight:740;padding:0;align-self:flex-start;min-height:34px;font-size:15px}
-#bankLink{display:flex;align-items:center;gap:9px;font-weight:750;color:#175288}
-#bankLink .ico{width:18px}
 .hBankBar{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:19px 0 0;border-top:1px solid #d9e3ec;margin-top:28px}
 .hBankBar p{font-size:16px;line-height:1.42;color:#40566b;margin:0}
 #home .hBankBar a{display:inline-flex;align-items:center;gap:15px;background:#eaf0ff;color:#204ca8;padding:12px 18px;border-radius:7px;white-space:nowrap;font-size:16px;font-weight:740}
@@ -380,7 +378,6 @@ h1,h2,h3,p{margin:0}.wrap{width:min(1160px,calc(100% - 52px));margin:auto}.row{d
 @media(max-width:739px){
  .hBankBar{margin-top:18px;padding-top:14px}.hBankBar p{font-size:14px}#home .hBankBar a{gap:7px;padding:12px;font-size:15px}
  #classroom .modes button{flex:auto;white-space:nowrap;font-size:clamp(12px,3.65vw,14px)}
- #bankLink{justify-content:center;gap:4px}#bankLink .ico{display:none}
  .cStage{display:flex;flex-direction:column;min-height:0}
  .cLesson{padding:14px 17px 0}.cMeta{font-size:13px}#cTitle{font-size:21px;margin-top:1px}
  #conceptModel{align-self:center;max-width:min(100%,max(255px,calc((100svh - 526px)*1.714)));margin:-4px 0 -8px}
