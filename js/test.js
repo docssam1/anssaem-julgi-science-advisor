@@ -10,7 +10,7 @@ const cache={}, title=document.title;
 let u,s,writing,main,rows,extra,graded,kind='',lost=false;
 const blank=()=>({mode:'paper',answers:{},wrong:{},submitted:false});
 const clean=v=>String(v??'').normalize('NFKC').toUpperCase().replace(/\s/g,'').replace(/[.!?。]+$/,'');
-const storage=()=> 'julgi41-unit-test-v1-'+u.n;
+const storage=()=> 'julgi41-unit-test-v2-'+u.n;
 function load(){
  if(cache[u.n])return cache[u.n];
  try {
@@ -44,8 +44,18 @@ const concept=m=>'#'+(m.link[0]==='1'?'':m.link[0]+'/')+'concept/'+m.link.slice(
 const stats=a=>({good:sum(a,r=>r.correct),skip:sum(a,r=>r.miss),bad:sum(a,r=>!r.correct&&!r.miss)});
 const ratio=a=>a.length?sum(a,r=>r.correct)+' / '+a.length:'–';
 const button=(act,txt,cls='')=>`<button type="button" class="utBtn ${cls}" data-action="${act}">${txt}</button>`;
-function diagram(q){
- if(q.svg)return `<div class="utFig" role="img" aria-label="${esc(q.alt)}">${q.svg}</div>`;
+const sourceNote=q=>q.ref?`${q.ref.lesson}강 · ${q.ref.page}쪽 · ${q.ref.type} ${q.ref.no}번`:'';
+const reviewLink=q=>q.ref?`<a class="utBookLink" href="${q.ref.href}"><span>교재 풀이</span> ${sourceNote(q)} →</a>`:'';
+const photoUrl=x=>'media/observation/'+x+'.jpg';
+function diagram(q,printing=false){
+ let pics=q.photos?`<div class="utPhotos count${q.photos.length}">${q.photos.map(([x,cap,alt])=>`<figure class="${x===2936?'longMag':''}"><button class="utSee" type="button" aria-label="${esc(cap||'관찰 자료')} 사진 확대" data-xref="${x}"><img src="${photoUrl(x)}" alt="${esc(alt||cap||'관찰 자료')}"></button>${cap?`<figcaption>${esc(cap)}</figcaption>`:''}</figure>`).join('')}</div>`:'';
+ if(printing)pics=pics.replace(/<button [^>]+>|<\/button>/g,'');
+ return pics+otherData(q)
+}
+let graphics=0;
+function otherData(q){
+ if(q.svg)graphics++;
+ if(q.svg)return `<div class="utFig" role="img" aria-label="${esc(q.alt)}">${q.svg.replace(/#mt|id="mt/g,match=>match+graphics)}</div>`;
  if(!q.table)return '';
  return `<div class="utTable"><table>${q.table.map((line,j)=>'<tr>'+line.map((v,k)=>{const t=j&&k?'td':'th';return '<'+t+'>'+esc(v)+'</'+t+'>'}).join('')+'</tr>').join('')}</table></div>`
 }
@@ -73,7 +83,7 @@ function panel(){
  const mode=writing.mode;
  const modes=[['paper','화면에서 풀기'],['quick','전체 답안 입력'],['mark','틀린 번호만 표시']];
  const tabs=modes.map(([key,t])=>`<button data-mode="${key}" aria-pressed="${mode===key}">${t}</button>`).join('');
- const text=mode==='mark'?'틀린 번호를 누르세요. 표시하지 않은 번호는 맞은 것으로 계산합니다.':mode==='quick'?'종이에 쓴 답을 입력하세요. 선택한 보기에 맞춰 틀린 이유를 짚어 줍니다.':extra?'번호는 원래 시험지와 같습니다. 유사문제 결과는 따로 저장됩니다.':'1~15번은 보기를 하나 고르고, 16~20번은 답을 직접 쓰세요.';
+ const text=mode==='mark'?'틀린 번호를 누르세요. 표시하지 않은 번호는 맞은 것으로 계산합니다.':mode==='quick'?'종이에 쓴 답을 입력하세요. 선택한 보기에 맞춰 틀린 이유를 짚어 줍니다.':extra?'번호는 원래 시험지와 같습니다. 유사문제 결과는 따로 저장됩니다.':'한 문제에 5점입니다. 1~15번은 보기 하나를 고르고, 16~20번은 답을 쓰세요.';
  const grid=mode==='mark'?`<div class="utMarks">${rows.map(mark).join('')}</div><div class="utMarkedFields">${markedFields()}</div>`:
   mode==='quick'?`<section class="utQuick">${rows.map(r=>`<div class="utEntry" id="uq${r.i}">${number(r.i)}${field(r,true)}</div>`).join('')}</section>`:rows.map(question).join('');
  return `<div class="utTabs">${tabs}</div><div class="utBody"><section class="utPaper"><div class="utStrip utGrid"><strong>${label()}</strong><b>4-1　·　${u.n}단원</b></div><p class="utIntro">${text}</p>${grid}</section>
@@ -117,11 +127,13 @@ function draw(){
  <header class="utTop"><a href="#home"><img src="design/anssaem.png" alt="">안쌤의 줄기과학 <b>Advisor</b></a><a href="${extra?route():'#'+(u.n===1?'':(2*u.n-1)+'/')+'start'}">← ${extra?'단원 진단지':'스스로 공부하기'}</a></header>
  <nav aria-label="단원 선택">${tests.map(t=>`<a href="#test/${t.n}" ${t.n===u.n?'aria-current="page"':''}><b>${t.n}단원</b><span>${t.title}</span></a>`).join('')}</nav>
  <div class="utHead"><div><p>초등 4-1　/　${u.n}단원　·　${graded?(extra?'유사문제 결과':'단원 진단지'):label()}</p><h1>${u.title}</h1>
- <p>${extra?'오답과 미응답 '+rows.length+'문항':'객관식 15문항　·　단답형 5문항　·　각 5점'}</p></div>
+ <p>${extra?'오답과 미응답 '+rows.length+'문항':'교재 '+(2*u.n-1)+'·'+(2*u.n)+'강　·　객관식 15문항　·　단답형 5문항'}</p></div>
  <div class="utActions">${button('paper','시험지 인쇄')+button('key','정답·풀이 인쇄')+(graded?button('report','진단지 인쇄 · PDF','utPrimary'):'')}</div></div>
  <p class="utWarn" ${lost?'':'hidden'}>브라우저 저장 공간을 사용할 수 없습니다. 창을 닫기 전에 결과를 인쇄하세요.</p>
- ${graded?report():panel()}</div><div class="utPrint"></div>`;
+ ${graded?report():panel()}</div><div class="utPrint"></div><dialog class="utZoom"><form method="dialog"><button aria-label="닫기">닫기 ×</button></form><img alt="확대 관찰 사진"><p></p></dialog>`;
  if(!graded)progress();
+ const urls=new Set(rows.flatMap(r=>(r.q.photos||[]).map(([x])=>photoUrl(x))));
+ for(const src of urls){const img=new Image();img.src=src}
  window.scrollTo(0,0)
 }
 function close(){
@@ -195,8 +207,8 @@ function correction(r){
  <h3>${esc(q.q)}</h3>${diagram(q)}
  <p class="utMine">내 답　${text(r.mine)}</p><p class="utRight">정답　${esc(r.key)} ${q.opts?esc(q.opts[q.key]):''}</p>
  ${coaching(r)}<p class="utWhy"><b>풀이</b> ${esc(q.why)}</p>
- <a class="utConcept" href="${concept(m)}">개념 복습　${esc(m.topic)} →</a>
- ${extra||correct?'':`<a class="utPair" href="${url}"><b>유사문제 ${num(i)}　·　${m.skill}　→</b><p>${esc(m.pair.q)}</p></a>`}</article>`
+ <div class="utRecall"><a class="utConcept" href="${concept(m)}">개념 복습　${esc(m.topic)} →</a>${reviewLink(q)}</div>
+ ${extra||correct?'':`<a class="utPair" href="${url}"><b>유사문제 ${num(i)}　·　${m.skill}　→</b><p>${esc(m.pair.q)}</p>${diagram(m.pair,true)}</a>`}</article>`
 }
 function report(){
  const missed=rows.filter(r=>!r.correct), right=rows.filter(r=>r.correct);
@@ -212,17 +224,17 @@ function cover(){
  const mc=sum(rows,r=>r.q.opts);
  return `<section class="utSheet utGrid utCover"><div><h3>안쌤의 줄기과학 Advisor</h3>
  <div class="utHero"><div>${logo}</div><h4>초등 4학년 1학기　·　${u.title}</h4><h1>${label()}</h1><b>${u.n}단원</b></div>
- <div class="utInfo"><div><strong>${rows.length}문항</strong>　객관식 ${mc}문항　단답형 ${rows.length-mc}문항<b>${extra?'다시 도전':'100점 만점'}</b></div>
+ <div class="utInfo"><div><strong>${rows.length}문항</strong>　객관식 ${mc}문항　단답형 ${rows.length-mc}문항<b>${extra?'다시 도전':'교재 '+(2*u.n-1)+'·'+(2*u.n)+'강'}</b></div>
  <div class="utName"><b>이름</b><span></span><b>날짜</b><span></span></div><h4>시작하기 전에</h4>
- <p><b>01</b>　${extra?'원래 시험지와 문항 번호가 같습니다.':'한 문제에 5점입니다. 그림과 표에 표시된 조건을 확인하세요.'}</p>
+ <p><b>01</b>　${extra?'원래 시험지와 문항 번호가 같습니다.':'각 5점, 모두 100점입니다. 사진과 표를 꼼꼼히 살펴보세요.'}</p>
  <p><b>02</b>　객관식은 답을 하나만 고르고, 단답형은 답란에 또박또박 쓰세요.</p>
  <p><b>03</b>　다 푼 뒤 전체 답안을 입력하거나, 채점 후 틀린 번호만 표시하세요.</p></div>${logo}</div></section>`
 }
 function printed(r,solution){
  const {i,q,key,m}=r;
  const choices=q.opts?`<div class="utChoices ${q.opts.some(v=>v.length>21)?'wide':''}">${q.opts.map((v,j)=>`<div><b>${circ[j]}</b>${esc(v)}</div>`).join('')}</div>`:'<div class="utLine">답</div>';
- const solutionText=`<div class="utAnswer">정답　${esc(key)} ${q.opts?esc(q.opts[q.key]):''}</div><p class="utReason">${esc(q.why)}</p>`;
- return `<article class="utPQ">${number(i)}<div><h3>${esc(q.q)}</h3>${diagram(q)}${solution?solutionText:choices}</div></article>`
+ const solutionText=`<div class="utAnswer">정답　${esc(key)} ${q.opts?esc(q.opts[q.key]):''}</div><p class="utReason">${esc(q.why)}</p><div class="utOrigin">교재 연계　${sourceNote(q)}</div>`;
+ return `<article class="utPQ">${number(i)}<div><h3>${esc(q.q)}</h3>${diagram(q,true)}${solution?solutionText:choices}</div></article>`
 }
 function pageHead(t){return `<div class="utGrid utStrip"><strong>${t}</strong><b>4-1　·　${u.n}단원　${u.title}</b></div>`}
 function foot(txt,i,n){return `<footer>${logo}<span>${txt}</span><b>${num(i)} / ${n}</b></footer>`}
@@ -265,10 +277,24 @@ el.addEventListener('input',e=>{
 el.addEventListener('click',async e=>{
  const b=e.target.closest('button');if(!b)return;
  const d=b.dataset;
+ if(d.xref){
+  const dlg=$('.utZoom'),pic=b.querySelector('img');
+  dlg.querySelector('img').src=pic.src;dlg.querySelector('img').alt=pic.alt;
+  dlg.querySelector('p').textContent=b.parentElement.querySelector('figcaption')?.textContent||'';
+  dlg.showModal();return
+ }
  if(d.action&&['key','paper','report'].includes(d.action)){
   await document.fonts.ready;
   if(el.hidden||!b.isConnected)return;
-  prepare(d.action);window.print();return
+  prepare(d.action);
+  const images=$$('.utPrint img');
+  await Promise.allSettled(images.map(im=>im.decode()));
+  if(!b.isConnected||el.hidden)return;
+  if(images.some(im=>!im.naturalWidth)){
+   kind='';$('.utPrint').replaceChildren();
+   alert('일부 관찰 사진을 불러오지 못했습니다. 인터넷 연결을 확인한 뒤 인쇄를 다시 눌러 주세요.');return
+  }
+  window.print();return
  }
  if(d.review!==undefined){$('#ur'+d.review).scrollIntoView({block:'start'});return}
  if(d.action==='edit'||d.action==='reset'){
