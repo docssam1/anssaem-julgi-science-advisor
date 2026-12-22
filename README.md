@@ -2,7 +2,9 @@
 
 [학습 시작하기](https://docssam1.github.io/anssaem-julgi-science-advisor/) · [소개 영상](https://docssam1.github.io/anssaem-julgi-science-advisor/design/intro.mp4?v=41-13)
 
-## 스스로 공부하기와 Advisor 모드
+## 학습 모드
+
+메인에서 스스로 공부하기, Advisor 모드, 문제은행, 단원테스트를 바로 열 수 있습니다. [교재 소개](https://docssam1.github.io/anssaem-julgi-science-advisor/#bookInfo)에서 본문을 미리 보고 [Advisor 소개](https://docssam1.github.io/anssaem-julgi-science-advisor/#advisorInfo)에서 6강 화산과 지진의 실제 문제로 질문 도우미를 체험할 수 있습니다.
 
 [스스로 공부하기](https://docssam1.github.io/anssaem-julgi-science-advisor/#start)에서 1~8강 중 한 강을 고르고 개념 수업을 시작하세요. 그 강에 맞는 교재 QR 영상과 안쌤 사이트 강의를 따로 열 수 있습니다. 안쌤 강의는 로그인한 뒤 [나의 강의실](https://anssamedu.com/happy_member.php?mode=buy_detail&number=1348)에서 화면에 표시된 강 제목을 선택하세요. 2강에는 29쪽 단원 종합 활동 영상도 포함했습니다. 3강은 인쇄된 QR이 없어 관련 실험 영상으로 구분했습니다.
 

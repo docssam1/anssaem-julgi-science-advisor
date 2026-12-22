@@ -2,6 +2,9 @@
 'use strict';
 const $=x=>document.querySelector(x), $$=x=>[...document.querySelectorAll(x)];
 const ic={
+ question:'<path d="M8 19H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-6l-5 3z"/><path d="M9.6 8.3a2.5 2.5 0 1 1 3.5 2.3c-.9.4-1.1.8-1.1 1.7M12 15h.02"/>',
+ sheets:'<rect x="6.5" y="3" width="14" height="15" rx="2"/><path d="M3 7v12a2 2 0 0 0 2 2h11M10 8h7m-7 4h5"/>',
+ test:'<path d="M8 4H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2h-2"/><rect x="8" y="2" width="8" height="5" rx="1.5"/><path d="m8 14 3 3 5-6"/>',
  video:'<rect x="2.7" y="4.7" width="18.6" height="14.6" rx="3.5"/><path d="m10 9 5 3-5 3z" fill="currentColor"/>',
  rotate:'<path d="M3 10A9 9 0 1 1 5 18M3 4v6h6"/>',
  pen:'<path d="m15 5 4 4M3 21l5-1L21 7a3 3 0 0 0-4-4L4 16zM13 21h8"/>',
@@ -108,7 +111,7 @@ const stampUnit=()=>{
  $('#selfNotes').href=$('#bookNotes').href;
  $('#classSite').title=unitNo+'강 '+unit.title+' · 안쌤 나의 강의실';
  $$('[data-test-link]').forEach(a=>a.href='#test/'+Math.ceil(unitNo/2));
- $('#start a[href$="bank"]').href=unitPath('bank');
+ $('#heroBank').href=$('#start a[href$="bank"]').href=unitPath('bank');
  $('#heroStudy').href=unitPath('start');
  $('#heroStudy').setAttribute('aria-label','스스로 공부하기 · 강의 선택');
 
@@ -2385,7 +2388,7 @@ function showHome(tag,change=false){
    window.scrollTo(0,0);$('#studyHeading').focus({preventScroll:true})
  }else{
    startLight();
-   const el=['#bookInfo','#introVideo'].includes(tag)?$(tag):home;
+   const el=['#bookInfo','#introVideo','#advisorInfo'].includes(tag)?$(tag):home;
    if(el===home)window.scrollTo(0,0);else el.scrollIntoView({block:'start',behavior:enter||soft.matches?'instant':'smooth'});
    if(tag==='#advisor')openAsk();
  }
@@ -2434,8 +2437,8 @@ function askShow(initial){
  askList.innerHTML=Object.keys(askGroups).map(k=>{const group=items.filter(l=>l.id[0]===k);return group.length?`<div><strong>${askGroups[k]}</strong><div>${group.map(l=>`<button type="button" data-aid="${l.id}" aria-label="${askGroups[k]} ${+l.id.slice(1)}번" title="${esc(l.title)}">${+l.id.slice(1)}</button>`).join('')}</div></div>`:''}).join('');
  askSelect(items.find(l=>l.id===initial)?.id||items[0].id);
 }
-function openAsk(){
- askUnit.value=unitNo;askInput.value='';askShow(LESSONS[homeIndex]?.id);
+function openAsk(n=unitNo,id=LESSONS[homeIndex]?.id){
+ askUnit.value=n;askInput.value='';askShow(id);
  askBox.showModal();askBox.scrollTop=0
 }
 askUnit.onchange=()=>{askInput.value='';askShow()};
@@ -2444,7 +2447,8 @@ askList.onclick=e=>{const btn=e.target.closest('[data-aid]');if(btn)askSelect(bt
 askPanel.onclick=e=>{e.stopPropagation();if(e.target.closest('a'))askBox.close()};
 $('#askClose').onclick=()=>askBox.close();
 askBox.onclick=e=>{if(e.target===askBox)askBox.close()};
-$$('[data-ask]').forEach(e=>e.onclick=openAsk);
+$$('[data-ask]').forEach(e=>e.onclick=()=>openAsk());
+$('#tryQuestion').onclick=()=>openAsk(6,'C03');
 window.addEventListener('popstate',visit);visit();
 document.fonts.ready.then(()=>{if(mode==='lab'&&lab){lab.load(lesson.scene);render(pos)}})
 })();

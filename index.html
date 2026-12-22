@@ -8,13 +8,13 @@
 <meta property="og:url" content="https://docssam1.github.io/anssaem-julgi-science-advisor/">
 <meta property="og:image" content="https://docssam1.github.io/anssaem-julgi-science-advisor/design/atlas.webp">
 <meta name="theme-color" content="#020922"><link rel="icon" href="data:,">
-<link rel="stylesheet" href="style.css?v=41-12b"><link rel="stylesheet" href="chapter.css?v=41-09a"><link rel="stylesheet" href="test.css?v=41-11a"><link rel="stylesheet" href="showcase.css?v=41-14"></head>
+<link rel="stylesheet" href="style.css?v=41-12b"><link rel="stylesheet" href="chapter.css?v=41-09a"><link rel="stylesheet" href="test.css?v=41-11a"><link rel="stylesheet" href="showcase.css?v=41-15"></head>
 <body>
 <div id="home" hidden>
 <header class="hTop">
  <div class="hWidth">
  <a class="hLogo" href="#home" aria-label="안쌤의 줄기과학 Advisor 홈"><span><img src="design/anssaem.png" alt=""></span>안쌤의 줄기과학 <b>Advisor</b></a>
- <div class="sJump"><a href="#introVideo">소개 영상</a><a href="#bookInfo">교재 소개</a></div>
+ <div class="sJump"><a href="#introVideo">소개 영상</a><a href="#bookInfo">교재 소개</a><a href="#advisorInfo">Advisor 소개</a></div>
  <a class="sReturn" href="#home">← 메인으로</a>
 </div>
 </header>
@@ -72,9 +72,12 @@
   <div class="hText">
     <div class="hKicker"><span>초등 4-1</span>안쌤의 줄기과학 Advisor</div>
     <h1>과학책 한 권이<br><em>나만의 실험실로</em></h1>
-    <p>처음부터 배울 땐 스스로 공부하기,<br>모르는 문제가 생기면 Advisor 모드로.</p>
-    <div class="hActions"><a class="hGo" id="heroStudy" href="#start">스스로 공부하기 <span>→</span></a><button class="jAsk" data-ask><i><span data-icon="book"></span></i> Advisor 모드</button></div>
-
+    <div class="hActions modeChoice" role="group" aria-label="학습 모드 선택">
+      <a class="hGo" id="heroStudy" href="#start"><i data-icon="book"></i>스스로 공부하기</a>
+      <button type="button" class="jAsk" data-ask aria-haspopup="dialog"><i data-icon="question"></i>Advisor 모드</button>
+      <a id="heroBank" href="#bank"><i data-icon="sheets"></i>문제은행</a>
+      <a id="heroTest" href="#test/1" data-test-link><i data-icon="test"></i>단원테스트</a>
+    </div>
   </div>
   <button id="fxPause" aria-label="빛 효과 멈추기" title="빛 효과 멈추기"><i data-icon="pause"></i></button>
  </div>
@@ -93,7 +96,7 @@
     <div class="hCover"><img src="design/cover.jpg" alt="안쌤의 최상위 줄기과학 초등 4-1 앞표지"></div>
     <button id="hPreview"><i data-icon="plus"></i>교재 미리보기</button>
   </div>
-  <div><span class="hOver">교재 소개　/　2022 개정 교육과정</span>
+  <div><span class="hOver">교재 소개　·　2022 개정 교육과정</span>
   <h2>안쌤의 최상위 줄기과학<br>초등 4-1</h2>
   <p>교과서의 핵심 개념에서 출발해 심화 문제와 창의 탐구로 넓혀 가는 과학책입니다. 그림으로 원리를 이해하고, 관찰한 내용을 자기 말로 설명하며 과학적 사고력을 기릅니다.</p>
   <div class="hAcc">
@@ -103,6 +106,20 @@
    <details><summary>줄기과학은 누가 공부하면 좋을까요?</summary><p>줄기과학은 에너지·물질·생명·지구를 한 줄기에서 자라는 네 잎에 빗댄 이름입니다. 교과 개념을 깊이 이해하고 싶은 학생, 영재교육원이나 과학 창의사고력 대회를 준비하는 학생이 탐구 결과를 글로 설명하는 연습을 할 수 있습니다.</p></details>
    <details><summary>4학년 1학기 교재 전체 차례</summary><ol><li>자석의 이용 <small>자석과 물체 · 자석 사이의 힘</small></li><li>물의 상태 변화 <small>물과 얼음 · 물과 수증기</small></li><li>땅의 변화 <small>흐르는 물의 작용 · 화산과 지진</small></li><li>다양한 생물과 우리 생활 <small>균류와 원생생물 · 세균과 우리 생활</small></li></ol><p>1강부터 8강까지 공부할 수 있습니다.</p></details>
   </div>
+  </div>
+ </section>
+ <section id="advisorInfo" aria-labelledby="advisorHeading">
+  <div class="hWidth advisorStory">
+   <div class="advisorText">
+    <span class="hOver">Advisor 소개</span>
+    <h2 id="advisorHeading">모르는 문제는<br>교재 번호로 질문하세요</h2>
+    <p>교재에서 막힌 문제를 고르고 궁금한 점을 선택하세요. 필요한 개념을 다시 듣거나, 문제 위에 쓰는 손글씨 풀이와 3D 실험을 함께 볼 수 있습니다.</p>
+    <p>풀이가 이해되면 그림과 조건이 다른 유사문제로 같은 원리를 적용해 보세요.</p>
+   </div>
+   <figure>
+    <img loading="lazy" src="design/j-board.webp" alt="화산 분출물 문제에 손글씨로 답을 표시하고, 옆에서 3D 화산 모형으로 화산재와 암석 조각을 관찰하는 화면">
+    <figcaption><span>6강 화산과 지진　·　개념 확인 3번</span><button type="button" id="tryQuestion" aria-haspopup="dialog">이 문제로 질문하기 <span aria-hidden="true">→</span></button></figcaption>
+   </figure>
   </div>
  </section>
  </div>
@@ -186,6 +203,6 @@
 <main id="unitTest" hidden></main>
 <script defer src="js/test-data.js?v=41-11a"></script>
 <script defer src="js/test.js?v=41-11a"></script>
-<script defer src="js/river.js?v=41-13"></script><script defer src="js/app.js?v=41-14"></script>
+<script defer src="js/river.js?v=41-13"></script><script defer src="js/app.js?v=41-15"></script>
 <link rel="license" href="NOTICE.txt">
 </body></html>

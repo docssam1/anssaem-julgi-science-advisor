@@ -16,13 +16,6 @@
 #home .hKicker span{font-size:15px;font-weight:760;color:#80fff1;background:#16496d77;border:1px solid #58ece466;border-radius:7px;padding:5px 10px}
 #home #intro h1{font-size:clamp(48px,5.08vw,76px);line-height:1.13;letter-spacing:-.062em;margin:23px 0 18px;color:white;font-weight:870}
 #home #intro h1 em{font-style:normal;font-weight:880;color:#65f7de;background:linear-gradient(94deg,#65f6de,#89dcff);background-clip:text;-webkit-text-fill-color:transparent}
-#home #intro .hText p{color:#dbecff;font-size:clamp(16px,1.38vw,21px);letter-spacing:-.04em;line-height:1.64;margin:0 0 32px;font-weight:490}
-#home #intro .hActions{gap:12px;justify-content:start;flex-wrap:nowrap;margin:0}
-#home #intro .hGo,#home #intro .jAsk{height:58px;display:inline-flex;align-items:center;justify-content:center;font-size:18px;font-weight:790;border-radius:14px;padding:0 24px;gap:12px;white-space:nowrap}
-#home #intro .hGo{background:#62f6df;color:#051f3b;box-shadow:0 6px 28px #01fae121}
-#home #intro .jAsk{color:white;background:#ffffff13;border:1px solid #90bce4a8}
-#home #intro .jAsk svg{height:20px;width:20px;vertical-align:middle}
-#intro .hGo:hover,#intro .jAsk:hover{transform:translateY(-3px)}
 #home #fxPause{bottom:30px}
 #home .jFilmBlock{padding:68px 0 76px;display:grid;grid-template-columns:.84fr 1.45fr;align-items:center;gap:5%}
 #home .jFilmBlock h2{line-height:1.22}
@@ -58,16 +51,12 @@ body:has(#askBox[open]){overflow:hidden}
 .jQA a small{color:#37668f;margin-left:auto;font-size:14px;text-align:right}
 .jQA a span{color:#145bdb}
 @media(max-width:1100px){
- #home #intro .hGo,#home #intro .jAsk{padding:0 17px;gap:8px;height:52px;font-size:16px}
  #home .hLogo{font-size:19px}
  .jALeft,.jARight{padding:21px}
 }
 @media(max-width:940px){
- #home #intro .hText p{font-size:15px}
  #home #intro h1{font-size:44px}
  #home #intro>.hWidth{min-height:424px;padding:48px 0 58px}
- #home #intro .jAsk i{display:none}
- #home #intro .hGo,#home #intro .jAsk{padding:0 13px;font-size:15px}
 }
 @media(min-width:851px) and (max-width:940px){
  #home .hTop .hLogo{font-size:18px}
@@ -81,10 +70,6 @@ body:has(#askBox[open]){overflow:hidden}
  #home .hKicker span{font-size:13px;padding:3px 7px}
  #home #intro h1{font-size:clamp(37px,9vw,48px);text-align:center;margin:12px 0 4px;order:1}
  #home #sky{order:2;width:min(95%,460px);margin:10px auto 8px;transform:none;position:relative;inset:auto}
- #home #intro .hText p{order:3;text-align:center;margin:6px auto 15px;font-size:clamp(13px,3.62vw,16px)}
- #home #intro .hActions{order:4;width:100%;justify-content:center;gap:9px}
- #home #intro .hGo,#home #intro .jAsk{height:48px;padding:0 14px;font-size:15px}
- #home #intro .hGo span{display:none}
  #home #fxPause{bottom:22px;right:4px;width:32px;height:32px}
  #home .jFilmBlock{grid-template-columns:1fr;gap:20px;padding:30px 0}
  #home .jFilmBlock p{font-size:16px}
@@ -100,7 +85,6 @@ body:has(#askBox[open]){overflow:hidden}
  .jALeft select,.jALeft input{margin:5px 0 0;padding:8px}
  #askBox{border-radius:16px}
 }
-@media(max-width:380px){#home .hLogo{font-size:16px}#home .hRecord{display:none}#home #intro .hGo,#home #intro .jAsk{padding:0 10px;font-size:14px}}
 @media(prefers-reduced-motion:reduce){#home *{transition:none!important}}
 
 #home [hidden]{display:none!important}
@@ -210,3 +194,69 @@ body:has(#askBox[open]){overflow:hidden}
 @media(max-width:720px){#home .jFilmBlock>div{display:contents}#home .jFilmBlock{row-gap:12px}#home .jFilmBlock p{margin:0 0 7px}#home .hLogo{font-size:17px;gap:4px}}
 @media(max-width:450px){#home .hTop .hWidth{gap:6px}#home .hLogo{font-size:16px}}
 @media(max-width:375px){#home .hLogo{font-size:15px}}
+/* Keep all four entry points in a single, keyboard-accessible group. */
+#home #intro .modeChoice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:min(438px,88%);margin:33px 0 0}
+#home #intro .modeChoice>*{min-width:0;display:flex;align-items:center;justify-content:flex-start;gap:12px;height:60px;padding:0 clamp(15px,1.7vw,24px);background:#ffffff0e;color:#fff;font-size:18px;letter-spacing:-.03em;line-height:1.2;font-weight:740;border:1px solid #95bfec80;border-radius:13px;white-space:nowrap;transition:transform .18s,background-color .18s,border-color .18s}
+#home #intro .modeChoice .ico{width:23px;height:23px;flex:none;color:#8dd9ff}
+#home #intro .modeChoice .jAsk .ico{color:#a9faf1}
+#home #intro #heroTest .ico{color:#ffdc8c}
+#home #intro #heroStudy{background:#62f6df;color:#071e38;border-color:#62f6df;box-shadow:0 6px 28px #01fae121}
+#home #intro #heroStudy .ico{color:inherit}
+#home #intro .modeChoice>*:focus-visible,#home #tryQuestion:focus-visible{outline:3px solid #ffc747;outline-offset:4px}
+#home #advisorInfo{background:#f0f7ff;scroll-margin-top:68px}
+#home .advisorStory{display:grid;grid-template-columns: .85fr 1.24fr;gap:6%;align-items:center;padding:78px 0}
+#home .advisorText h2{margin:12px 0 20px;font-size:clamp(29px,3vw,44px);font-weight:840;line-height:1.26;letter-spacing:-.055em;word-break:keep-all}
+#home .advisorText p{font-size:18px;color:#39536e;line-height:1.75;word-break:keep-all;margin:0 0 12px;max-width:26em}
+#home .advisorStory figure{margin:0;overflow:hidden;border-radius:15px;border:1px solid #c6dcec;background:white;box-shadow:0 14px 34px #102a4812}
+#home .advisorStory img{display:block;width:100%;height:auto;aspect-ratio:1.92;object-fit:contain}
+#home .advisorStory figcaption{border-top:1px solid #d6e7f5;display:flex;align-items:center;justify-content:space-between;color:#48637c;font-size:15px;font-weight:650;padding:6px 19px;gap:3px;flex-wrap:wrap}
+#home #tryQuestion{font-size:16px;color:#0f58b5;background:none;font-weight:780;min-height:44px;padding:0;text-align:left}
+#home #tryQuestion span{margin-left:4px}
+@media(hover:hover){
+ #home #intro .modeChoice>*:hover{background:#184576;border-color:#83e7ff;transform:translateY(-2px)}
+ #home #intro #heroStudy:hover{background:#a4fff1}
+ #home #tryQuestion:hover{text-decoration:underline;text-underline-offset:4px}
+}
+@media(max-width:1100px){
+ #home #intro .modeChoice{gap:10px;width:92%}
+ #home #intro .modeChoice>*{padding:0 14px;gap:8px;height:54px;font-size:16px}
+ #home #intro .modeChoice .ico{width:20px;height:20px}
+ #home .advisorText p{font-size:16px}
+ #home .advisorStory{padding:52px 0;gap:4%}
+}
+@media(max-width:940px){
+ #home #intro .modeChoice{margin-top:25px;width:93%}
+ #home #intro .modeChoice>*{padding:0 10px;font-size:15px;gap:7px}
+ #home #intro .modeChoice .ico{height:18px;width:18px}
+ #home .advisorStory figcaption{font-size:13px;padding:5px 11px}
+ #home #tryQuestion{font-size:14px}
+}
+@media(max-width:760px){
+ #home #intro .modeChoice{order:4;margin:12px auto 7px;gap:9px;width:min(100%,445px)}
+ #home #intro .modeChoice>*{height:51px;border-radius:10px;justify-content:center;font-size:clamp(14px,3.9vw,17px);padding:0 7px}
+ #home .advisorStory{display:block;padding:36px 0}
+ #home .advisorText h2{margin:8px 0 12px}
+ #home .advisorText p{max-width:none;line-height:1.65}
+ #home .advisorStory figure{margin-top:20px}
+}
+@media(max-width:600px){
+ #home .sJump a:first-child{display:none}
+ #home .sJump{gap:14px}
+ #home .sJump a{font-size:13px}
+}
+@media(max-width:390px){
+ #home .sJump{gap:11px}
+ #home .sJump a{font-size:12.5px}
+ #home .hLogo{font-size:15px}
+ #home .advisorStory figcaption{padding:9px 11px 4px}
+}
+@media(max-width:360px){
+ #home .hLogo b{display:none}
+ #home #intro .modeChoice>*{font-size:13.5px;gap:6px}
+ #home #intro .modeChoice .ico{height:17px;width:17px}
+ #home .advisorStory figcaption{display:block}
+ #home #tryQuestion{display:block}
+}@media(min-width:761px) and (max-width:1160px){
+ #home #sky{left:48%;width:54%}
+ #home #intro .modeChoice{width:min(438px,88%)}
+}
