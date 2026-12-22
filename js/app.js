@@ -104,7 +104,7 @@ const stampUnit=()=>{
  $('#courseReturn').textContent='‹　'+unitNo+'강 '+unit.title;
  $('#bookNotes').href='handouts/concepts-'+unitNo+'.pdf';
  $('#bookNotes').ariaLabel='개념 노트 PDF 열기';
- $('#landqr').hidden=!hasQR();
+ $('#landqr').hidden=!hasQR();$('#showQR').hidden=!hasQR();
  document.documentElement.dataset.unit=unitNo;
  document.title='안쌤의 줄기과학 4-1 Advisor · '+unit.title;
  $('#classUnit').value=String(unitNo);
@@ -120,7 +120,7 @@ const stampUnit=()=>{
  $$('#home a[href="#bank"],#home a[href$="/bank"]').forEach(a=>a.setAttribute('href',unitPath('bank')));
  $$('#home a[href="#start"],#home a[href$="/start"]').forEach(a=>a.setAttribute('href',unitPath('start')));
  $('#heroStudy').innerHTML='스스로 공부하기 <span>→</span>';
- $('#heroStudy').setAttribute('aria-label',unitNo+'강 '+unit.title+' 스스로 공부하기');
+ $('#heroStudy').setAttribute('aria-label','스스로 공부하기 · 강의 선택');
  $('#hActUnit').textContent=unitNo+'강  ·  '+unit.title;
 };
 const sessionByUnit={};
@@ -2150,7 +2150,7 @@ $('#goSeries').onclick=()=>{
  if(mode==='bank'||!lesson)return showCourse(db.courseAt||0);
  lessonIntro(libraryTopic(lesson.id).id)
 };
-$('#openCourseDirect').onclick=()=>{setUnit(latest);showCourse(db.courseAt||0)};
+
 
 function revealChapter(){
  if(mode!=='course')return;
@@ -2169,8 +2169,13 @@ function flare(x,y,k,color){
  const aura=(w,h,c)=>{ctx.save();ctx.translate(x,y);ctx.scale(w*k,h*k);let g=ctx.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,c);g.addColorStop(1,'transparent');ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2);ctx.restore()};
  aura(110,96,color+'72');aura(35,35,color);aura(270,4,color);aura(160,1.7,'#ffffff');aura(3,43,'#ffffff');aura(8,8,'white')
 }
+const stream=$('#streamFX').getContext('2d');
+let elapsedFX=0,lastFX=0;
+function drawStream(t){stream.clearRect(0,0,1536,1024);bookStream(stream,t)}
+drawStream(1.92);
 function sparkle(time){
- const t=time*.001;
+ if(!lastFX||time-lastFX>29){elapsedFX+=Math.min(.08,(time-lastFX)/1000);drawStream(elapsedFX);lastFX=time}
+ const t=elapsedFX;
  ctx.clearRect(0,0,1430,934);ctx.globalCompositeOperation='lighter';
  for(let i=1;i<56;i++){
   let x=90+Math.abs(Math.sin(i*13.2))*1260,y=55+(31*i%803),r=(i%3)*.6+1;ctx.fillStyle='rgba(119,213,255,'+(.27+.24*Math.sin(i*32+t*1.4))+')';
@@ -2185,9 +2190,9 @@ function sparkle(time){
   ctx.strokeStyle=g;ctx.shadowColor=col;ctx.shadowBlur=14;ctx.lineWidth=3;ctx.stroke();ctx.lineWidth=1;ctx.stroke();
   flare(x,y,.71+.26*Math.sin(u*6),col);ctx.restore()
  };
- arc(524,721,958,878,1211,401,(t*.203+.31)%1,'#00cdff');
- arc(796,193,417,207,337,438,(t*.189+.67)%1,'#538dff');
- flare(566,368,.5+.31*Math.sin(2.45*t),'#00eaff');flare(645,675,.34+.25*Math.sin(t*2.75+1),'#c991ff');
+ arc(187,599,678,1068,1348,509,(t*.203+.31)%1,'#00cdff');
+ arc(1142,218,545,-62,149,473,(t*.189+.67)%1,'#538dff');
+ flare(943,242,.5+.31*Math.sin(2.45*t),'#00eaff');flare(549,597,.34+.25*Math.sin(t*2.75+1),'#c991ff');
  if(!halt&&inSky&&!document.hidden&&!media.open&&!home.hidden)anim=requestAnimationFrame(sparkle)
 }
 ray.width=1430;ray.height=934;
@@ -2197,13 +2202,14 @@ function startLight(){
  anim=requestAnimationFrame(sparkle)
 }
 function lightBtn(){
- const b=$('#fxPause');b.innerHTML=icon(halt?'play':'pause');b.title=halt?'빛 효과 재생':'빛 효과 멈추기';b.setAttribute('aria-label',b.title)
+ $('#intro').classList.toggle('still',halt);const b=$('#fxPause');b.innerHTML=icon(halt?'play':'pause');b.title=halt?'책 속 움직임 재생':'책 속 움직임 멈추기';b.setAttribute('aria-label',b.title)
 }
 $('#fxPause').onclick=()=>{halt=!halt;lightBtn();startLight()};lightBtn();
 soft.addEventListener?.('change',()=>{halt=soft.matches;lightBtn();startLight()});
 new IntersectionObserver(e=>{inSky=e[0].isIntersecting;startLight()}).observe($('#intro'));
 document.addEventListener('visibilitychange',()=>{if(document.hidden){film.pause();if(flipping)finishFlip()}startLight()});
 function renderHome(){
+ document.title='안쌤의 줄기과학 4-1 Advisor · 개념부터 오답 진단까지';
  courseProgress();
  let complete=LESSONS.filter(l=>db[l.id]?.done).length;
  let last=Number.isInteger(db.last)&&LESSONS[db.last]?db.last:0;
@@ -2229,7 +2235,7 @@ home.addEventListener('click',e=>{
  if(!e.target.closest('#ham'))homeMenu(false);
  const a=e.target.closest('a[href^="#"]'),b=e.target.closest('[data-lesson]'),v=e.target.closest('[data-tab]');
  if(a){
-  if(a.hasAttribute('data-test-link'))return;
+  if(a.hasAttribute('data-test-link')||a.hasAttribute('data-route'))return;
   e.preventDefault();const part=a.hash.replace(/^#\d+\//,'#');
   if(part==='#bank')openBank(true);else showHome(part,true);return
  }
@@ -2243,7 +2249,7 @@ home.addEventListener('click',e=>{
  if(v){
   const i=+v.dataset.tab;$$('.hTabs button').forEach(el=>el.setAttribute('aria-pressed',el===v));
   $$('.hExImg img').forEach((el,n)=>el.hidden=i!==n);
-  $('#exLink').dataset.lesson='C08/'+['solo','lab','practice'][i];$('#exLink').textContent=['1강 개념 확인 8번 풀기','판서와 3D 보기','유사문제 풀기'][i]
+  const link=$('#exLink');link.dataset.target=i;link.textContent=['질문 도우미 열기 →','화강암 유사문제 풀기 →','3단원 테스트 열기 →'][i];
  }
  if(e.target.closest('[data-film]'))openMedia(true)
 });
@@ -2321,6 +2327,7 @@ function showHome(tag,change=false){
 }
 let restoreRoute=false;
 function visit(){
+ if (askBox.open) askBox.close();
  const path=location.hash.slice(1).split('/');
  if(path[0]==='test'){
   if($('#zoom').open)$('#zoom').close();
@@ -2342,6 +2349,47 @@ function visit(){
  else showHome('#'+(id||(prefixed?'start':'home')));
  restoreRoute=false
 }
+// Textbook question helper. A selected question is linked only to its own topic and activities.
+const askBox=$('#askBox'), askUnit=$('#askUnit'), askList=$('#askList'), askInput=$('#askSearch'), askPanel=$('#askPanel');
+askUnit.innerHTML=$('#classUnit').innerHTML;
+const askGroups={C:'개념 확인',P:'실력 향상',F:'융합 사고력'};
+function askSelect(id){
+ const n=+askUnit.value,v=VOLUMES[n],l=v.lessons.find(l=>l.id===id),t=v.course.find(t=>t.ids.includes(id));
+ askList.querySelectorAll('button').forEach(btn=>btn.setAttribute('aria-pressed',btn.dataset.aid===id));
+ const actions=[['concept/'+t.id,'어떤 개념이 필요할까요?',t.short],[id+'/lab','어떻게 풀면 될까요?','손글씨 풀이와 3D'],[id+'/explore','직접 확인할 수 있을까요?','3D 실험'],[id+'/practice','비슷한 문제가 더 있나요?','유사문제 '+v.bank[id].length+'개']];
+ askPanel.innerHTML=`<span>${l.page}쪽　·　${askGroups[id[0]]} ${+id.slice(1)}번</span><h3>${esc(l.title)}</h3>
+ <div class="jAImg"><img src="${esc(v.data.img[id])}" alt="${esc(l.title)} 교재 문제"></div>
+ <div class="jQA">${actions.map(([path,title,desc])=>`<a href="${unitPath(path,n)}"><b>${esc(title)}</b><small>${esc(desc)}</small><span>→</span></a>`).join('')}</div>`;
+}
+function askShow(initial){
+ const v=VOLUMES[+askUnit.value],term=askInput.value.trim().replace(/\s/g,'').toLowerCase();
+ const items=v.lessons.filter(l=>!term||((/^\d+$/.test(term))?[l.page,+l.id.slice(1)].includes(+term):[l.id,l.title,askGroups[l.id[0]]+Number(l.id.slice(1))+'번',l.page+'쪽',v.course.find(t=>t.ids.includes(l.id)).short].some(t=>String(t).replace(/\s/g,'').toLowerCase().includes(term))));
+ if(!items.length){askList.innerHTML='<p>이 강에는 일치하는 문제가 없습니다. 다른 낱말이나 번호를 입력하세요.</p>';askPanel.replaceChildren();return}
+ askList.innerHTML=Object.keys(askGroups).map(k=>{const group=items.filter(l=>l.id[0]===k);return group.length?`<div><strong>${askGroups[k]}</strong><div>${group.map(l=>`<button type="button" data-aid="${l.id}" aria-label="${askGroups[k]} ${+l.id.slice(1)}번" title="${esc(l.title)}">${+l.id.slice(1)}</button>`).join('')}</div></div>`:''}).join('');
+ askSelect(items.find(l=>l.id===initial)?.id||items[0].id);
+}
+function openAsk(){
+ homeMenu(false);askUnit.value=unitNo;askInput.value='';askShow(LESSONS[homeIndex]?.id);
+ askBox.showModal();askBox.scrollTop=0
+}
+askUnit.onchange=()=>{askInput.value='';askShow()};
+askInput.oninput=()=>askShow();
+askList.onclick=e=>{const btn=e.target.closest('[data-aid]');if(btn)askSelect(btn.dataset.aid)};
+askPanel.onclick=e=>{e.stopPropagation();if(e.target.closest('a'))askBox.close()};
+$('#askClose').onclick=()=>askBox.close();
+askBox.onclick=e=>{if(e.target===askBox)askBox.close()};
+$$('[data-ask]').forEach(e=>e.onclick=openAsk);
+$('#exLink').onclick=e=>{
+ const dest=+e.currentTarget.dataset.target||0;
+ if(!dest)openAsk();else location.hash=dest===1?'6/C08/practice':'test/3'
+};
+const exhibits=[null,['3강','얼음이 녹으면<br>무게도 달라질까요?','얼음과 물을 담은 그릇을 저울에 올리고, 녹기 전후의 눈금을 비교하세요.','ice','3/C11/explore'],['6강','화산재는 어디까지<br>날아갈까요?','마을 가까이 화산이 있습니다. 바람에 따라 화산재가 어느 쪽으로 퍼지는지 관찰하세요.','ash','6/C09/explore'],['7강','버섯을 확대하면<br>무엇이 보일까요?','버섯의 갓 아래쪽과 곰팡이를 확대해 서로 다른 모습을 비교하세요.','micro','7/C03/explore']];
+function pickExhibit(i){
+ $$('#try [data-labpick]').forEach(el=>el.setAttribute('aria-pressed',Number(el.dataset.labpick)===i));
+ const group=$('#demoSwap');group.hidden=!i;$('.hExperiment').hidden=$('.hRings').hidden=!!i;
+ if(i){const [k,title,desc,img,url]=exhibits[i];group.innerHTML=`<div><span class="hOver">${k}　·　3D 실험</span><h2>${title}</h2><p>${desc}</p><a class="hGo" href="#${url}" data-route>직접 실험하기　→</a></div><img src="design/j-${img}.webp" alt="${title.replace('<br>',' ')}">`}
+}
+$$('[data-labpick]').forEach(el=>el.onclick=()=>pickExhibit(+el.dataset.labpick));
 window.addEventListener('popstate',visit);visit();
 document.fonts.ready.then(()=>{if(mode==='lab'&&lab){lab.load(lesson.scene);render(pos)}})
 })();

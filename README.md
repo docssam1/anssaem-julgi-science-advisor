@@ -1,6 +1,14 @@
 # 안쌤의 줄기과학 초등 4-1 Advisor
 
-[학습 시작하기](https://docssam1.github.io/anssaem-julgi-science-advisor/) · [소개 영상](https://docssam1.github.io/anssaem-julgi-science-advisor/design/intro.mp4)
+[학습 시작하기](https://docssam1.github.io/anssaem-julgi-science-advisor/) · [소개 영상](https://docssam1.github.io/anssaem-julgi-science-advisor/design/intro.mp4?v=41-13)
+
+## 스스로 공부하기와 Advisor 모드
+
+[스스로 공부하기](https://docssam1.github.io/anssaem-julgi-science-advisor/#start)에서 강을 고르면 교재 순서대로 개념 수업과 문제를 열 수 있습니다. 풀다가 막힌 곳이 있다면 메인에서 **Advisor 모드**를 열고 교재 쪽수나 문제 번호를 고르세요. 선택한 질문에 맞춰 해당 문제의 개념 수업, 손글씨 풀이와 3D 실험, 유사문제로 이동합니다.
+
+소개 영상의 교재 QR 장면은 [1강 16쪽 자석 낚시](https://docssam1.github.io/anssaem-julgi-science-advisor/#F01/video)입니다. [교재 QR 원본](https://m.site.naver.com/1AfH0)은 스브스뉴스의 영상을 담고 있습니다. 안쌤이 교재에 필기하는 장면은 [안쌤 영재교육연구소의 초등 4-1 개념 강의](https://www.anssamedu.com/detail.php?category=1097&number=1348)에서 확인할 수 있습니다.
+
+영상에 나온 [땅의 변화 단원테스트](https://docssam1.github.io/anssaem-julgi-science-advisor/#test/3)의 75점은 예시 답안의 결과입니다. 오답만 다시 풀면 새 문제의 결과를 원래 진단과 구분해 보여 줍니다.
 
 ## 강의와 문제은행
 
