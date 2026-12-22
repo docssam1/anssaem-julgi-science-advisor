@@ -97,10 +97,7 @@ function unitTabs(where){
  return `<div class="unitTabs" data-place="${where}" role="group" aria-label="강 선택">${numbers.map(n=>`<button type="button" data-unit="${n}" aria-pressed="${unitNo===n}"><b>${n}강</b> ${VOLUMES[n].title}</button>`).join('')}</div>`
 }
 const stampUnit=()=>{
- const chapter=!!unit.course;
  renderNav();
- $('#hTotal').textContent=LESSONS.length;
- $('#home progress').max=LESSONS.length;
  $('#courseReturn').textContent='‹　'+unitNo+'강 '+unit.title;
  $('#bookNotes').href='handouts/concepts-'+unitNo+'.pdf';
  $('#bookNotes').ariaLabel='개념 노트 PDF 열기';
@@ -108,20 +105,13 @@ const stampUnit=()=>{
  document.documentElement.dataset.unit=unitNo;
  document.title='안쌤의 줄기과학 4-1 Advisor · '+unit.title;
  $('#classUnit').value=String(unitNo);
- $('#unitChoice').innerHTML=unitTabs('start');
- $('#hChapter').textContent=unitNo+'강　·　교재 '+(unit.info?.pages??(unitNo===1?'8~17':'18~27'))+'쪽';
- $('#hUnitName').textContent=unit.title;
- const testUnit=Math.ceil(unitNo/2);
- $$('[data-test-link]').forEach(a=>a.href='#test/'+testUnit);
- $('#unitTestTeaser').textContent=testUnit+'단원 · 20문항과 진단지';
- $('#courseLaunch').hidden=!chapter;
- $('#courseCount').textContent=chapter?unit.course.length+'개 개념':'';
- $('#hWhere').textContent='';
- $$('#home a[href="#bank"],#home a[href$="/bank"]').forEach(a=>a.setAttribute('href',unitPath('bank')));
- $$('#home a[href="#start"],#home a[href$="/start"]').forEach(a=>a.setAttribute('href',unitPath('start')));
- $('#heroStudy').innerHTML='스스로 공부하기 <span>→</span>';
+ $('#selfNotes').href=$('#bookNotes').href;
+ $('#classSite').title=unitNo+'강 '+unit.title+' · 안쌤 나의 강의실';
+ $$('[data-test-link]').forEach(a=>a.href='#test/'+Math.ceil(unitNo/2));
+ $('#start a[href$="bank"]').href=unitPath('bank');
+ $('#heroStudy').href=unitPath('start');
  $('#heroStudy').setAttribute('aria-label','스스로 공부하기 · 강의 선택');
- $('#hActUnit').textContent=unitNo+'강  ·  '+unit.title;
+
 };
 const sessionByUnit={};
 function setUnit(n){
@@ -147,7 +137,7 @@ function changeClass(n){
  if(page==='bank'){openBank(true);return}
  if(page==='start'){
   history.pushState(null,'',unitPath('start'));renderHome();
-  $('#unitChoice [aria-pressed=true]').focus({preventScroll:true});return
+  if($('#unitChoice').offsetWidth)$('#unitChoice [aria-pressed=true]').focus({preventScroll:true});return
  }
  history.pushState(null,'',unitPath(LESSONS[index].id+'/solo'));switchTo(index,'solo');
 }
@@ -163,11 +153,6 @@ function lessonIntro(id){
  if(pos<0)return;
  showCourse(pos);
 }
-function switchFromExample(i,m){
- if(unitNo!==1)setUnit(1);
- switchTo(i,m)
-}
-
 // Convert printed positions to the coordinate space of the exact image in view.
 function mountPageQR(container,id,dialog=null){
  if(!unit.info?.qrs)return;
@@ -257,12 +242,12 @@ function switchTo(i,m,skipIntro=false){
  stop();$('#video').replaceChildren();$('#practice').replaceChildren();
  index=i;lesson=LESSONS[i];mode=m;step=-1;pos=0;ended=false;elapsed=0;
  record=db[lesson.id]??={picks:[],draft:'',marks:[]};save();
- history[fromMain&&!restoreRoute?'pushState':'replaceState'](null,'',unitPath(lesson.id+'/'+m));
+ if(!restoreRoute||!['clip','video'].includes(m))history[fromMain&&!restoreRoute?'pushState':'replaceState'](null,'',unitPath(lesson.id+'/'+m));
  $('#variantCount').textContent=practiceSet(lesson.id).length;status();let curr=$('#nav [aria-current=true]');
  const nav=$('#nav');if(curr.offsetLeft-nav.scrollLeft>nav.clientWidth-24||curr.offsetLeft-nav.scrollLeft<20)nav.scrollLeft+=curr.getBoundingClientRect().left-nav.getBoundingClientRect().left-nav.clientWidth/2;
  $$('[data-mode]').forEach(b=>{let active=b.dataset.mode===(['explore','clip'].includes(m)?'solo':m);b.setAttribute('aria-pressed',active);b.classList.toggle('active',active)});
  $('#prev').disabled=!i;$('#next').disabled=i===LESSONS.length-1;$('#crumb').textContent=name(lesson)+'  ·  '+(index+1)+' / '+LESSONS.length;
- $('#study').hidden=m==='practice';$('#practice').hidden=m!=='practice';$('#showQR').setAttribute('aria-pressed',m==='video');
+ $('#toSolo').hidden=!['clip','video'].includes(m);$('#study').hidden=m==='practice';$('#practice').hidden=m!=='practice';$('#showQR').setAttribute('aria-pressed',m==='video');
  document.body.classList.toggle('labMode',m==='lab'||m==='explore');document.body.classList.toggle('doing',m==='explore');document.body.classList.toggle('inPractice',m==='practice');if(m==='practice')showPractice({...lesson,label:name(lesson)});
  else{
   $('#lab').hidden=!['lab','explore'].includes(m);$('#solo').hidden=m!=='solo';$('#video').hidden=!['video','clip'].includes(m);
@@ -378,7 +363,10 @@ function openBench(){
  reflectVoice()
 }
 function showMovie(at=0,qr=false){
- const keys=qr?(unit.info?.qrs?qrItems().map(e=>e.key):['capsule']):FIELD[lesson.id][3].split(' '),key=keys[at];
+ const keys=qr?(unit.info?.qrs?qrItems().map(e=>e.key):['capsule']):FIELD[lesson.id][3].split(' '),requested=restoreRoute?location.hash.split('/').at(-1):'';
+ if(keys.includes(requested))at=keys.indexOf(requested);
+ const key=keys[at];
+ if(keys.length>1&&(qr||unitNo===3))history.replaceState(null,'',unitPath(lesson.id+'/'+(qr?'video':'clip')+'/'+key));
  const [vid,who,title,ask,from,to,kind]=MOVIE[key],url='https://www.youtube.com/watch?v='+vid+(from?'&t='+from+'s':'');
  const online=['http:','https:'].includes(location.protocol);
  const frame='https://www.youtube-nocookie.com/embed/'+vid+'?rel=0&playsinline=1'+(from?'&start='+from:'')+(to?'&end='+to:'');
@@ -953,13 +941,97 @@ const mountBank=(()=>{
     root.style.setProperty('--folio',['#1b56b7','#00756f','#6740ab','#15476e'][Math.max(0,data.active)%4]);
     root.innerHTML=`<div class="bkScreen">${unitTabs("bank")}<div class="bkWarn" role="alert">${warning}</div>${sheet()?worksheet(sheet()):setup()}
       <dialog class="bkDialog" aria-label="그림 보기"><div class="bkLine"><b></b>${btn('close','닫기','autofocus')}</div><div class="bkPreview"></div></dialog></div><div class="bkPrint" aria-hidden="true"></div>`;
-    if(!sheet()){filter='';sync()}
+    hidePreview();if(!sheet()){filter='';sync()}
   }
   function update(){
     saveBank();if(sheet())find('.bkProgress span').innerHTML=summary(sheet());
   }
-  function show(number){
-    const box=find('dialog'),r=sheet()?.rows[number],l=r?source(r.k):byId(data.ids.at(-1));
+  // Preview the original question before picking it. Never change the worksheet selection here.
+  let owner=null,openTimer=0,holdTimer=0,held=null,ignoreClick=null;
+  const preview=root.ownerDocument.createElement('aside');
+  preview.id='bankHover';preview.setAttribute('role','tooltip');preview.hidden=true;
+  preview.innerHTML='<strong></strong><img alt="">';
+  const previewImg=preview.querySelector('img');
+  function hidePreview(){
+    clearTimeout(openTimer);clearTimeout(holdTimer);held=null;
+    if(owner)owner.querySelector('input')?.removeAttribute('aria-describedby');
+    owner=null;preview.hidden=true;
+  }
+  function previewNear(el) {
+    if(el===owner)return;
+    hidePreview();
+    const field=el.querySelector('[data-bid]'),l=byId(field.dataset.bid);
+    if(!l||sheet())return;
+    owner=el;
+    openTimer=setTimeout(async()=>{
+      if(owner!==el||!el.isConnected||!el.offsetWidth)return;
+      previewImg.src=images[l.id];
+      try{await previewImg.decode()}catch{return}
+      if(owner!==el||!el.isConnected||!el.offsetWidth||mode!=='bank'||sheet())return;
+      if(!preview.isConnected)root.append(preview);
+      const r=el.getBoundingClientRect(),margin=12,space=14;
+      const numbers=el.closest('.bkNums').getBoundingClientRect();
+      const safeRight=innerWidth-numbers.right-space-margin;
+      const aligned=safeRight>=365;
+      const right=aligned?safeRight:innerWidth-r.right-space-margin,left=r.left-space-margin;
+      const side=Math.max(left,right)>=324;
+      const room=aligned?right:side?Math.max(right,left):innerWidth-2*margin;
+      const avail=side?innerHeight-2*margin:Math.max(r.top,innerHeight-r.bottom)-margin-space;
+      const ratio=previewImg.naturalWidth/previewImg.naturalHeight;
+      const w=Math.floor(Math.min(room,564,Math.max(285,ratio*(avail-68)+32)));
+      const h=Math.max(54,Math.min((w-32)/ratio,avail-65));
+      preview.style.width=w+'px';previewImg.style.height=h+'px';
+      preview.querySelector('strong').textContent=unitNo+'강　·　'+name(l)+'　·　'+l.page+'쪽';
+      previewImg.alt=l.title+' 교재 원문';
+      preview.hidden=false;
+      const height=preview.offsetHeight;
+      const x=aligned?numbers.right+space:side?(right>=w?r.right+space:r.left-space-w):r.left+r.width/2-w/2;
+      const y=side?r.top+r.height/2-height/2:r.top>innerHeight-r.bottom?r.top-height-space:r.bottom+space;
+      preview.style.left=Math.max(margin,Math.min(x,innerWidth-margin-w))+'px';
+      preview.style.top=Math.max(margin,Math.min(y,innerHeight-margin-height))+'px';
+      field.setAttribute('aria-describedby',preview.id);
+    },135);
+  }
+  root.addEventListener('pointerover',e=>{
+    const el=e.target.closest('.bkNum');
+    if(el&&e.pointerType!=='touch'&&!e.buttons)previewNear(el)
+  });
+  root.addEventListener('pointerout',e=>{
+    const el=e.target.closest('.bkNum');
+    if(el&&!el.contains(e.relatedTarget)&&e.pointerType!=='touch')hidePreview()
+  });
+  root.addEventListener('focusin',e=>{
+    if(e.target.matches('[data-bid]:focus-visible')&&!held)previewNear(e.target.closest('.bkNum'))
+  });
+  root.addEventListener('focusout',e=>{if(e.target.matches('[data-bid]'))hidePreview()});
+  root.addEventListener('pointerdown',e=>{
+    hidePreview();ignoreClick=null;
+    const el=e.target.closest('.bkNum');
+    if(e.pointerType!=='touch'||!el||!e.isPrimary)return;
+    const id=el.querySelector('[data-bid]').dataset.bid;
+    held={id,x:e.clientX,y:e.clientY};
+    holdTimer=setTimeout(()=>{
+      if(!held||!el.isConnected||mode!=='bank'||!el.offsetWidth)return;
+      held=null;ignoreClick=el;show(undefined,id)
+    },480)
+  });
+  root.addEventListener('pointermove',e=>{
+    if(held&&Math.hypot(held.x-e.clientX,held.y-e.clientY)>10)hidePreview()
+  });
+  root.addEventListener('contextmenu',e=>{if((held||ignoreClick)&&e.target.closest('.bkNum'))e.preventDefault()});
+  root.addEventListener('click',e=>{
+    if(ignoreClick&&ignoreClick.contains(e.target)){
+      e.preventDefault();e.stopImmediatePropagation();ignoreClick=null;
+    }
+    hidePreview()
+  },true);
+  for(const type of ['pointerup','pointercancel'])window.addEventListener(type,()=>{clearTimeout(holdTimer);held=null});
+  for(const type of ['resize','blur','beforeprint'])window.addEventListener(type,hidePreview);
+  document.addEventListener('scroll',hidePreview,{capture:true,passive:true});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')hidePreview()});
+  window.addEventListener('popstate',hidePreview);
+  function show(number,originalId){
+    const box=find('dialog'),r=sheet()?.rows[number],l=r?source(r.k):byId(originalId||data.ids.at(-1));
     if(!l)return;
     find('dialog b').textContent=r?`${number+1}번 그림`:`${name(l)} · ${l.page}쪽`;
     find('.bkPreview').innerHTML=r?figure(pool.get(r.k),'bd_'):`<img src="${images[l.id]}" alt="${name(l)} 교재 문제">`;
@@ -2040,12 +2112,6 @@ function courseStatus(){
    el.title=ch.title+(passed?' · 확인 완료':'');
  });
 }
-function courseProgress(){
- if(!unit.course)return;
- const count=unit.course.filter(ch=>db.chapter?.[ch.id]?.correct).length;
- $('#courseCount').textContent=count?'개념 확인 '+count+' / '+unit.course.length:unit.course.length+'개 개념';
- $('#courseLaunch .kGo').textContent=Number.isInteger(db.courseAt)?'개념 이어 듣기':'개념 수업 시작';
-}
 function showCourse(n=0,push=true){
  if(!unit.course)setUnit(latest);
  const chapter=unit.course[n];if(!chapter)return;
@@ -2163,7 +2229,7 @@ window.addEventListener('resize',revealChapter);
 
 // Runs inside the lesson controller, sharing its records and audio lifecycle.
 const home=$('#home'),film=$('#introFilm'),media=$('#homeMedia'),soft=matchMedia('(prefers-reduced-motion: reduce)');
-let homeIndex=0,anim=0,flipping=0,graphic=null,raised=false,halt=soft.matches,inSky=false;
+let homeIndex=0,anim=0,halt=soft.matches,inSky=false;
 const ray=$('#ray'),ctx=ray.getContext('2d');
 function flare(x,y,k,color){
  const aura=(w,h,c)=>{ctx.save();ctx.translate(x,y);ctx.scale(w*k,h*k);let g=ctx.createRadialGradient(0,0,0,0,0,1);g.addColorStop(0,c);g.addColorStop(1,'transparent');ctx.fillStyle=g;ctx.fillRect(-1,-1,2,2);ctx.restore()};
@@ -2207,53 +2273,63 @@ function lightBtn(){
 $('#fxPause').onclick=()=>{halt=!halt;lightBtn();startLight()};lightBtn();
 soft.addEventListener?.('change',()=>{halt=soft.matches;lightBtn();startLight()});
 new IntersectionObserver(e=>{inSky=e[0].isIntersecting;startLight()}).observe($('#intro'));
-document.addEventListener('visibilitychange',()=>{if(document.hidden){film.pause();if(flipping)finishFlip()}startLight()});
-function renderHome(){
- document.title='안쌤의 줄기과학 4-1 Advisor · 개념부터 오답 진단까지';
- courseProgress();
- let complete=LESSONS.filter(l=>db[l.id]?.done).length;
- let last=Number.isInteger(db.last)&&LESSONS[db.last]?db.last:0;
- homeIndex=last;
- const prev=db[LESSONS[last].id];
- let started=complete>0||last!==0||prev?.draft||prev?.picks?.length;
- $('#hProgress').textContent=complete;$('#home progress').value=complete;
- $('#hWhere').textContent=started?name(LESSONS[last])+' · '+LESSONS[last].title:unit.info?unit.info.prompt:unitNo===2?'마주 보는 극을 바꾸면 어떻게 될까요?':'어떤 물체가 자석에 붙을까요?';
- $('#continue').textContent=started?'이어서 공부하기':(unit.course?'교재 문제 시작':'첫 개념부터 시작하기');
- $('#hTopics').innerHTML=['개념 확인하기','실력 향상하기','융합 사고력 기르기'].map((k,i)=>{
- const group=LESSONS.filter(l=>l.id[0]==='CPF'[i]),count=group.filter(l=>db[l.id]?.done).length;
- const target=group.map(l=>{let n=Number(l.id.slice(1)),v=db[l.id],note=v?.done?(v.ok?'완료':'다시 풀기'):'풀기 전';
- return `<button data-lesson="${l.id}/solo" data-status="${v?.done?(v.ok?'ok':'again'):''}" title="${esc(l.title)} · ${note}" aria-label="${name(l)} · ${esc(l.title)} · ${note}">${n}</button>`}).join('');
- return `<details><summary><span class="hPic">${icon(['book','pen','plus'][i])}</span>${k}<b>${count?count+' / ':''}${group.length}문항</b></summary><article>${unit.info?unit.info.groups[i]:unitNo===2?groups2[i]:['자석의 성질을 묻는 보기를 고르고 바로 채점합니다.','답의 근거를 쓰고 예시 답안과 비교합니다.','자석 낚시 지문을 읽고 생활 속 문제에 도전합니다.'][i]}<div>${target}</div></article></details>`
- }).join('')
+document.addEventListener('visibilitychange',()=>{if(document.hidden){film.pause();}startLight()});
+// The class selector lives in its own view. Keep the course sequence and the video sources separate.
+function videoList(){
+ if(unitNo===1)return [['16쪽','자석 낚시','#F01/video']];
+ if(unitNo===2)return [
+  ['26쪽','자석으로 움직이는 캡슐 내시경','#2/F01/video'],
+  ['29쪽','자기 부상 열차','https://m.site.naver.com/1AigB']
+ ];
+ if(unitNo===3)return [['C09','3_lab'],['C05','3_melt']].map(([id,key])=>[MOVIE[key][1],MOVIE[key][2],unitPath(id+'/clip/'+key)]);
+ return unit.info.qrs.map(q=>[q.p+'쪽',q.title,q.key?unitPath(q.ids[0]+'/video/'+q.key):q.href])
 }
-function homeMenu(on){$('.hTop').classList.toggle('menu',on);$('#ham').setAttribute('aria-expanded',on)}
-$('#ham').onclick=()=>homeMenu(!$('.hTop').classList.contains('menu'));
-$('#homeLog').onclick=()=>{$('#tally').click()};
+function renderStart(){
+ const n=unitNo;
+ const at=Number.isInteger(db.courseAt)&&unit.course[db.courseAt]?db.courseAt:0,ch=unit.course[at];
+ const shown=ch.thumbs?.[0]||ch.models[0].join('-');
+ $('#unitChoice').innerHTML=numbers.map(k=>`<button data-unit="${k}" aria-pressed="${k===n}"><b>${k}강</b><span>${esc(VOLUMES[k].title)}</span></button>`).join('');
+ $('#selfUnit').value=String(n);
+ $('#lessonKicker').textContent=n+'강　·　교재 '+(unit.info?.pages??(n===1?'8~17':'18~27'))+'쪽';
+ $('#lessonName').textContent=unit.title;
+ $('#conceptPicture').src=DATA.observations[shown];
+ $('#conceptPicture').alt=ch.short+' 관찰 모형';
+ $('#nextTopic').textContent=ch.title;
+ $('#topicPosition').textContent='개념 수업  '+(at+1)+' / '+unit.course.length;
+ $('#courseLaunch').innerHTML=icon('play')+(Number.isInteger(db.courseAt)?'개념 이어 듣기':'개념 수업 시작');
+ $('#fromFirst').hidden=at===0;
+ $('#readingMovies').textContent=n===3?'관련 실험 영상':'교재 QR 영상';
+ $('#supplementNote').hidden=n!==3;
+ $('#selfVideos').innerHTML=videoList().map(([p,title,href])=>`<a href="${esc(href)}" ${href.startsWith('#')?'data-route':'target="_blank" rel="noopener noreferrer"'}><small>${esc(p)}</small><span>${esc(title)}</span><b aria-hidden="true">${href.startsWith('#')?'→':'↗'}</b></a>`).join('');
+ $('#teacherTitle').textContent=n+'강 '+unit.title;
+ $('#myClass').setAttribute('aria-label',n+'강 '+unit.title+' · 안쌤 나의 강의실 열기 (새 창)');
+ $('#problemLink').textContent='교재 문제 '+LESSONS.length+'문항';
+ $('#homeLog').textContent='학습 기록';
+}
+$('#selfUnit').innerHTML=$('#classUnit').innerHTML;
+$('#selfUnit').onchange=e=>changeClass(Number(e.target.value));
+$('#fromFirst').onclick=()=>showCourse(0);
+$('#problemLink').onclick=()=>switchTo(homeIndex,'solo',true);
+$('#homeLog').onclick=()=>$('#tally').click();
+function renderHome(){
+ const learning=home.dataset.page==='study';
+ document.title='안쌤의 줄기과학 4-1 Advisor · '+(learning?unitNo+'강 '+unit.title:'개념부터 오답 진단까지');
+ homeIndex=Number.isInteger(db.last)&&LESSONS[db.last]?db.last:0;
+ if(learning)renderStart();
+}
 $('#brand').title='메인으로 돌아가기';$('#brand').setAttribute('role','link');$('#brand').tabIndex=0;$('#brand').setAttribute('aria-label','줄기과학 Advisor 홈');
 $('#brand').onclick=()=>showHome('#home',true);$('#brand').onkeydown=e=>{if(e.key==='Enter')$('#brand').click()};
 home.addEventListener('click',e=>{
- if(!e.target.closest('#ham'))homeMenu(false);
- const a=e.target.closest('a[href^="#"]'),b=e.target.closest('[data-lesson]'),v=e.target.closest('[data-tab]');
+ const a=e.target.closest('a[href^="#"]');
  if(a){
-  if(a.hasAttribute('data-test-link')||a.hasAttribute('data-route'))return;
+  if(a.hasAttribute('data-test-link')||a.hasAttribute('data-route')||e.defaultPrevented||e.ctrlKey||e.metaKey||e.shiftKey)return;
   e.preventDefault();const part=a.hash.replace(/^#\d+\//,'#');
-  if(part==='#bank')openBank(true);else showHome(part,true);return
- }
- if(b){const [q,m]=b.dataset.lesson.split('/');
-  if(b.closest('#try,#advisor'))switchFromExample(VOLUMES[1].lessons.findIndex(l=>l.id===q),m);
-  else switchTo(LESSONS.findIndex(l=>l.id===q),m);return}
- if(e.target.closest('[data-open-study]')){
-  if(unit.course&&!(unitNo===1&&homeIndex>0&&!Number.isInteger(db.courseAt))&&!e.target.closest('#continue')&&!db[LESSONS[homeIndex].id]?.done&&!db[LESSONS[homeIndex].id]?.draft&&!db[LESSONS[homeIndex].id]?.picks?.length)showCourse(db.courseAt||0);
-  else switchTo(homeIndex,'solo')
- }
- if(v){
-  const i=+v.dataset.tab;$$('.hTabs button').forEach(el=>el.setAttribute('aria-pressed',el===v));
-  $$('.hExImg img').forEach((el,n)=>el.hidden=i!==n);
-  const link=$('#exLink');link.dataset.target=i;link.textContent=['질문 도우미 열기 →','화강암 유사문제 풀기 →','3단원 테스트 열기 →'][i];
+  if(part==='#bank')openBank(true);else showHome(part,true);
+  return
  }
  if(e.target.closest('[data-film]'))openMedia(true)
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape')homeMenu(false)});
+
 function bigPage(on){
  $('.bookLook').classList.toggle('magnify',on);
  $('#enlarge').textContent=on?'축소':'확대';$('#enlarge').setAttribute('aria-pressed',on);$('.bookLook').scrollTo(0,0)
@@ -2272,31 +2348,10 @@ function openMedia(isFilm){
 $('#dismiss').onclick=()=>media.close();media.addEventListener('click',e=>{if(e.target===media)media.close()});
 media.onclose=()=>{film.pause();startLight()};
 $('#hPreview').onclick=()=>openMedia(false);$$('.pagin button:not(#enlarge)').forEach((el,i)=>el.onclick=()=>preview(i));
-function finishFlip(){
- cancelAnimationFrame(flipping);flipping=0;
- $('#flip').disabled=$('#modelFlip').disabled=false;$('#flip span').textContent=raised?'고리 되돌리기':'위쪽 고리 뒤집기';
- $('#finding').textContent=raised?'N극과 N극이 서로 밀어내어 위쪽 고리가 뜹니다.':'N극과 S극이 서로 끌어당겨 두 고리가 붙습니다.';
- if(graphic&&!graphic.cv.hidden&&!graphic.cv.getContext('webgl2').isContextLost())graphic.draw(raised?1:0,.03);
- else {if(graphic)graphic.cv.hidden=true;$$('#modelFlip img').forEach((el,i)=>el.hidden=Number(raised)!==i)}
-}
-$('#flip').onclick=$('#modelFlip').onclick=()=>{
- raised=!raised;
- if(!graphic&&!soft.matches){
-  try{graphic=createRings(946,914)}catch{}
-  if(graphic){$$('#modelFlip img').forEach(el=>el.hidden=true);$('#modelFlip').append(graphic.cv);graphic.cv.addEventListener('webglcontextlost',()=>{finishFlip()})}
- }
- if(!graphic||soft.matches||graphic.cv.hidden){finishFlip();return}
- $('#flip').disabled=$('#modelFlip').disabled=true;$('#finding').textContent='마주 보는 두 면의 색을 관찰하세요.';
- const began=performance.now();
- function tick(now){const u=(now-began)/1850;
-  if(u>=(raised?1.33:1)){finishFlip();return}
-  graphic.draw(raised?u:1-u,.03);flipping=requestAnimationFrame(tick)
- }flipping=requestAnimationFrame(tick)
-};
 function exitHome(){
  if(home.hidden){$('#mast').hidden=$('#classroom').hidden=false;return;}
- if(media.open)media.close();film.pause();cancelAnimationFrame(anim);if(flipping)finishFlip();
- home.hidden=true;$('#mast').hidden=$('#classroom').hidden=false;homeMenu(false)
+ if(media.open)media.close();film.pause();cancelAnimationFrame(anim);
+ home.hidden=true;$('#mast').hidden=$('#classroom').hidden=false;
 }
 function leaveBank(){
  $('#bank').hidden=true;$('#toSolo').hidden=true;$('#showQR').hidden=!hasQR();document.body.classList.remove('inBank')
@@ -2310,7 +2365,7 @@ function openBank(push=false){
  mountBank();window.scrollTo(0,0);
 }
 $('#bankLink').onclick=()=>openBank(true);
-$('#toSolo').onclick=()=>{history.pushState(null,'',unitPath(LESSONS[index].id+'/solo'));switchTo(index,'solo')};
+$('#toSolo').onclick=()=>showHome('#start',true);
 function showHome(tag,change=false){
  leaveCourse();
  leaveBank();
@@ -2321,9 +2376,19 @@ function showHome(tag,change=false){
  document.body.classList.remove('labMode','doing','inPractice');$('#mast').hidden=$('#classroom').hidden=true;
  home.hidden=false;startLight()
  }
+ const learning=tag==='#start';
+ home.dataset.page=learning?'study':'front';
+ $('#start').hidden=!learning;$('#frontPage').hidden=learning;
  renderHome();
- const el=['#start','#advisor','#try','#bookInfo'].includes(tag)?$(tag):home;
- if(el===home)window.scrollTo(0,0);else el.scrollIntoView({behavior:enter||soft.matches?'instant':'smooth',block:'start'});
+ if(learning){
+   cancelAnimationFrame(anim);
+   window.scrollTo(0,0);$('#studyHeading').focus({preventScroll:true})
+ }else{
+   startLight();
+   const el=['#bookInfo','#introVideo'].includes(tag)?$(tag):home;
+   if(el===home)window.scrollTo(0,0);else el.scrollIntoView({block:'start',behavior:enter||soft.matches?'instant':'smooth'});
+   if(tag==='#advisor')openAsk();
+ }
 }
 let restoreRoute=false;
 function visit(){
@@ -2344,7 +2409,8 @@ function visit(){
  const i=LESSONS.findIndex(l=>l.id===id);
  restoreRoute=true;
  if($('#zoom').open)$('#zoom').close();
- if(unit.course&&id==='concept')showCourse(Math.max(0,unit.course.findIndex(c=>c.id===m)),false);
+ if(id==='try'){setUnit(2);switchTo(0,'explore')}
+ else if(unit.course&&id==='concept')showCourse(Math.max(0,unit.course.findIndex(c=>c.id===m)),false);
  else if(id==='bank')openBank();else if(i>=0)switchTo(i,['solo','lab','practice','video','explore','clip'].includes(m)?m:'solo');
  else showHome('#'+(id||(prefixed?'start':'home')));
  restoreRoute=false
@@ -2369,7 +2435,7 @@ function askShow(initial){
  askSelect(items.find(l=>l.id===initial)?.id||items[0].id);
 }
 function openAsk(){
- homeMenu(false);askUnit.value=unitNo;askInput.value='';askShow(LESSONS[homeIndex]?.id);
+ askUnit.value=unitNo;askInput.value='';askShow(LESSONS[homeIndex]?.id);
  askBox.showModal();askBox.scrollTop=0
 }
 askUnit.onchange=()=>{askInput.value='';askShow()};
@@ -2379,17 +2445,6 @@ askPanel.onclick=e=>{e.stopPropagation();if(e.target.closest('a'))askBox.close()
 $('#askClose').onclick=()=>askBox.close();
 askBox.onclick=e=>{if(e.target===askBox)askBox.close()};
 $$('[data-ask]').forEach(e=>e.onclick=openAsk);
-$('#exLink').onclick=e=>{
- const dest=+e.currentTarget.dataset.target||0;
- if(!dest)openAsk();else location.hash=dest===1?'6/C08/practice':'test/3'
-};
-const exhibits=[null,['3강','얼음이 녹으면<br>무게도 달라질까요?','얼음과 물을 담은 그릇을 저울에 올리고, 녹기 전후의 눈금을 비교하세요.','ice','3/C11/explore'],['6강','화산재는 어디까지<br>날아갈까요?','마을 가까이 화산이 있습니다. 바람에 따라 화산재가 어느 쪽으로 퍼지는지 관찰하세요.','ash','6/C09/explore'],['7강','버섯을 확대하면<br>무엇이 보일까요?','버섯의 갓 아래쪽과 곰팡이를 확대해 서로 다른 모습을 비교하세요.','micro','7/C03/explore']];
-function pickExhibit(i){
- $$('#try [data-labpick]').forEach(el=>el.setAttribute('aria-pressed',Number(el.dataset.labpick)===i));
- const group=$('#demoSwap');group.hidden=!i;$('.hExperiment').hidden=$('.hRings').hidden=!!i;
- if(i){const [k,title,desc,img,url]=exhibits[i];group.innerHTML=`<div><span class="hOver">${k}　·　3D 실험</span><h2>${title}</h2><p>${desc}</p><a class="hGo" href="#${url}" data-route>직접 실험하기　→</a></div><img src="design/j-${img}.webp" alt="${title.replace('<br>',' ')}">`}
-}
-$$('[data-labpick]').forEach(el=>el.onclick=()=>pickExhibit(+el.dataset.labpick));
 window.addEventListener('popstate',visit);visit();
 document.fonts.ready.then(()=>{if(mode==='lab'&&lab){lab.load(lesson.scene);render(pos)}})
 })();

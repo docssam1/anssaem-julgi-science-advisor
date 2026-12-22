@@ -4,7 +4,11 @@
 
 ## 스스로 공부하기와 Advisor 모드
 
-[스스로 공부하기](https://docssam1.github.io/anssaem-julgi-science-advisor/#start)에서 강을 고르면 교재 순서대로 개념 수업과 문제를 열 수 있습니다. 풀다가 막힌 곳이 있다면 메인에서 **Advisor 모드**를 열고 교재 쪽수나 문제 번호를 고르세요. 선택한 질문에 맞춰 해당 문제의 개념 수업, 손글씨 풀이와 3D 실험, 유사문제로 이동합니다.
+[스스로 공부하기](https://docssam1.github.io/anssaem-julgi-science-advisor/#start)에서 1~8강 중 한 강을 고르고 개념 수업을 시작하세요. 그 강에 맞는 교재 QR 영상과 안쌤 사이트 강의를 따로 열 수 있습니다. 안쌤 강의는 로그인한 뒤 [나의 강의실](https://anssamedu.com/happy_member.php?mode=buy_detail&number=1348)에서 화면에 표시된 강 제목을 선택하세요. 2강에는 29쪽 단원 종합 활동 영상도 포함했습니다. 3강은 인쇄된 QR이 없어 관련 실험 영상으로 구분했습니다.
+
+[문제은행](https://docssam1.github.io/anssaem-julgi-science-advisor/#bank)에서 번호에 마우스를 올리거나 키보드로 초점을 옮기면 교재 원문이 보입니다. 휴대폰에서는 번호를 길게 눌러 미리 보고, 짧게 눌러 시험지에 포함할 번호를 선택합니다.
+
+메인의 **Advisor 모드**에서 교재 쪽수나 문제 번호를 고르면 선택한 질문에 맞춰 개념 수업, 손글씨 풀이와 3D 실험, 유사문제로 이동합니다.
 
 소개 영상의 교재 QR 장면은 [1강 16쪽 자석 낚시](https://docssam1.github.io/anssaem-julgi-science-advisor/#F01/video)입니다. [교재 QR 원본](https://m.site.naver.com/1AfH0)은 스브스뉴스의 영상을 담고 있습니다. 안쌤이 교재에 필기하는 장면은 [안쌤 영재교육연구소의 초등 4-1 개념 강의](https://www.anssamedu.com/detail.php?category=1097&number=1348)에서 확인할 수 있습니다.
 
