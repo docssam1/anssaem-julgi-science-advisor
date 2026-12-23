@@ -4,7 +4,7 @@
 
 ## [그림 과학 사전](https://docssam1.github.io/anssaem-julgi-science-advisor/dictionary.html)
 
-교재의 용어 사전 81개를 포함한 낱말 158개를 사진, 관찰 모형, 그림과 함께 볼 수 있습니다. 단원별로 찾아보거나 낱말과 초성으로 검색할 수 있습니다. 낱말마다 연결한 개념 수업으로 이동할 수 있습니다. 스스로 공부하기에서는 선택한 강에 맞춰 사전이 열립니다.
+교재의 용어 사전 81개를 포함한 낱말 168개를 안쌤 음성과 움직이는 그림, 사진으로 익힐 수 있습니다. 개념 설명이나 문제에서 점선이 있는 낱말을 누르면 그 자리에서 뜻과 예시를 볼 수 있습니다. 단원별로 찾아보거나 낱말과 초성으로 검색할 수 있습니다. 낱말마다 연결한 개념 수업으로 이동할 수 있습니다. 스스로 공부하기에서는 선택한 강에 맞춰 사전이 열립니다.
 
 과학 용어는 줄기과학 4-1 학생용 교재를 기준으로 새로 풀어 썼습니다. [태양풍](https://science.nasa.gov/sun/what-is-the-solar-wind/)과 [규모와 진도의 차이](https://www.usgs.gov/faqs/what-difference-between-earthquake-magnitude-and-earthquake-intensity-what-modified-mercalli)는 NASA와 미국 지질조사국 설명을 함께 확인했습니다. 생명과학 표현은 [항생제](https://www.cdc.gov/antibiotic-use/about/index.html), [인슐린](https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes), [PCR](https://www.genome.gov/genetics-glossary/Polymerase-Chain-Reaction-PCR) 용어 자료를 참고했습니다. 그림과 모형은 개념을 설명하기 위해 크기와 색을 단순화했습니다.
 

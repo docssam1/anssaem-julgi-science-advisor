@@ -8,8 +8,12 @@
 <meta name="theme-color" content="#f5faf9">
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="dictionary.css?v=41-17">
-<script defer src="js/word-data.js?v=41-17"></script>
-<script defer src="js/dictionary.js?v=41-17"></script>
+<link rel="stylesheet" href="word-view.css?v=41-18">
+<script defer src="js/word-data.js?v=41-18"></script>
+<script defer src="js/word-motion-a.js?v=41-18"></script>
+<script defer src="js/word-motion-b.js?v=41-18"></script>
+<script defer src="js/word-view.js?v=41-18"></script>
+<script defer src="js/dictionary.js?v=41-18"></script>
 </head>
 <body>
 <header><div class="width bar">
@@ -50,8 +54,9 @@
    <h2 id="word" tabindex="-1"></h2>
    <p id="meaning"></p>
    <div class="visual">
-    <figure><button type="button" id="enlarge" aria-label="그림 크게 보기" aria-haspopup="dialog"><img id="picture" alt=""><span aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M6 10h8M10 6v8"/></svg></span></button></figure>
+    <div id="jwDictionary"></div>
     <div class="note">
+     <figure><button type="button" id="enlarge" aria-label="그림 크게 보기" aria-haspopup="dialog"><img id="picture" alt=""><span aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M6 10h8M10 6v8"/></svg></span></button></figure>
      <h3 id="kind"></h3>
      <p id="observe"></p>
      <h3 class="also">함께 볼 낱말</h3>

@@ -24,7 +24,7 @@
  $('back').href=route(origin,lesson?'start':'home');
  if(lesson)$('back').textContent='← 스스로 공부하기';
  function mobileList(on){
-  openList=on;
+  openList=on;if(on)player.quiet();
   document.querySelector('.spread').classList.toggle('opened',on);
   $('browse').setAttribute('aria-expanded',String(on));
   $('browse').firstChild.textContent=on?'목록 닫기 ':'낱말 목록 ';
@@ -67,7 +67,9 @@
   const hash=current?'#'+encodeURIComponent(current.word):'';
   history[push?'pushState':'replaceState'](snapshot(),'',location.pathname+location.search+hash);
  }
- function draw(w){
+ const player=window.JulgiPlayer($('jwDictionary'));
+ function draw(w,speak=false){
+  player.show(w,speak);
   current=w;
   if(!w){document.title='과학 사전 · 안쌤의 줄기과학 4-1';return}
   const i=filtered.indexOf(w),row=list.children[i];
@@ -112,7 +114,7 @@
   }
   mobileList(false);
   const changed=w!==current;
-  draw(w);remember(changed&&push);
+  draw(w,true);remember(changed&&push);
   $('word').focus({preventScroll:true});
   if(mobile.matches)window.scrollTo(0,0);
  }
@@ -123,13 +125,14 @@
   query.value=state?.q||'';$('sort').value=state?.sort||'book';
   filter();
   const selected=byWord.get(state?.word)||target;
-  draw(filtered.includes(selected)?selected:filtered[0]);
+  draw(filtered.includes(selected)?selected:filtered[0],!!direct);
   mobileList(!filtered.length&&mobile.matches);
  }
  function chooseGroup(g){
   group=g;query.value='';filter();draw(filtered[0]);mobileList(false);remember();
  }
  function search(){
+  player.quiet();
   if(query.value)group=0;
   filter();draw(filtered[0]);mobileList(mobile.matches&&!!query.value);remember();
  }

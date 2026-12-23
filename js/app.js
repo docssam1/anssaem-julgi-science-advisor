@@ -2474,6 +2474,20 @@ guideTabs.forEach((tab,index)=>{
   e.preventDefault();selectGuide(guideTabs[next],true);
  };
 });
+// Keep the current position and the user's mute preference while reading a word.
+window.JulgiHoldLesson=()=>{
+ const here=location.href,guide=pauseGuide,button=$('#cPlay');
+ const teaching=guide&&button.title==='일시 정지',drawing=playing;
+ const spoken=speechID,wasSpeaking=spoken&&!audio.paused;
+ if(guide)guide();
+ if(drawing){stop();controls()}else if(wasSpeaking)audio.pause();
+ return {muted,resume(){
+  if(document.hidden||location.href!==here)return;
+  if(teaching&&pauseGuide===guide&&button.title==='이어서 듣기')button.click();
+  else if(drawing&&!playing)play();
+  else if(wasSpeaking&&spoken===speechID)audio.play().catch(hush);
+ }};
+};
 window.addEventListener('popstate',visit);visit();
 document.fonts.ready.then(()=>{if(mode==='lab'&&lab){lab.load(lesson.scene);render(pos)}})
 })();

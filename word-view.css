@@ -1,0 +1,68 @@
+.jwPlayer{min-width:0;align-self:center;line-height:1.4}
+.jwStage{position:relative;overflow:hidden;border-radius:14px;aspect-ratio:8/5;background:#f3f8fb}
+.jwStage canvas,.jwStage img{width:100%;height:100%;object-fit:contain;display:block}
+.jwPlayer [hidden]{display:none!important}
+.jwBar{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:10px}
+.jwBar button,#wordPopup button{display:inline-flex;align-items:center;justify-content:center;gap:6px;cursor:pointer;color:#235267;font:inherit;font-size:14px;letter-spacing:-.02em;font-weight:720;min-height:40px;line-height:1.25;border-radius:12px;background:#edf5f8;padding:7px 13px;border:0;white-space:nowrap;touch-action:manipulation}
+.jwBar button.jwVoice,#wordPopup .jwVoice{position:relative;overflow:hidden;background:#006f68;color:white;flex:1}
+.jwBar .jwVoice:after{content:"";position:absolute;bottom:0;left:0;height:4px;width:var(--heard,0%);background:#89efd4}
+.jwStatus:empty{display:none}
+.jwStatus{font-size:14px;margin-top:5px}
+.jwBar button:focus-visible,#wordPopup button:focus-visible,.jTerm:focus-visible{outline:3px solid #ce7a11;outline-offset:2px}
+.jwBar button:hover,#wordPopup button:hover{filter:brightness(.96)}
+#detail .note figure{float:right;width:42%;margin:0 0 8px 10px}
+#detail .note .also{clear:both}
+#detail .note #enlarge span{right:3px;bottom:3px;width:23px;height:23px}
+#detail .note #enlarge svg{width:15px;height:15px}
+#detail .visual{gap:clamp(16px,2vw,32px);margin:20px 0 24px}
+#detail .note p{word-break:keep-all;overflow-wrap:anywhere}
+.jTerm[data-j-word]{display:inline;cursor:pointer;line-height:inherit;font-size:inherit;font-weight:inherit;color:inherit;letter-spacing:inherit;background:transparent;border:0;white-space:inherit;margin:0;padding:0;text-decoration:underline dotted #008f80b5;text-underline-offset:.19em;text-decoration-thickness:1.3px;text-decoration-skip-ink:auto;pointer-events:auto}
+@media(hover:hover){.jTerm[data-j-word]:hover{background:#81e5d43d;text-decoration-style:solid}}
+#wordPopup{position:fixed;inset:0;width:min(680px,94vw);max-width:94vw;max-height:94vh;max-height:94dvh;height:fit-content;margin:auto;padding:0;border:0;box-sizing:border-box;color:#12394d;background:white;border-radius:24px;border:1px solid #e6eff2;box-shadow:0 20px 72px #0322334f;overflow:auto;overscroll-behavior:contain;line-height:1.55;text-align:left;letter-spacing:-.02em;word-break:keep-all}
+#wordPopup:not([open]){display:none}
+#wordPopup::backdrop{background:#05263587;backdrop-filter:blur(3px)}
+html:has(#wordPopup[open]){overflow:hidden}
+#wordPopup .jwShell{padding:23px 26px}
+.jwHeader{display:flex;justify-content:space-between;align-items:flex-start;gap:14px}
+.jwHeader small{font-size:13px;font-weight:750;color:#00796d}
+#jwTitle{margin:3px 0 0;font-size:clamp(26px,4vw,34px);font-weight:840;line-height:1.22;letter-spacing:-.045em}
+#wordPopup .jwClose{width:40px;height:40px;flex-shrink:0;padding:0;border-radius:50%}
+#wordPopup .jwClose svg{width:22px;height:22px}
+#jwMeaning{font-size:18px;font-weight:570;margin:9px 0 15px;line-height:1.6}
+.jwColumns{display:grid;grid-template-columns:minmax(0,1.95fr) minmax(0,1fr);gap:18px;align-items:center}
+#wordPopup .jwThumb{position:relative;overflow:hidden;display:block;width:100%;aspect-ratio:1.65;padding:0;background:#f5f9fc;cursor:zoom-in}
+.jwThumb img{display:block;width:100%;height:100%;object-fit:contain}
+.jwThumb span{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;position:absolute;bottom:4px;right:4px;background:#fff;box-shadow:0 1px 6px #0d29422b}
+#wordPopup .jwNotes p{font-size:15px;color:#355266;margin:10px 0 0;line-height:1.6;font-weight:500}
+.jwLinks{display:flex;flex-wrap:wrap;align-items:center;gap:7px;border-top:1px solid #e4eff2;margin-top:18px;padding-top:15px}
+#wordPopup .jwLinks button{min-height:34px;font-size:14px;border-radius:20px;background:#e9f7f4;color:#006b61;padding:7px 12px}
+@media(max-width:620px){
+ #wordPopup .jwShell{padding:16px}
+ #wordPopup{border-radius:18px}
+ #jwMeaning{font-size:17px;margin:7px 0 12px}
+ .jwColumns{display:block}
+ .jwNotes{display:flex;align-items:center;gap:12px;margin-top:14px}
+ #wordPopup .jwThumb{width:30%;flex:none;aspect-ratio:1.35}
+ #wordPopup .jwNotes p{margin:0;font-size:14px}
+ .jwLinks{margin-top:12px;padding-top:10px}
+ .jwBar button,#wordPopup .jwBar button{font-size:14px;padding:7px 9px;min-height:42px}
+ #detail .note figure{width:34%}
+}
+@media(max-width:375px),(min-width:761px) and (max-width:930px){
+ .jwBar button,#wordPopup .jwBar button{font-size:13px;padding:7px 6px;gap:4px}
+ .jwBar button svg{width:15px}
+}
+@media(max-height:490px) and (min-width:621px){
+ #wordPopup .jwShell{padding:12px 19px}
+ #jwTitle{font-size:23px;display:inline;margin-left:12px}
+ .jwHeader>div{display:flex;align-items:center;flex-wrap:wrap}
+ #jwMeaning{font-size:16px;margin:2px 0 9px}
+ .jwColumns{grid-template-columns:minmax(240px,1fr) minmax(0,1fr);gap:12px}
+ #wordPopup .jwThumb{width:45%;float:right;margin-left:9px}
+ .jwLinks{margin-top:10px;padding-top:9px}
+}
+@media print{
+ #wordPopup,.jwPlayer{display:none!important}
+ #detail .note figure{width:100%;float:none;margin:0}
+ .jTerm[data-j-word]{text-decoration:none!important}
+}
