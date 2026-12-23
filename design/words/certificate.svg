@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" width="640" height="400">
+<title>확인 표시와 붉은 도장이 있는 증서</title>
+<path fill="#eef6fb" d="M0 0H640V400H0Z"/>
+<g stroke-linecap="round" stroke-linejoin="round">
+<rect x="123" y="66" width="415" height="293" rx="11" fill="#cbdfe8" transform="rotate(-4 330 212)"/>
+<g transform="rotate(-4 325 200)">
+<rect x="108" y="47" width="415" height="293" rx="9" fill="#fffefa" stroke="#315980" stroke-width="5"/>
+<path d="M155 70h321q0 25 24 25v198q-24 0-24 24H155q0-24-24-24V95q24 0 24-25Z" stroke="#dd9f43" stroke-width="4" fill="none"/>
+<path d="M180 111h271" stroke="#275fd1" stroke-width="13"/>
+<circle cx="216" cy="195" r="49" fill="#d2f1e8" stroke="#076b69" stroke-width="5"/>
+<path d="M190 194l19 19 33-40" fill="none" stroke="#076b69" stroke-width="13"/>
+<path d="M299 162h153m-153 31h111m-111 31h137" stroke="#7894ad" stroke-width="9"/>
+<path d="M173 280q36-42 19-7t34-12q-19 43 24 13l27 3" stroke="#355a78" stroke-width="5" fill="none"/>
+</g>
+<path d="M412 297l-23 72 41-13 21 24 14-79m5 1 27 74 19-30 39 12-35-79" fill="#ef7054" stroke="#b23b2b" stroke-width="5"/>
+<circle cx="464" cy="266" r="67" fill="#fff7eb" stroke="#c34030" stroke-width="9"/>
+<circle cx="464" cy="266" r="52" fill="none" stroke="#d75137" stroke-width="4"/>
+<text x="464" y="279" font-family="Malgun Gothic, sans-serif" font-size="36" font-weight="800" text-anchor="middle" fill="#b53124">인증</text>
+</g>
+</svg>

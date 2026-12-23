@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>그림 과학 사전 · 안쌤의 줄기과학 4-1 Advisor</title>
+<meta name="description" content="초등 4학년 1학기 줄기과학의 핵심 낱말을 사진과 모형으로 익히고, 관련된 안쌤 개념 수업까지 이어서 공부하세요.">
+<meta name="theme-color" content="#f5faf9">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="dictionary.css?v=41-17">
+<script defer src="js/word-data.js?v=41-17"></script>
+<script defer src="js/dictionary.js?v=41-17"></script>
+</head>
+<body>
+<header><div class="width bar">
+ <a class="brand" href="./#home"><img src="design/anssaem.png" alt="안쌤 영재교육연구소"><strong>줄기과학 <b>Advisor</b></strong></a>
+ <a id="back" href="./#home">← 메인으로</a>
+</div></header>
+<main class="width">
+ <div class="top">
+  <h1><svg width="40" height="40" viewBox="0 0 44 44" aria-hidden="true"><path fill="#2660c8" d="M2 10Q12 7 21 13V39Q11 33 2 35Z"/><path fill="#0c897b" d="M23 14Q31 9 41 10V35Q31 34 23 39Z"/><path fill="#90dfb0" d="M22 13Q20 2 34 1Q34 12 22 13"/><path d="M7 18L15 20M7 24L15 26M29 20L36 18M29 26L36 24" stroke="white" stroke-width="2.3" stroke-linecap="round"/></svg>과학 사전<small>초등 4-1</small></h1>
+  <form role="search">
+   <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+   <input type="search" id="query" placeholder="낱말이나 초성으로 찾기  (예: 응결, ㅇㄱ)" aria-label="과학 사전 검색" autocomplete="off" maxlength="48" enterkeyhint="search" aria-controls="terms">
+  </form>
+ </div>
+ <nav class="units" aria-label="단원별 낱말">
+  <button type="button" data-group="0">전체</button><button type="button" data-group="1">자석의 이용</button><button type="button" data-group="2">물의 상태 변화</button><button type="button" data-group="3">땅의 변화</button><button type="button" data-group="4">다양한 생물과 우리 생활</button>
+ </nav>
+ <div class="compact">
+  <select id="group" aria-label="단원 선택"></select>
+  <button type="button" id="browse" aria-controls="index" aria-expanded="false">낱말 목록 <span aria-hidden="true">⌄</span></button>
+ </div>
+ <div class="spread">
+  <aside id="index" aria-label="낱말 목록">
+   <div class="toolbar">
+    <b id="count" role="status"></b>
+    <select id="sort" aria-label="낱말 정렬"><option value="book">교재순</option><option value="abc">가나다순</option></select>
+   </div>
+   <div id="terms"></div>
+  </aside>
+  <article aria-labelledby="word" id="detail">
+   <div class="where">
+    <span id="chapter"></span>
+    <div class="step">
+     <button id="prev" aria-label="이전 낱말">‹</button>
+     <button id="next" aria-label="다음 낱말">›</button>
+    </div>
+   </div>
+   <h2 id="word" tabindex="-1"></h2>
+   <p id="meaning"></p>
+   <div class="visual">
+    <figure><button type="button" id="enlarge" aria-label="그림 크게 보기" aria-haspopup="dialog"><img id="picture" alt=""><span aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M6 10h8M10 6v8"/></svg></span></button></figure>
+    <div class="note">
+     <h3 id="kind"></h3>
+     <p id="observe"></p>
+     <h3 class="also">함께 볼 낱말</h3>
+     <div id="related"></div>
+    </div>
+   </div>
+   <div id="lessons"></div>
+  </article>
+  <div id="nothing" hidden><h2>찾는 낱말이 없습니다.</h2><p>다른 낱말이나 초성으로 검색해 보세요.</p><button type="button" id="reset">전체 낱말 보기</button></div>
+ </div>
+</main>
+<dialog id="viewer" aria-labelledby="viewerTitle"><div><strong id="viewerTitle"></strong><button autofocus aria-label="그림 닫기">×</button></div><img alt=""><p></p></dialog>
+<noscript>사전을 열려면 브라우저에서 자바스크립트를 켜 주세요.</noscript>
+</body>
+</html>

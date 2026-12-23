@@ -2,6 +2,12 @@
 
 [학습 시작하기](https://docssam1.github.io/anssaem-julgi-science-advisor/) · [소개 영상](https://docssam1.github.io/anssaem-julgi-science-advisor/design/intro.mp4?v=41-13)
 
+## [그림 과학 사전](https://docssam1.github.io/anssaem-julgi-science-advisor/dictionary.html)
+
+교재의 용어 사전 81개를 포함한 낱말 158개를 사진, 관찰 모형, 그림과 함께 볼 수 있습니다. 단원별로 찾아보거나 낱말과 초성으로 검색할 수 있습니다. 낱말마다 연결한 개념 수업으로 이동할 수 있습니다. 스스로 공부하기에서는 선택한 강에 맞춰 사전이 열립니다.
+
+과학 용어는 줄기과학 4-1 학생용 교재를 기준으로 새로 풀어 썼습니다. [태양풍](https://science.nasa.gov/sun/what-is-the-solar-wind/)과 [규모와 진도의 차이](https://www.usgs.gov/faqs/what-difference-between-earthquake-magnitude-and-earthquake-intensity-what-modified-mercalli)는 NASA와 미국 지질조사국 설명을 함께 확인했습니다. 생명과학 표현은 [항생제](https://www.cdc.gov/antibiotic-use/about/index.html), [인슐린](https://www.niddk.nih.gov/health-information/diabetes/overview/what-is-diabetes), [PCR](https://www.genome.gov/genetics-glossary/Polymerase-Chain-Reaction-PCR) 용어 자료를 참고했습니다. 그림과 모형은 개념을 설명하기 위해 크기와 색을 단순화했습니다.
+
 ## 학습 모드
 
 메인에서 스스로 공부하기, Advisor 모드, 문제은행, 단원테스트를 바로 열 수 있습니다. [학습 모드 소개](https://docssam1.github.io/anssaem-julgi-science-advisor/#modeInfo)에서 네 모드의 실제 화면과 사용법을 볼 수 있습니다. [교재 소개](https://docssam1.github.io/anssaem-julgi-science-advisor/#bookInfo)에서 본문을 미리 보고 [Advisor 소개](https://docssam1.github.io/anssaem-julgi-science-advisor/#advisorInfo)에서 6강 화산과 지진의 실제 문제로 질문 도우미를 체험할 수 있습니다.

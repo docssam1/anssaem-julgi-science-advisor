@@ -112,6 +112,8 @@ const stampUnit=()=>{
  $('#classSite').title=unitNo+'강 '+unit.title+' · 안쌤 나의 강의실';
  $$('[data-test-link]').forEach(a=>a.href='#test/'+Math.ceil(unitNo/2));
  $('#heroBank').href=unitPath('bank');
+ $('#homeWords').href='dictionary.html'+(unitNo===1?'':'?from='+unitNo);
+ $('#studyWords').href='dictionary.html?lesson='+unitNo;
  $('#heroStudy').href=unitPath('start');
  $('#heroStudy').setAttribute('aria-label','스스로 공부하기 · 강의 선택');
 
@@ -2151,7 +2153,7 @@ function openRecap(ch){
  quiz.innerHTML=`<section class="kSummary"><div class="kBrief">
    <div class="kIntro"><span>개념 ${fmt(courseAt+1)}</span><button id="againConcept">${icon('rotate')} 다시 듣기</button></div>
    <h2>${ch.title}</h2><div class="kDiary">${ch.notes.map((s,i)=>`<button data-part="${i}" title="이 장면 다시 보기"><img alt="" src="${DATA.observations[ch.thumbs?.[i]||ch.models[i].join('-')]}"><span>${s}</span></button>`).join('')}</div>
-   <p class="kDef"><b>${ch.term}</b> ${ch.definition}</p>
+   <p class="kDef"><b>${ch.term}</b> ${ch.definition} <a href="dictionary.html?lesson=${unitNo}&amp;topic=${ch.id}">과학 사전 →</a></p>
    ${unitNo===5&&ch.art?`<details class="kMore kIllustration"><summary>${ch.art[2]}</summary><figure id="riverGuide"><div class="riverMap">${ch.art[0]}${ch.art[1].map(t=>`<button type="button" aria-pressed="false">${t}</button>`).join('')}</div><figcaption><output aria-live="polite"></output></figcaption></figure></details>`:ch.art?`<details class="kMore kIllustration"><summary>${ch.art[2]||['그림으로 힘의 방향 비교하기','탑의 높이와 간격 재기','나침반 바늘의 두 끝 구분하기','주변에 자석이 있다면?'][courseAt]}</summary><figure>${ch.art[0]}<figcaption>${ch.art[1]}</figcaption></figure></details>`:''}
    ${unit.info?.families?.sets?.[ch.id]?`<details class="kMore familyMore"><summary>${unit.info.families.sets[ch.id][0]}</summary><div id="familyGuide"></div></details>`:''}
    ${unit.info?.rice&&ch.id==='K02'?`<details class="kMore"><summary>사진 돋보기로 쌀알 관찰하기</summary>

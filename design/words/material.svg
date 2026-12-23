@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" width="640" height="400">
+<title>종이의 원료가 되는 나무와 종이 묶음</title>
+<defs>
+
+<g id="log" stroke="#805337" stroke-width="5">
+<path d="M19 60l102-49q26-9 43 22t-2 53L66 153Z" fill="#b77c48"/>
+<path d="M44 66l87-43M66 80l34-19m15-10 35-20M78 103l81-53M80 128l50-33" stroke="#8b542e" fill="none" stroke-width="4"/>
+<ellipse cx="45" cy="106" rx="40" ry="52" transform="rotate(-23 45 106)" fill="#ffdb97"/>
+<g transform="rotate(-23 45 106)" fill="none" stroke="#bf8247" stroke-width="3"><ellipse cx="45" cy="106" rx="28" ry="39"/><ellipse cx="45" cy="106" rx="15" ry="25"/><path d="M39 102q7-13 11 3t-10 4M51 150l-4-14"/></g></g>
+</defs>
+<path fill="#f6f7eb" d="M0 0H640V400H0Z"/>
+<g stroke-linecap="round" stroke-linejoin="round">
+<ellipse cx="151" cy="306" rx="117" ry="17" fill="#e7dfc7"/>
+<ellipse cx="498" cy="306" rx="115" ry="17" fill="#e7dfc7"/>
+<use href="#log" x="92" y="145"/>
+<use href="#log" x="38" y="130"/>
+<use href="#log" x="67" y="50"/>
+<path d="M298 201h75m-28-28 28 28-28 28" fill="none" stroke="#275fd1" stroke-width="13"/>
+<path d="M393 135l128-37 83 160-141 48-70-145Z" fill="#bfdde3" stroke="#346384" stroke-width="5"/>
+<path d="M396 146l67 147 138-46m-205-111 67 147 135-44" fill="none" stroke="#fff" stroke-width="5"/>
+<path d="M390 129l136-40 79 144-143 47Z" fill="white" stroke="#346384" stroke-width="5"/>
+<path d="M512 264q27-10 23-39 47 2 70 8Z" fill="#dbeff6" stroke="#346384" stroke-width="4"/>
+</g>
+</svg>

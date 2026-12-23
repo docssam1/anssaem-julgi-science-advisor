@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" width="640" height="400">
+<title>물속 티백에서 차의 성분이 우러나며 물 색깔이 변해요.</title>
+<defs>
+<linearGradient id="tea" x2="0" y2="1"><stop offset="0.00" stop-color="#f9df99"/><stop offset="0.33" stop-color="#f6c76b"/><stop offset="0.67" stop-color="#e68720"/><stop offset="1.00" stop-color="#bd6414"/></linearGradient>
+</defs>
+<path fill="#fff8ef" d="M0 0H640V400H0Z"/>
+<g stroke-linecap="round" stroke-linejoin="round">
+<ellipse cx="324" cy="337" rx="235" ry="25" fill="#ecdac3"/>
+<path d="M451 146c163-54 144 127-19 133" fill="none" stroke="#496777" stroke-width="34"/>
+<path d="M451 146c163-54 144 127-19 133" fill="none" stroke="#e4f5f7" stroke-width="24"/>
+<path d="M128 97l21 184q4 63 150 63t150-63l21-184" fill="#fbffff" stroke="#496777" stroke-width="6"/>
+<ellipse cx="299" cy="97" rx="171" ry="29" stroke="#496777" stroke-width="5" fill="#eaf7fa"/>
+<path d="M141 152l16 125q5 58 142 58t142-58l16-125" fill="url(#tea)"/>
+<ellipse cx="299" cy="152" rx="158" ry="26" fill="#f8d88d"/>
+<g fill="#c06114" opacity=".42">
+<path d="M245 212q-34 17-19 42t-21 31 38 26q-7-16 17-21 25-6 20-35t-5-51Z"/>
+<path d="M312 208q78-5 38 42 3 32 46 31c46 23-66 58-84 2q-41 32-40-10t40-65Z"/>
+</g>
+<g transform="rotate(9 290 174)">
+<path d="M231 134l27-25h56l28 25v107H231Z" fill="#ffeac0" fill-opacity=".9" stroke="#9b692f" stroke-width="5"/>
+<path d="M241 188q22-16 42 0t49-14v55h-91Z" fill="#824222"/>
+<path d="M248 199l15 6m22 13 9-18m9 8 19-13m-59 22 10-6" stroke="#bc7d3a" stroke-width="6"/>
+<path d="M237 136h99" stroke="#b88e59" stroke-width="3"/></g>
+<path d="M297 114Q307-13 412 60q43 13 46 89" stroke="#815638" stroke-width="4" fill="none"/>
+<path d="M425 155l26-26 33 15 10 62-59 9Z" fill="#076b69" stroke="#134440" stroke-width="4"/>
+<path d="M461 188q-26-2-9-34 24 15 9 34Z" fill="white"/>
+<path d="M161 124l15 125" stroke="white" stroke-width="12" opacity=".8"/>
+</g>
+</svg>

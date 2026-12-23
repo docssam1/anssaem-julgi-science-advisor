@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" width="640" height="400">
+<title>작은 씨앗도 알맞은 조건에서 싹을 틔울 수 있어요.</title>
+<defs>
+<linearGradient id="nut" x2="0" y2="1"><stop offset="0.00" stop-color="#f2ae67"/><stop offset="0.50" stop-color="#bf693e"/><stop offset="1.00" stop-color="#9d492e"/></linearGradient>
+</defs>
+<path fill="#f7f9ef" d="M0 0H640V400H0Z"/>
+<g stroke-linecap="round" stroke-linejoin="round">
+<path d="M0 294q127-25 279-6t361-12v124H0Z" fill="#ead2ac"/>
+<path d="M0 329q113-32 288 0t352-9v80H0Z" fill="#dfbc90"/>
+<g fill="none" stroke="#af805d" stroke-width="8"><path d="M47 357h11m138-29h16m123 41h24m-97-47h6m282 34h19m-446 13h9"/></g>
+<ellipse cx="149" cy="285" rx="92" ry="14" fill="#c5a07b"/>
+<g transform="translate(133 237) rotate(-19)">
+<path d="M5-43c66 1 59 46 81 73-32 38-130 44-143-2Q-79-33 5-43Z" fill="url(#nut)" stroke="#804028" stroke-width="6"/>
+<path d="M-39-4q9-20 37-20" stroke="#ffc693" stroke-width="10" fill="none"/>
+<path d="M26 22q14 12 35 7" stroke="#873d26" stroke-width="9" fill="none"/></g>
+<path d="M249 173Q316 56 411 118" stroke="#275fd1" stroke-width="10" stroke-dasharray="13 19" fill="none"/><path d="M378 125l38-4-11-37" fill="none" stroke="#275fd1" stroke-width="10"/>
+<path d="M480 275q-14 41-44 57m41-40q24 26 42 30m-41-23 7 66m-1-35 20 17" fill="none" stroke="#fef1d4" stroke-width="7"/>
+<path d="M482 285q-25-92 21-148" stroke="#38794a" stroke-width="15" fill="none"/>
+<g stroke="#38794a" stroke-width="5">
+<path d="M484 204q-67 39-113-45 85-32 113 45Z" fill="#88c452"/>
+<path d="M485 163q-25-99 106-109-3 118-106 109Z" fill="#6dbb66"/>
+<path d="M404 169q46 4 76 35m4-40q29-51 77-86" fill="none"/>
+</g>
+<path d="M432 297q41-31 88-2" fill="#c39369"/>
+</g>
+</svg>

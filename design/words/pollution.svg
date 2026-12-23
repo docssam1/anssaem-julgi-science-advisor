@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" width="640" height="400">
+<title>배수관에서 더러운 물이 하천으로 흘러드는 모습</title>
+<defs>
+<linearGradient id="pipe" x2="0" y2="1"><stop offset="0.00" stop-color="#83979e"/><stop offset="0.33" stop-color="#e3eeee"/><stop offset="0.67" stop-color="#7b949c"/><stop offset="1.00" stop-color="#56747e"/></linearGradient><linearGradient id="water" x2="0" y2="1"><stop offset="0.00" stop-color="#79c8d3"/><stop offset="1.00" stop-color="#52a1bd"/></linearGradient><linearGradient id="dirty" x2="0" y2="1"><stop offset="0.00" stop-color="#483a29"/><stop offset="0.50" stop-color="#826047"/><stop offset="1.00" stop-color="#877043"/></linearGradient>
+</defs>
+<path fill="#eaf5fa" d="M0 0H640V400H0Z"/>
+<g stroke-linecap="round" stroke-linejoin="round">
+<circle cx="492" cy="84" r="43" fill="#f8d887"/>
+<path d="M0 161Q132 19 297 143T640 102V300H0Z" fill="#b2dacf"/>
+<path d="M0 210Q134 183 279 200T491 178 640 138V295H0Z" fill="#80be92"/>
+<path d="M0 236q153-38 289-10t351-29v203H0Z" fill="url(#water)"/>
+<path d="M0 22l210 66v142L0 291Z" fill="#a8b8b9"/>
+<path d="M0 22l54-4 158 53 37 113-39 46V88Z" fill="#738b92"/>
+<path d="M0 106l210 50M86 50v75M133 138v113" stroke="#829b9f" stroke-width="4"/>
+<path d="M111 153q-3-62 38-65l134 24-15 118-121-19q-36-5-36-58Z" fill="url(#pipe)" stroke="#415c66" stroke-width="5"/>
+<ellipse cx="277" cy="171" rx="44" ry="60" fill="#cbdadc" stroke="#455e65" stroke-width="6"/>
+<ellipse cx="277" cy="171" rx="32" ry="48" fill="#35474d"/>
+<path d="M116 316q101-39 162-28t139-11 118 8 105 10v81q-62-18-163-9t-148-14-178-9Z" fill="#6f8e7c" opacity=".76"/>
+<path d="M246 173q29-19 71 1 41 20 60 100 8 14 58 26t48 33q-34 15-89 1t-132-13q-71-11 30-30 32-62-13-72-22-3-33-46Z" fill="url(#dirty)"/>
+<path d="M268 180q76-8 76 88m-29 46q39-17 77 0" stroke="#b79d6c" stroke-width="8" fill="none"/>
+<path d="M281 276q-23-19-27-6m32-16-11-15m112 23 19-25m-11 41q21-17 31-7" stroke="#736044" stroke-width="9" fill="none"/>
+<path d="M63 312h53m-22 43h89m314-94h49m23-18h38m-86 95h53m-299 39h48" stroke="#e0ffff" stroke-width="6" fill="none"/>
+<g stroke="#534634" stroke-width="4" fill="#ddceaa"><circle cx="352" cy="289" r="7"/><circle cx="385" cy="307" r="11"/><circle cx="423" cy="321" r="6"/><circle cx="321" cy="297" r="12"/></g>
+</g>
+</svg>

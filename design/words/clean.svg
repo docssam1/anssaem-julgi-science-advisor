@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" width="640" height="400">
+<title>뜰채로 물에 떠 있는 잎 조각을 건져 낸 전후의 모습</title>
+<defs>
+
+<pattern id="mesh" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M0 0l16 16m0-16L0 16" stroke="#668d96" stroke-width="2"/></pattern>
+<g id="tank"><ellipse cx="100" cy="341" rx="111" ry="13" fill="#d9eaed"/>
+<path d="M0 141h200l-8 176q0 22-24 22H32q-24 0-24-22Z" stroke="#305c73" stroke-width="5" fill="#fff"/>
+<path d="M8 194q25 8 55 0t56 0 73 0l-6 124q0 14-18 14H32q-18 0-18-14Z" fill="currentColor"/>
+<path d="M24 208l5 96" stroke="#fff" stroke-width="8" opacity=".66"/><path d="M-6 140h212" stroke="#305c73" stroke-width="10"/></g>
+<path id="leaf" d="M0 0Q30-34 61-12 40 20 0 0Z" fill="#92a440" stroke="#506931" stroke-width="4"/>
+</defs>
+<path fill="#f3fafb" d="M0 0H640V400H0Z"/>
+<g stroke-linecap="round" stroke-linejoin="round">
+<use href="#tank" x="37" color="#acb59d"/><use href="#tank" x="403" color="#bad3c2"/>
+<g fill="#84522a"><g fill="#827259"><circle cx="439" cy="246" r="5"/><circle cx="483" cy="217" r="4"/><circle cx="529" cy="255" r="5"/><circle cx="566" cy="265" r="5"/><circle cx="488" cy="297" r="4"/></g><circle cx="73" cy="246" r="7"/><circle cx="117" cy="217" r="5"/><circle cx="163" cy="255" r="6"/><circle cx="200" cy="265" r="5"/><circle cx="122" cy="297" r="4"/><path d="M140 205l8-18 22 9-10 16ZM182 216l14-11 12 18-10 5Z"/></g>
+<use href="#leaf" transform="translate(64 202) rotate(-17)"/><use href="#leaf" transform="translate(220 189) rotate(164)"/>
+<path d="M99 204l26-24 14 7m-43 34 9 5m17 37 12-9" fill="none" stroke="#9f733e" stroke-width="8"/>
+<path d="M248 99q14 69 72 69t72-69Z" fill="url(#mesh)" stroke="#507987" stroke-width="5"/>
+<ellipse cx="320" cy="99" rx="72" ry="21" fill="#b8d8de" fill-opacity=".5" stroke="#507987" stroke-width="7"/>
+<path d="M389 94l95-56" stroke="#507987" stroke-width="10"/>
+<path d="M433 68l54-33" stroke="#e87b43" stroke-width="20"/>
+<use href="#leaf" transform="translate(267 107) rotate(-24)"/><use href="#leaf" transform="translate(364 89) rotate(165)"/>
+<path d="M296 91l19-18 25 15" fill="none" stroke="#855637" stroke-width="8"/>
+<path d="M298 175q-20 28 0 28t0-28m44 14q-16 23 0 23t0-23" fill="#43aacc"/>
+<g transform="translate(0 60)"><path d="M276 201h84m-28-28 28 28-28 28" fill="none" stroke="#275fd1" stroke-width="13"/></g>
+</g>
+</svg>

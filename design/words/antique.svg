@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" width="640" height="400">
+<title>구름과 학 무늬를 새긴 옛 청자 매병</title>
+<defs>
+<linearGradient id="glaze"><stop offset="0.00" stop-color="#42877d"/><stop offset="0.25" stop-color="#9bd3bf"/><stop offset="0.50" stop-color="#81bbac"/><stop offset="0.75" stop-color="#68a99a"/><stop offset="1.00" stop-color="#2d6d67"/></linearGradient><path id="cloud" d="M0 15h39c22 0 6-17 0-8-3-19-23-15-21-4-11-8-20 8-10 9h20" fill="#e3ead3" stroke-width="2.6"/>
+</defs>
+<path fill="#faf7ee" d="M0 0H640V400H0Z"/>
+<g stroke-linecap="round" stroke-linejoin="round">
+<ellipse cx="320" cy="353" rx="226" ry="21" fill="#ebdfcd"/>
+<rect x="159" y="327" width="322" height="31" rx="9" fill="#84533e"/>
+<rect x="141" y="320" width="358" height="20" rx="9" fill="#b98056"/>
+<path d="M158 325h311" stroke="#dfaf7b" stroke-width="4"/>
+<path d="M286 45q10 25-24 32C158 97 207 196 234 261q12 33 3 58c-3 17 169 17 166 0q-9-25 3-58c27-65 76-164-28-184q-34-7-24-32Z" fill="url(#glaze)" stroke="#306963" stroke-width="5"/>
+<g fill="none" stroke="#255e59" stroke-width="4">
+<path d="M215 111q105 34 210 0M210 120q110 34 220 0M241 286q79 17 158 0M240 311q80 17 160 0"/>
+<path d="M242 290l8 14 8-14"/><path d="M262 293.4797242728898l8 14 8-14"/><path d="M282 296.26661527701987l8 14 8-14"/><path d="M302 297.8057868626133l8 14 8-14"/><path d="M322 297.7907810470256l8 14 8-14"/><path d="M342 296.2245855751034l8 14 8-14"/><path d="M362 293.41903904187063l8 14 8-14"/><path d="M382 289.93274202106284l8 14 8-14"/>
+<circle cx="320" cy="216" r="61" fill="#cbead6"/><circle cx="320" cy="216" r="55" fill="#6ba69a" stroke-width="2"/>
+<use href="#cloud" x="220" y="159"/><use href="#cloud" x="370" y="161"/><use href="#cloud" x="247" y="236"/><use href="#cloud" x="347" y="236"/>
+</g>
+<path d="M271 224l26-10q6-28 3-44 23 10 27 35l16-5q13-26 21-16l-17 24q-10 18-29 18-7 21-30 25l12-30Z" fill="#fffbea" stroke="#205750" stroke-width="3"/>
+<path d="M302 176l12 23-1-20 8 21M294 244l9-11-1 10 11-16M302 216l-23 16M357 185l17 4" stroke="#205750" stroke-width="3" fill="none"/>
+<path d="M283 94q37 10 74 0M279 57q41 9 82 0" stroke="#326b63" stroke-width="4" fill="none"/>
+<path d="M246 105q14-11 33-12M229 147q-5 22 10 52" stroke="#f4fef5" stroke-opacity=".53" stroke-width="12" fill="none"/>
+<ellipse cx="320" cy="44" rx="42" ry="10" fill="#244c47" stroke="#6ca699" stroke-width="8"/>
+</g>
+</svg>

@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" width="640" height="400">
+<title>빈 유리병이 든 분리수거함 옆으로 온 수거차</title>
+<defs>
+
+<g id="wheel"><circle r="37" fill="#2b4554"/><circle r="21" fill="#b8d1d3"/><circle r="7" fill="#798f98"/></g>
+<g id="b" stroke="#264e53" stroke-width="4" fill="currentColor">
+<path d="M15 2h18v31q0 6 6 10 8 6 8 22v37H1V65q0-16 8-22 6-4 6-10Z"/>
+<rect x="12" width="24" height="10" rx="4"/><path d="M20 44q-9 7-9 17v18" fill="none" stroke="white" opacity=".75" stroke-width="6"/></g>
+</defs>
+<path fill="#eff8f7" d="M0 0H640V400H0Z"/>
+<g stroke-linecap="round" stroke-linejoin="round">
+<path d="M0 314H640V400H0Z" fill="#dbe7e8"/><path d="M41 355h523" stroke="white" stroke-width="6" stroke-dasharray="90 50"/>
+<ellipse cx="316" cy="321" rx="301" ry="17" fill="#bdd6d8"/>
+<g stroke="#254758" stroke-width="5">
+<rect x="248" y="240" width="347" height="53" rx="10" fill="#587281"/>
+<path d="M463 141h75q13-1 19 11l40 72v55H463Z" fill="#ef9745"/>
+<path d="M481 159h56l33 62h-89Z" fill="#c5ecff"/>
+<path d="M489 188l20-21m-20 43 35-40" stroke="white" stroke-width="6"/>
+<path d="M486 237h16"/><rect x="565" y="247" width="34" height="21" rx="5" fill="#fff1b4"/>
+<path d="M232 151l41-57h163q13 0 13 13v151H232Z" fill="#fff"/>
+<path d="M234 230h214v28H234ZM232 151l41-57h35l-31 60v75h-45Z" fill="#67bd9f"/>
+<use href="#wheel" x="309" y="291"/><use href="#wheel" x="531" y="291"/>
+</g>
+<path d="M335 158l14-25h18l16 27m4-15-3 17-17-4M393 177l10 17-10 17h-33l14-11m-14 11 14 10m-34-10h-14l-11-17 15-27m-15 5 15-5 5 15" fill="none" stroke="#076b69" stroke-width="9"/>
+<rect x="37" y="189" width="173" height="56" rx="9" fill="#184a5d"/>
+<use href="#b" transform="translate(41 133) rotate(-10 25 80)" color="#57b38e"/>
+<use href="#b" x="97" y="110" color="#f0b365"/>
+<use href="#b" transform="translate(151 138) rotate(14 24 80)" color="#68bca4"/>
+<g stroke="#1b4568" stroke-width="5"><path d="M42 211h164l-14 99q0 10-10 10H67q-9 0-10-10Z" fill="#3876d9"/>
+<rect x="33" y="203" width="182" height="23" rx="6" fill="#79b5ff"/></g>
+<text x="124" y="289" fill="#fff" font-family="Malgun Gothic, sans-serif" font-size="35" font-weight="700" text-anchor="middle">빈 병</text>
+</g>
+</svg>

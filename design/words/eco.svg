@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" width="640" height="400">
+<title>오늘은 채소를, 다음에는 과일을 같은 장바구니에 담아요.</title>
+<defs>
+
+<g id="back"><ellipse cy="329" rx="107" ry="14" fill="#cfdecf"/><rect x="-106" y="162" width="212" height="85" rx="8" fill="#17494b"/></g>
+<g id="front">
+<path d="M-106 173h212L92 310q-1 17-22 17H-70q-21 0-22-17Z" fill="#249481" stroke="#185453" stroke-width="5"/>
+<path d="M-90 310h178M-99 188h198" stroke="#8bd8b5" stroke-width="4" stroke-dasharray="8 8"/>
+<path d="M-54 176q2 89 54 89t54-89" fill="none" stroke="#165b50" stroke-width="21"/>
+<path d="M-54 176q2 82 54 82t54-82" fill="none" stroke="#ffe1a3" stroke-width="13"/>
+<path d="M-16 206h32l-16 21Z" fill="#ffca6f"/></g>
+</defs>
+<path fill="#f6f8ed" d="M0 0H640V400H0Z"/>
+<g stroke-linecap="round" stroke-linejoin="round">
+<use href="#back" x="145"/><use href="#back" x="494"/>
+<path d="M125 175q-6-73 11-107m-8 62-38-57m36 43 33-34" fill="none" stroke="#489454" stroke-width="16"/>
+<path d="M99 133q-3-25 57-12l-9 109h-28Z" stroke="#bf5a24" stroke-width="4" fill="#fc8d31"/>
+<g fill="#77ad4d" stroke="#337944" stroke-width="4">
+<path d="M169 202q-37-41-11-50-22-45 13-42-4-42 26-22 21-35 41-1 27 6 1 37 14 23-47 79Z"/>
+<path d="M175 192l42-92m-32 71-10-37m24 5 22-16"/>
+</g>
+<path d="M80 213l-38-69q-4-26 20-31 22-6 34 29l24 65" stroke="#21705e" stroke-width="4" fill="#59b486"/>
+<path d="M410 206q-25-69 38-70-13-30 16-42 19-8 34 5 26-18 53 3 36 32-11 82Z" fill="#f06b50" stroke="#a0482d" stroke-width="5"/>
+<path d="M494 109l12-42" stroke="#6b5030" stroke-width="7"/><path d="M501 87q-45 7-57-31 50-7 57 31Z" fill="#458653"/>
+<circle cx="547" cy="174" r="44" stroke="#b37222" stroke-width="4" fill="#ffba3e"/>
+<path d="M536 137q16-39 48-14-31 26-48 14Z" fill="#408957"/>
+<use href="#front" x="145"/><use href="#front" x="494"/>
+<path d="M269 198q45-46 96-9l-7-28m7 28-28 4M371 233q-45 46-96 9l7 28m-7-28 28-4" stroke="#275fd1" stroke-width="10" fill="none"/>
+</g>
+</svg>

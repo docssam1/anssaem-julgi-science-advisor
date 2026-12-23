@@ -269,3 +269,31 @@ body:has(#askBox[open]){overflow:hidden}
  #home #sky{left:48%;width:54%}
  #home #intro .modeChoice{width:min(438px,88%)}
 }
+/* Reference links sit outside the four learning modes. */
+#home #homeWords{gap:6px;color:#006c64;font-weight:770}
+#home #homeWords .ico{width:19px;height:19px}
+#home .sBottom{flex-wrap:wrap;row-gap:0}
+.kDef a{display:inline-block;white-space:nowrap;margin-left:5px;color:#075ca7;font-weight:710;text-underline-offset:4px}
+@media(max-width:820px){
+ #home .sJump{gap:15px}
+ #home .sJump a{font-size:14px}
+ #home #homeWords .ico{display:none}
+}
+@media(max-width:680px){
+ #home .sJump a:first-child{display:none}
+ #home .sJump a{font-size:13px}
+ #home .sJump{gap:12px}
+}
+@media(max-width:465px){
+ #home[data-page=front] .hLogo b{display:none}
+ #home .sJump{gap:9px}
+ #home .sJump a{font-size:12.5px}
+ #home .sBottom{column-gap:16px}
+ #home .sBottom>*{font-size:14px}
+}
+@media(max-width:365px){
+ #home .sJump{gap:8px}
+ #home .sJump a{font-size:12px}
+ #home[data-page=front] .hLogo{font-size:14px}
+ #home .sBottom{column-gap:12px}
+}

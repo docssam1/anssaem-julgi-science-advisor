@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" role="img" width="640" height="400">
+<title>건조한 곳에 사는 선인장의 굵은 줄기와 가시로 변한 잎</title>
+<defs>
+<linearGradient id="cactus"><stop offset="0.00" stop-color="#418857"/><stop offset="0.25" stop-color="#8dc970"/><stop offset="0.50" stop-color="#65ac57"/><stop offset="0.75" stop-color="#7cba62"/><stop offset="1.00" stop-color="#337b56"/></linearGradient><g id="spikes"><path d="M0 0l-16-13L0-5l1-19L5-5l15-7L4 3Z" fill="#ffe6b2" stroke="#765635" stroke-width="2"/><circle r="4" fill="#eee0b3"/></g>
+</defs>
+<path fill="#fcf6e7" d="M0 0H640V400H0Z"/>
+<g stroke-linecap="round" stroke-linejoin="round">
+<circle cx="117" cy="92" r="46" fill="#faba50"/>
+<path d="M0 307Q151 189 321 271T640 230V400H0Z" fill="#f9dfaa"/>
+<path d="M0 282q64-13 148 18 180 54 328-5 58-23 164-15v120H0Z" fill="#efc886"/>
+<ellipse cx="284" cy="350" rx="131" ry="19" fill="#d8a566"/>
+<g fill="none" stroke-width="66">
+<path d="M260 266q-122 0-122-70v-34M300 220q102 0 102-61v-45" stroke="#25664c"/>
+<path d="M260 266q-122 0-122-70v-34M300 220q102 0 102-61v-45" stroke="#74b466" stroke-width="54"/>
+<path d="M260 266q-122 0-122-70v-34M300 220q102 0 102-61v-45" stroke="#438954" stroke-width="23"/>
+</g>
+<path d="M218 342V120c0-108 115-108 115 0v222q-57 15-115 0Z" fill="url(#cactus)" stroke="#25664c" stroke-width="6"/>
+<path d="M252 334V118q0-44 23-71m0 0q23 27 23 71v216" stroke="#388454" stroke-width="6" fill="none"/>
+<use href="#spikes" x="220" y="122"/><use href="#spikes" x="221" y="189"/><use href="#spikes" x="298" y="93"/><use href="#spikes" x="298" y="162"/><use href="#spikes" x="298" y="238"/><use href="#spikes" x="298" y="306"/><use href="#spikes" x="253" y="140"/><use href="#spikes" x="253" y="214"/><use href="#spikes" x="253" y="285"/><use href="#spikes" x="332" y="135"/><use href="#spikes" x="332" y="242"/><use href="#spikes" x="332" y="311"/><use href="#spikes" x="122" y="151"/><use href="#spikes" x="144" y="195"/><use href="#spikes" x="173" y="251"/><use href="#spikes" x="419" y="134"/><use href="#spikes" x="406" y="181"/><use href="#spikes" x="368" y="216"/>
+<path d="M419 134l42-66h94M276 263l149 13h148" fill="none" stroke="#123f53" stroke-width="4"/>
+<g fill="#fff" stroke="#123f53" stroke-width="4"><circle cx="419" cy="134" r="7"/><circle cx="276" cy="263" r="7"/></g>
+<g font-family="Malgun Gothic, sans-serif" font-size="30" font-weight="700" fill="#133f53" text-anchor="middle"><text x="495" y="53">가시</text><text x="490" y="262">굵은 줄기</text></g>
+</g>
+</svg>
